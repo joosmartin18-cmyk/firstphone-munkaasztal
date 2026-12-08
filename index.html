@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <script>/* 🧪 Próba-belépés (?proba=ujbolt): a program felhő nélkül, memóriában fut — a gép mentett adataihoz és a felhőhöz nem nyúl */
-(function(){ if(!/[?&]proba=ujbolt\b/.test(location.search)) return;
+(function(){ var PV = /[?&]proba=elonezet\b/.test(location.search); if(!PV && !/[?&]proba=ujbolt\b/.test(location.search)) return;
   function mk(){ var d = {}; var o = { getItem:function(k){ return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; }, setItem:function(k, v){ d[k] = String(v); }, removeItem:function(k){ delete d[k]; }, clear:function(){ d = {}; }, key:function(i){ var k = Object.keys(d)[i]; return k === undefined ? null : k; } };
     Object.defineProperty(o, "length", { get:function(){ return Object.keys(d).length; } }); return o; }
   try{ var L = mk(), S = mk(); Object.defineProperty(window, "localStorage", { value:L, configurable:true }); Object.defineProperty(window, "sessionStorage", { value:S, configurable:true });
-    if(window.localStorage !== L) throw 0; window.FP_DEMO = 1; document.documentElement.classList.add("fp-demo"); }
+    if(window.localStorage !== L) throw 0; window.FP_DEMO = PV ? "pv" : 1; document.documentElement.classList.add("fp-demo");
+    /* ?proba=elonezet: belépés nélküli előnézet kitalált bolttal (Martin adminként is meg tudja nézni) — kompakt elrendezés + próba-újdonságok */
+    if(PV){ var d0 = new Date(), Y = d0.getFullYear(), M = d0.getMonth() + 1, p2 = function(n){ return String(n).padStart(2, "0"); }, nD = new Date(Y, M, 0).getDate(), sch = {}, T = ["a","b","split","multi","a","b","a"];
+      for(var k = 1; k <= nD; k++){ var t = T[k % 7], dw = new Date(Y, M - 1, k).getDay(); if(dw === 0 && k % 2) continue; sch[Y + "-" + p2(M) + "-" + p2(k)] = t === "split" ? { type:"split", am:"a", pm:"b" } : t === "multi" ? { type:"multi", full:["a","b"], am:[], pm:[] } : { type:t }; }
+      L.setItem("firstphone_beosztas_tervezo_v2", JSON.stringify({ year:Y, month:M, schedule:sch, settings:{ configured:true, location:"Kaposvár", uiLook:"new", employees:[{ id:"a", name:"Próba Anna", hex:"#a78bfa" }, { id:"b", name:"Minta Béla", hex:"#2a5bd7" }], hours:[0,1,2,3,4,5,6].map(function(){ return { open:"09:00", close:"20:00" }; }) } }));
+      ["firstphone_cloud_off","fp_proba","fp_compact","fp_guide_full"].forEach(function(k){ L.setItem(k, "1"); }); L.setItem("firstphone_welcome_seen", String(Date.now()));
+      L.setItem("fp_guide_seen", JSON.stringify({ ma:1, beosztas:1, cetli:1, leltar:1, kassza:1, csomag:1, selejt:1, teendo:1, rendeles:1, tudastar:1, elado:1, specko:1, kedv:1 })); } }
   catch(e){ document.write('<p style="font:16px sans-serif;padding:30px">A próba-belépés ebben a böngészőben nem indítható. Próbáld Chrome-ban.</p>'); window.stop && window.stop(); } })();
 </script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -32568,7 +32574,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   try{ if(!window.FP_DEMO && !(window.self !== window.top) && lsGet(OFF_KEY) !== "1") loadSdk(); }catch(e){}
   async function start(){
     /* próba-belépés: nincs felhő, csak a belépő oldal → saját jelszó → bolt beállítása */
-    if(window.FP_DEMO){ document.readyState === "loading" ? await new Promise(r=> document.addEventListener("DOMContentLoaded", r)) : 0; S.authKnown = true; bootHide(); status(); login(); return; }
+    if(window.FP_DEMO){ document.readyState === "loading" ? await new Promise(r=> document.addEventListener("DOMContentLoaded", r)) : 0; S.authKnown = true; bootHide(); status(); if(window.FP_DEMO !== "pv") login(); return; }
     const sdk = loadSdk();
     document.readyState === "loading" ? await new Promise(r=> document.addEventListener("DOMContentLoaded", r)) : 0;
     status();
@@ -72237,7 +72243,7 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
-    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return !x.proba || PV; });
+    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return window.FP_DEMO === "pv" ? x.proba : (!x.proba || PV); });
     var S0 = seen(), n0 = NV.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
     var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NV.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
     if(window.fpDia){ try{
@@ -75854,7 +75860,7 @@ html.fp-demo #fpShopPw .sp-w{padding-top:54px}
     return w;
   };
   /* ===== Próba-belépés: https://…/?proba=ujbolt — a valódi program, felhő nélkül, a gép mentett adataihoz nem nyúl ===== */
-  if(!window.FP_DEMO) return;
+  if(!window.FP_DEMO || window.FP_DEMO === "pv") return;
   var bar = function(){ if(document.getElementById("fpDemoBar")) return; var d = document.createElement("div"); d.id = "fpDemoBar";
     d.innerHTML = 'PRÓBA <span>— új bolt első belépése, semmi nem mentődik</span><button type="button">↺ Újrakezdés</button>';
     d.querySelector("button").onclick = function(){ location.reload(); }; document.body.appendChild(d); };
@@ -76057,7 +76063,7 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
   try{ if(localStorage.getItem("fp_compact") === "1") H.classList.add("fp-compact"); }catch(e){}
   /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
-  try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = location.pathname + "?elonezet=0"; d.textContent = "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
+  try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = window.FP_DEMO === "pv" ? location.pathname : location.pathname + "?elonezet=0"; d.textContent = window.FP_DEMO === "pv" ? "PRÓBA-ELŐNÉZET (kitalált bolt) · kilépés ✕" : "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
   function fit(){
     var g = document.getElementById("calGrid");
     if(!g){ return; }
