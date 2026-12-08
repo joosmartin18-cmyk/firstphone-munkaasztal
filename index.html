@@ -67658,9 +67658,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     { const mt = `${M.y}. ${HU_MONTHS[M.m - 1].toLowerCase()}`; ctx.font = F(900, W * 0.022); const mw = ctx.measureText(mt).width, ph = W * 0.036, px = W - mX - mw - W * 0.036, py = y + hh * 0.64;
       roundRectPath(ctx, px, py, mw + W * 0.036, ph, ph / 2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W - mX - W * 0.018, py + ph * 0.7); } ctx.textAlign = "left";
     y += hh + H * 0.01; ctx.fillStyle = "#FBAC01"; ctx.fillRect(mX, y, W - 2 * mX, H * 0.004); y += H * 0.012;
-    ctx.font = F(700, W * 0.0135); ctx.fillStyle = T.dim;
-    const inf = [M.place ? "📍 " + M.place : "", M.hours ? "🕘 Nyitvatartás: " + M.hours : ""].filter(Boolean).join("      ");
-    ctx.fillText(fit(inf, W - 2 * mX), mX, y + H * 0.012); y += H * 0.026;
+    { const ad = String(M.address || "").trim(), l = "📍 " + [M.place || "", ad].filter(Boolean).join(" · "), r = M.hours ? "🕘 Nyitvatartás: " + M.hours : "";
+      let fz = W * 0.0145; ctx.font = F(800, fz); while(fz > W * 0.0095 && ctx.measureText(l).width + ctx.measureText(r).width + W * 0.03 > W - 2 * mX){ fz *= 0.95; ctx.font = F(800, fz); }
+      ctx.fillStyle = T.ink; ctx.fillText(fit(l, W - 2 * mX - ctx.measureText(r).width - W * 0.03), mX, y + H * 0.012);
+      if(r){ ctx.fillStyle = T.dim; ctx.textAlign = "right"; ctx.fillText(r, W - mX, y + H * 0.012); ctx.textAlign = "left"; } } y += H * 0.026;
     /* oszlopok */
     const n = Math.max(1, people.length), dayW = W * 0.13, cx0 = mX + dayW, cw = (W - mX - cx0) / n;
     const thH = H * (n > 3 ? 0.075 : 0.05), footH = H * 0.06;
@@ -67743,9 +67744,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     { const mt = `${M.y}. ${HU_MONTHS[M.m - 1].toLowerCase()}`; ctx.font = F(900, W * 0.022); const mw = ctx.measureText(mt).width, ph = W * 0.036, px = W - mX - mw - W * 0.036, py = y + hh * 0.64;
       roundRectPath(ctx, px, py, mw + W * 0.036, ph, ph / 2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W - mX - W * 0.018, py + ph * 0.7); } ctx.textAlign = "left";
     y += hh + H * 0.01; ctx.fillStyle = "#FBAC01"; ctx.fillRect(mX, y, W - 2 * mX, H * 0.004); y += H * 0.012;
-    ctx.font = F(700, W * 0.0135); ctx.fillStyle = T.dim;
-    const inf = [M.place ? "📍 " + M.place : "", M.hours ? "🕘 Nyitvatartás: " + M.hours : ""].filter(Boolean).join("      ");
-    ctx.fillText(fit(inf, W - 2 * mX), mX, y + H * 0.012); y += H * 0.026;
+    { const ad = String(M.address || "").trim(), l = "📍 " + [M.place || "", ad].filter(Boolean).join(" · "), r = M.hours ? "🕘 Nyitvatartás: " + M.hours : "";
+      let fz = W * 0.0145; ctx.font = F(800, fz); while(fz > W * 0.0095 && ctx.measureText(l).width + ctx.measureText(r).width + W * 0.03 > W - 2 * mX){ fz *= 0.95; ctx.font = F(800, fz); }
+      ctx.fillStyle = T.ink; ctx.fillText(fit(l, W - 2 * mX - ctx.measureText(r).width - W * 0.03), mX, y + H * 0.012);
+      if(r){ ctx.fillStyle = T.dim; ctx.textAlign = "right"; ctx.fillText(r, W - mX, y + H * 0.012); ctx.textAlign = "left"; } } y += H * 0.026;
     /* napnevek */
     const gw = W - 2 * mX, cw = gw / 7, dnH = H * 0.03;
     roundRectPath(ctx, mX, y, gw, dnH, W * 0.007); ctx.fillStyle = T.head; ctx.fill();
