@@ -35746,7 +35746,11 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   :is(.pi-clip, #piMeasure) .pi-dense.postit-content .cs-order.pi-ord2 .cs-obc{margin:0 !important;}
   :is(.pi-clip, #piMeasure) .pi-dense.postit-content .cs-order.pi-ord2 .cs-obc svg.fp-bc{width:100% !important;height:6mm !important;}
   :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;column-gap:6px;margin-top:2px;padding:1px 0 0;border-top:1px dashed #000;font-family:Arial,"Helvetica Neue",sans-serif;color:#000;}
-  :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline span{white-space:nowrap;} :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline em{font-style:normal;font-size:7px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;} :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline b{font-size:10.5px;font-weight:900;margin-left:2px;}
+  :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline span{white-space:nowrap;}
+  /* post-it, tömör (teli) cetli: a szállítási díj is feltűnően — fekete keretes sor fordított címkével (Martin, 2026-12-08) */
+  :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline span.pi-ship{flex:1 0 100%;order:-1;display:flex;justify-content:space-between;align-items:center;border:1.4px solid #000;border-radius:4px;padding:1px 4px 1px 2px;margin:1px 0 2px;}
+  :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline span.pi-ship em{background:#000;color:#fff;padding:1px 4px;border-radius:2px;font-size:7.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline span.pi-ship b{font-size:12px;font-weight:900;} :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline em{font-style:normal;font-size:7px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;} :is(.pi-clip, #piMeasure) .pi-dense.postit-content .pi-dline b{font-size:10.5px;font-weight:900;margin-left:2px;}
   :is(.pi-clip, #piMeasure) .cs-dates b{white-space:normal !important;overflow-wrap:anywhere;}
   :is(.pi-clip, #piMeasure) .pi-dense.postit-content .cs-dates > div{padding:1.5px 7px 2px;}
   :is(.pi-clip, #piMeasure) .pi-dense.postit-content > *{margin-top:0;margin-bottom:0 !important;}
@@ -58274,7 +58278,7 @@ function piDensify(c){
     const ln = document.createElement('div'); ln.className = 'pi-dline';
     const shl = disc.querySelector('.d-ship'), cul = disc.querySelector('.d-cut'), shown = el=> el && el.style.display !== 'none';
     ln.innerHTML = `<span><em>Részösszeg</em> <b>${escapeHtml(sub)}</b></span>` +
-      (shown(shl) ? `<span><em>Szállítás</em> <b>${escapeHtml((shl.querySelector('.d-shv') || {}).textContent || '')}</b></span>` : '') +
+      (shown(shl) ? `<span class="pi-ship"><em>Szállítási díj</em> <b>${escapeHtml((shl.querySelector('.d-shv') || {}).textContent || '')}</b></span>` : '') +
       (shown(cul) ? `<span><em>${escapeHtml(kind)}</em> <b>${escapeHtml(cut)}</b></span>` : '');
     disc.replaceWith(ln);
   }
@@ -76035,7 +76039,7 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow){ display:flex !important; align-items:baseline !important; gap:5px !important; padding:2px 6px !important; border-radius:6px !important; min-height:0 !important; height:auto !important; margin:0 !important; overflow:hidden !important; white-space:nowrap !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .nmL{ flex:1 1 auto; min-width:0; font-size:11px !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .half-time{ flex:0 0 auto; font-size:10px !important; }
-html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .dl-mark{ font-size:9px !important; padding:1px 5px !important; margin-top:auto !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .dl-mark{ flex:0 0 auto !important; font-size:9px !important; padding:1px 5px !important; margin-top:auto !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important; }
 
 /* Tudástár: vékony keresősáv, tömör fejezetlista; megnyitott fejezetnél balra a fejezetek, jobbra a tartalom */
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-hero{ padding:10px 14px !important; display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:8px 12px !important; min-height:0 !important; }
@@ -76059,6 +76063,29 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one > :not(#tt-ov){ grid-column:2 !important; min-width:0 !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one #tt-ov .tt-ovg{ grid-template-columns:1fr !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one #tt-ov .tt-ovh{ display:none !important; }
+
+/* oldalsáv tömören: dolgozónként egy kis kártya (név, napok, cél), a kérések doboza kicsi */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary{ gap:6px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card{ padding:8px 10px !important; margin:0 0 6px !important; border-radius:14px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .who{ gap:8px !important; margin:0 0 6px !important; align-items:center !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-ph, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .op-av{ width:30px !important; height:30px !important; min-width:30px !important; font-size:11px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-ph i{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-nm{ font-size:13px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-sub{ font-size:10.5px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-body{ display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums{ display:flex !important; align-items:baseline !important; gap:3px !important; flex:0 0 auto !important; padding:2px 8px !important; min-width:0 !important; height:auto !important; border-radius:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums .val{ font-size:18px !important; line-height:1.1 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums .of{ font-size:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-goal{ flex:1 1 auto !important; min-width:0 !important; gap:3px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sg-bar{ height:4px !important; margin:0 0 3px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sg-row{ gap:4px !important; flex-wrap:nowrap !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sg-st{ font-size:10px !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; min-width:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sg-tg small{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sg-b{ width:20px !important; height:20px !important; min-width:20px !important; font-size:12px !important; padding:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .target{ width:30px !important; height:20px !important; padding:0 !important; font-size:11px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-h{ font-size:11px !important; margin:0 0 4px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-empty{ padding:6px 8px !important; font-size:11px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-empty small{ display:none !important; }
 </style>
 <script id="compactJs">
 (function(){
@@ -76076,12 +76103,14 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#
     if(!g){ return; }
     if(!H.classList.contains("fp-compact") || !H.classList.contains("ui-uj") || H.classList.contains("m-app") || innerWidth < 1000 || !g.offsetParent){ g.classList.remove("fp-fit"); return; }
     var top = g.getBoundingClientRect().top + (window.scrollY || 0), lg = document.getElementById("legend"), lh = lg && lg.offsetParent ? lg.offsetHeight + 10 : 0;
-    var h = Math.max(380, Math.round(innerHeight - top - lh - 22));
+    var h = Math.max(300, Math.round(innerHeight - top - lh - 22));
+    var cur = parseInt(g.style.getPropertyValue("--calH"), 10) || 0;
+    if(cur && g.classList.contains("fp-fit")){ var over = document.documentElement.scrollHeight - innerHeight; if(over > 0) h = Math.max(300, Math.min(h, cur - over)); else if(Math.abs(h - cur) < 60 && over > -40) h = cur; }
     var v = h + "px"; if(g.style.getPropertyValue("--calH") !== v){ g.style.setProperty("--calH", v); var s = document.getElementById("uiSide"); if(s) s.style.setProperty("--calH", v); }
     if(!g.classList.contains("fp-fit")) g.classList.add("fp-fit");
   }
   addEventListener("resize", function(){ requestAnimationFrame(fit); });
-  setInterval(fit, 1200); setTimeout(fit, 300);
+  setInterval(fit, 1200); setTimeout(fit, 300); setTimeout(fit, 700);
   window.fpCompactFit = fit;
   /* Tudástár: a megnyitott fejezet kiemelése a bal listában */
   setInterval(function(){ if(!H.classList.contains("fp-compact")) return; var c = document.querySelector("#ttBody .tt-sec.cur"); var id = c ? c.id.replace(/^tt-/, "") : ""; document.querySelectorAll("#tt-ov .tt-oc").forEach(function(b){ var on = b.dataset.go === id; if(b.classList.contains("on") !== on) b.classList.toggle("on", on); }); }, 500);
