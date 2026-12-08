@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-234059";</script>
+<script>window.FP_BUILD="20261208-234511";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -76265,6 +76265,23 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st butto
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-now{ font-size:14px !important; }
 /* Ma a boltban */
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt2-sum{ display:none !important; }
+/* Ma a boltban v3 (Martin): mindenki látszik, aki ma dolgozik — személykártyák rácsban, alattuk a műszak kis csíkja */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-hrs{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-wrap{ flex:0 0 auto !important; height:auto !important; max-height:none !important; padding:0 !important; min-height:0 !important; display:flex !important; flex-direction:column !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-rows{ display:grid !important; grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)) !important; gap:8px !important; align-content:start !important; height:auto !important; padding:0 !important; margin:0 !important; position:static !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-rows::before, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-rows::after, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-wrap::before, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-wrap::after{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-rows > :not(.mt-row){ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row{ display:grid !important; grid-template-columns:auto minmax(0,1fr) !important; grid-template-rows:auto auto !important; align-items:center !important; column-gap:8px !important; row-gap:8px !important; height:auto !important; min-height:0 !important; margin:0 !important;
+  padding:9px 10px 10px !important; border-radius:14px !important; background:linear-gradient(150deg, color-mix(in srgb, var(--c) 22%, transparent), rgba(255,255,255,.03) 70%) !important; border:1px solid color-mix(in srgb, var(--c) 40%, transparent) !important; animation:fpQaIn .45s cubic-bezier(.2,.8,.2,1) calc(var(--i,0) * .07s) both; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-who{ display:contents !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-av{ grid-column:1; grid-row:1; width:32px !important; height:32px !important; font-size:11.5px !important; background:var(--c) !important; color:#fff !important; box-shadow:0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent) !important; border:0 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-who > span{ grid-column:2; grid-row:1; display:flex !important; flex-direction:column !important; min-width:0; font-size:15px !important; font-weight:800 !important; color:#fff !important; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-who small{ font-size:12px !important; letter-spacing:-.01em; font-weight:700 !important; color:rgba(255,255,255,.7) !important; margin-top:2px; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-track{ grid-column:1 / -1; grid-row:2; position:relative !important; height:6px !important; min-height:0 !important; border-radius:4px !important; background:rgba(255,255,255,.1) !important; overflow:hidden !important; width:auto !important; margin:0 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-track > i{ position:absolute !important; top:0 !important; bottom:0 !important; height:auto !important; border-radius:4px !important; background:var(--c) !important; box-shadow:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-track > i::before, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-track > i::after{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt-row .mt-track :is(em, s, u){ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl .mt2-tom{ margin-top:auto !important; }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-hrs{ font-size:12.5px !important; }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-rows b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-rows strong{ font-size:15px !important; }
 /* A héten */
@@ -76554,5 +76571,26 @@ html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body.light-theme #fpTools.hv2 :is(.icon-b
 /* Kezdőlap: a „+ Cetli” gomb nem kell (Martin) */
 html body #maPage#maPage .ma-pill[data-ma-go="cetli"]{ display:none !important; }
 </style>
+<script id="quietJs">
+/* Csendes frissítés (Martin, 2026-12-08): ha az oldal magától frissül (felhő-szinkron, percenkénti újrarajzolás), az újonnan berakott elemek
+   beúszó animációi azonnal a végállapotba ugranak — nem villog, nem úszik be újra. Oldalváltás / betöltés utáni 1,5 mp-ben és felhasználói
+   kattintás/gépelés után 1 mp-ig az animációk rendesen mennek. A végtelen (díszítő) animációkat nem bántja. */
+(function(){
+  if(!window.MutationObserver || !Element.prototype.getAnimations) return;
+  var B = document.body, free = Date.now() + 5000, lastPage = "";
+  function kick(ms){ free = Math.max(free, Date.now() + ms); }
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(ev){ document.addEventListener(ev, function(){ kick(1000); }, true); });
+  new MutationObserver(function(){ var p = (String(B.className).match(/\bpage-[\w-]+/) || [""])[0]; if(p !== lastPage){ lastPage = p; kick(1500); } }).observe(B, { attributes:true, attributeFilter:["class"] });
+  var SKIP = ".tts-back,.hsd-back,[role=dialog],.modal-backdrop,.help-modal,#fpBoot,#fcLogin,#fpAdBoot,.fv-back,.fv,.ui-newsback,#fcMt,.fp-notice,#fpNotices";
+  new MutationObserver(function(recs){
+    if(Date.now() < free) return;
+    for(var i = 0; i < recs.length; i++){ var ns = recs[i].addedNodes;
+      for(var j = 0; j < ns.length; j++){ var n = ns[j]; if(n.nodeType !== 1) continue;
+        try{ if(n.closest(SKIP) || n.querySelector(".tts,.hsd-sl")) continue;
+          n.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); if(t && t.iterations !== Infinity && isFinite(t.endTime)) a.finish(); });
+        }catch(e){} } }
+  }).observe(B, { childList:true, subtree:true });
+})();
+</script>
 </body>
 </html>
