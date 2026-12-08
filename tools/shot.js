@@ -38,6 +38,7 @@ const { chromium } = require('playwright');
   }, [LOC, LK === 'none' ? '' : LK, process.env.LAY || '', process.env.EMP2 || '', process.env.SCH || '', process.env.TODO || '', process.env.NEWS || '', process.env.ORD || '', process.env.SX || '', process.env.SK || '', process.env.FRESH || '', process.env.GUIDE || '']);
   if (process.env.NOW && ctx.clock) await ctx.clock.install({ time: new Date(process.env.NOW) });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  if(process.env.PROBA) await ctx.addInitScript(() => { try{ localStorage.setItem('fp_proba', '1'); }catch(e){} });
   await p.goto('http://127.0.0.1:8765/index.html'); await p.mouse.move(W - 5, H - 5); await p.waitForTimeout(3500);
   const r = await p.evaluate(async ([pg, ev, keep]) => {
     document.querySelectorAll('.ui-thback,.set-hint,.ulk-back' + (keep ? '' : ',.ui-newsback')).forEach(x => x.remove());
