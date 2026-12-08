@@ -25421,7 +25421,7 @@
       if(tb.nextSibling !== rb) tb.after(rb);
       rb.hidden = getComputedStyle(rtab).display === "none" || tb.hidden || getComputedStyle(tb).display === "none";
       var onT = document.body.classList.contains("page-teendo"), isR = !!(document.getElementById("tdPage") && document.getElementById("tdPage").classList.contains("rend"));
-      rb.classList.toggle("active", onT && isR); tb.classList.toggle("ui-off", onT && isR);
+      rb.classList.toggle("active", onT && isR); tb.classList.toggle("ui-off", onT && isR); if(onT) tb.classList.toggle("active", !isR);
       if(onT){ var pt = document.getElementById("pageTitle"), psb = document.getElementById("pageSub"), want = isR ? "Rendelés" : "Teendők";
         if(pt && pt.textContent !== want){ pt.textContent = want; if(psb) psb.textContent = isR ? "ShieldUp, üvegfólia, tok, tartozék — rendelni kell → megrendelve → megjött" : "Közös to-do lista · dolgozónként vagy mindkettőnek · határidővel"; } }
     }
@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-232925";</script>
+<script>window.FP_BUILD="20261208-234059";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -76537,5 +76537,22 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mu-r{ font-
     return '<div class="hx-scr nx-scr ui-news-anim">' + P.map(function(t, i){ return '<div class="hx-sc nx-sc"><span class="nx-k">' + (i + 1) + ' / ' + P.length + '</span>' + (L[i] || gen(t, i)) + '</div>'; }).join("") + '<div class="hx-dots">' + P.map(function(){ return '<i></i>'; }).join("") + '</div></div>'; };
 })();
 </script>
+<style id="hdrSoftCss">
+/* ===== Felső sáv — lágyabb (Martin, 2026-12-08): nincs keret, árnyék, sárga csík; a „Ki dolgozik ma?” jobbra, tömör halk kapszula; a gombok keret nélkül ===== */
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .app > .hdr2.hdr2{ background:linear-gradient(180deg, rgba(16,13,10,.82), rgba(16,13,10,.55)) !important; border:1px solid rgba(255,255,255,.035) !important; box-shadow:none !important; min-height:56px; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .app > .hdr2.hdr2::before{ display:none !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body.light-theme .app > .hdr2.hdr2{ background:rgba(255,255,255,.7) !important; border-color:rgba(0,0,0,.05) !important; box-shadow:none !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .hdr2 #pageTitle{ font-size:20px !important; font-weight:700 !important; letter-spacing:-.01em; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .hdr2 #pageSub{ opacity:.5 !important; font-size:12px !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .hdr2 #whoChip.who-chip{ position:static !important; transform:none !important; left:auto !important; top:auto !important; margin:0 !important; border:1px solid transparent !important; border-style:solid !important; background:rgba(255,255,255,.05) !important; box-shadow:none !important; font-weight:600 !important; opacity:.9; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body .hdr2 #whoChip.who-chip:hover{ transform:none !important; background:rgba(255,255,255,.09) !important; opacity:1; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body.light-theme .hdr2 #whoChip.who-chip{ background:rgba(0,0,0,.045) !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body #fpTools.hv2{ background:none !important; border:0 !important; box-shadow:none !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body #fpTools.hv2 :is(.icon-btn,.set-btn,.fc-chip){ background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:50% !important; opacity:.75; transition:background .2s, opacity .2s !important; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body #fpTools.hv2 :is(.icon-btn,.set-btn,.fc-chip):hover{ background:rgba(255,255,255,.07) !important; opacity:1; }
+html.ui-uj.fp-rnav.fp-rnav:not(.m-app) body.light-theme #fpTools.hv2 :is(.icon-btn,.set-btn,.fc-chip):hover{ background:rgba(0,0,0,.06) !important; }
+/* Kezdőlap: a „+ Cetli” gomb nem kell (Martin) */
+html body #maPage#maPage .ma-pill[data-ma-go="cetli"]{ display:none !important; }
+</style>
 </body>
 </html>
