@@ -76201,6 +76201,16 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-card
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-card.k3 .k3-tiles > *{ min-height:0 !important; padding-top:10px !important; padding-bottom:10px !important; }
 /* általános: a panelek közti térköz */
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .app .panel + .panel{ margin-top:12px !important; }
+
+/* (Martin, 2026-12-08) a nagy naptárban minden adat látsszon: a napok legalább kitöltik a képernyőt, de ha kell, nőnek a tartalommal (nincs levágás) */
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit{ height:auto !important; min-height:var(--calH) !important; grid-auto-rows:minmax(calc((var(--calH) - 30px) / var(--calRows, 6)), auto) !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell{ overflow:visible !important; height:auto !important; min-height:0 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge{ overflow:visible !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .nmL{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; font-size:13px !important; line-height:1.2 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .half-time{ font-size:11.5px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow){ white-space:normal !important; flex-wrap:wrap !important; row-gap:0 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .nmL{ font-size:12.5px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .dl-mark{ white-space:normal !important; }
 </style>
 <script id="compactJs">
 (function(){
@@ -76221,7 +76231,8 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .app .pa
     var top = g.getBoundingClientRect().top + (window.scrollY || 0), lg = document.getElementById("legend"), lh = lg && lg.offsetParent ? lg.offsetHeight + 10 : 0;
     var h = Math.max(300, Math.round(innerHeight - top - lh - 22));
     var cur = parseInt(g.style.getPropertyValue("--calH"), 10) || 0;
-    if(cur && g.classList.contains("fp-fit")){ var over = document.documentElement.scrollHeight - innerHeight; if(over > 0) h = Math.max(300, Math.min(h, cur - over)); else if(Math.abs(h - cur) < 60 && over > -40) h = cur; }
+    if(cur && g.classList.contains("fp-fit") && g.offsetHeight <= cur + 4){ var over = document.documentElement.scrollHeight - innerHeight; if(over > 0) h = Math.max(300, Math.min(h, cur - over)); else if(Math.abs(h - cur) < 60 && over > -40) h = cur; }
+    try{ var nRows = Math.max(4, Math.round(g.children.length / 7)); if(g.style.getPropertyValue("--calRows") !== String(nRows)) g.style.setProperty("--calRows", String(nRows)); }catch(e){}
     var v = h + "px"; if(g.style.getPropertyValue("--calH") !== v){ g.style.setProperty("--calH", v); var s = document.getElementById("uiSide"); if(s) s.style.setProperty("--calH", v); }
     if(!g.classList.contains("fp-fit")) g.classList.add("fp-fit");
   }
