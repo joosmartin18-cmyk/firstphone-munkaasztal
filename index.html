@@ -67651,11 +67651,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
     const mX = W * 0.045; let y = H * 0.03;
     /* fejléc: logó balra, cím jobbra, alatta vastag sárga vonal */
-    const hh = H * 0.07;
+    const hh = H * 0.085;
     let logo = null; try{ logo = await loadImage(await getLogoDataUrl("color", M.loc)); }catch(e){}
     if(logo){ const lh = hh * 0.62, lw = lh * (logo.width / logo.height), k = Math.min(1, W * 0.34 / lw); ctx.drawImage(logo, mX, y + (hh - lh * k) / 2, lw * k, lh * k); }
-    ctx.textAlign = "right"; ls(`${W * 0.003}px`); ctx.font = F(900, W * 0.0145); ctx.fillStyle = T.acc; ctx.fillText("TERVEZETT BEOSZTÁS", W - mX, y + hh * 0.3); ls("0px");
-    ctx.font = F(900, W * 0.046); ctx.fillStyle = T.ink; ctx.fillText(`${HU_MONTHS[M.m - 1]} ${M.y}`, W - mX, y + hh * 0.88); ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.font = F(900, W * 0.05); ctx.fillStyle = T.ink; ctx.fillText("Tervezett beosztás", W - mX, y + hh * 0.5);
+    { const mt = `${M.y}. ${HU_MONTHS[M.m - 1].toLowerCase()}`; ctx.font = F(900, W * 0.022); const mw = ctx.measureText(mt).width, ph = W * 0.036, px = W - mX - mw - W * 0.036, py = y + hh * 0.64;
+      roundRectPath(ctx, px, py, mw + W * 0.036, ph, ph / 2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W - mX - W * 0.018, py + ph * 0.7); } ctx.textAlign = "left";
     y += hh + H * 0.01; ctx.fillStyle = "#FBAC01"; ctx.fillRect(mX, y, W - 2 * mX, H * 0.004); y += H * 0.012;
     ctx.font = F(700, W * 0.0135); ctx.fillStyle = T.dim;
     const inf = [M.place ? "📍 " + M.place : "", M.hours ? "🕘 Nyitvatartás: " + M.hours : ""].filter(Boolean).join("      ");
@@ -67727,11 +67728,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const ini = n=> String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w=> w[0]).join("").toUpperCase();
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
     const mX = W * 0.045; let y = H * 0.03;
-    const hh = H * 0.07;
+    const hh = H * 0.085;
     let logo = null; try{ logo = await loadImage(await getLogoDataUrl("color", M.loc)); }catch(e){}
     if(logo){ const lh = hh * 0.62, lw = lh * (logo.width / logo.height), k = Math.min(1, W * 0.34 / lw); ctx.drawImage(logo, mX, y + (hh - lh * k) / 2, lw * k, lh * k); }
-    ctx.textAlign = "right"; ls(`${W * 0.003}px`); ctx.font = F(900, W * 0.0145); ctx.fillStyle = T.acc; ctx.fillText("TERVEZETT BEOSZTÁS", W - mX, y + hh * 0.3); ls("0px");
-    ctx.font = F(900, W * 0.046); ctx.fillStyle = T.ink; ctx.fillText(`${HU_MONTHS[M.m - 1]} ${M.y}`, W - mX, y + hh * 0.88); ctx.textAlign = "left";
+    ctx.textAlign = "right"; ctx.font = F(900, W * 0.05); ctx.fillStyle = T.ink; ctx.fillText("Tervezett beosztás", W - mX, y + hh * 0.5);
+    { const mt = `${M.y}. ${HU_MONTHS[M.m - 1].toLowerCase()}`; ctx.font = F(900, W * 0.022); const mw = ctx.measureText(mt).width, ph = W * 0.036, px = W - mX - mw - W * 0.036, py = y + hh * 0.64;
+      roundRectPath(ctx, px, py, mw + W * 0.036, ph, ph / 2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W - mX - W * 0.018, py + ph * 0.7); } ctx.textAlign = "left";
     y += hh + H * 0.01; ctx.fillStyle = "#FBAC01"; ctx.fillRect(mX, y, W - 2 * mX, H * 0.004); y += H * 0.012;
     ctx.font = F(700, W * 0.0135); ctx.fillStyle = T.dim;
     const inf = [M.place ? "📍 " + M.place : "", M.hours ? "🕘 Nyitvatartás: " + M.hours : ""].filter(Boolean).join("      ");
