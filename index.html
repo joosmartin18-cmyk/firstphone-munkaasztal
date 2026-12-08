@@ -70850,6 +70850,48 @@ html.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid .day-cell.today{ border:2px
 })();
 </script>
 <style id="newsAnimCss">
+/* ===== 2026-12-08 újdonságok ===== */
+.na-fit1{position:absolute;inset:0}
+.na-fit1 .nf-scr{position:absolute;left:50%;top:10px;width:210px;height:118px;margin-left:-105px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:#141318;overflow:hidden}
+.na-fit1 .nf-pg{position:absolute;left:8px;right:14px;top:8px;transform-origin:top center;animation:nfPg 6s cubic-bezier(.4,0,.2,1) infinite}
+.na-fit1 .nf-pg .h{display:block;height:12px;border-radius:4px;background:#2a2730;animation:nfH 6s ease infinite}.na-fit1 .nf-pg .t{display:block;height:10px;width:60%;margin:5px 0;border-radius:4px;background:#26232b}
+.na-fit1 .nf-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.na-fit1 .nf-cal u{display:block;height:26px;border-radius:4px;background:#24222a;animation:nfC 6s ease infinite}.na-fit1 .nf-cal u.y{background:linear-gradient(#FBAC01 0 40%,#24222a 40%)}
+.na-fit1 .nf-sb{position:absolute;right:3px;top:6px;width:4px;height:44px;border-radius:3px;background:rgba(255,255,255,.35);animation:nfSb 6s ease infinite}
+.na-fit1 .nf-ok{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 11px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 11px Inter,sans-serif;white-space:nowrap;opacity:0;animation:nfOk 6s ease infinite}
+@keyframes nfPg{0%,30%{transform:translateY(0) scaleY(1)}12%{transform:translateY(-40px)}45%,90%{transform:translateY(0) scaleY(.52)}100%{transform:none}}
+@keyframes nfC{0%,35%{height:26px}45%,90%{height:26px}}
+@keyframes nfH{0%,35%{height:12px}45%,90%{height:7px}}
+@keyframes nfSb{0%,30%{opacity:1;transform:translateY(0)}12%{transform:translateY(55px)}40%,100%{opacity:0}}
+@keyframes nfOk{0%,45%{opacity:0;transform:translate(-50%,8px)}55%,90%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.na-doc2{position:absolute;inset:0}
+.na-doc2 .nd-p{position:absolute;left:28px;top:8px;width:150px;padding:8px;border-radius:8px;background:#f6f4ef;box-shadow:0 10px 24px rgba(0,0,0,.45);animation:ndP 6s cubic-bezier(.4,0,.2,1) infinite}
+.na-doc2 .nd-hd{display:flex;align-items:center;justify-content:space-between}.na-doc2 .nd-hd b{font:900 11px Poppins,sans-serif;color:#111}.na-doc2 .nd-hd i{width:18px;height:6px;border-radius:3px;background:#111}
+.na-doc2 .nd-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:6px 0}.na-doc2 .nd-g u{height:12px;border-radius:2px;background:#ddd8cc}.na-doc2 .nd-g u.y{background:#c9c3b5}
+.na-doc2 .nd-ft{display:flex;justify-content:space-between;gap:4px}.na-doc2 .nd-ft span{font:800 7.5px Inter,sans-serif;color:#111;padding:1px 3px;border-radius:3px;animation:ndFt 6s ease infinite}
+.na-doc2 .nd-pr{position:absolute;right:46px;top:34px;font-size:40px;animation:ndPr 6s ease infinite}
+.na-doc2 .nd-ok{position:absolute;right:20px;top:92px;padding:4px 10px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 11px Inter,sans-serif;opacity:0;animation:nfOk2 6s ease infinite}
+@keyframes ndP{0%,55%{transform:none}70%,85%{transform:translate(120px,8px) scale(.55);opacity:.0}100%{transform:none;opacity:1}}
+@keyframes ndFt{0%,20%{background:transparent}30%,55%{background:#FBAC01}65%,100%{background:transparent}}
+@keyframes ndPr{0%,55%{transform:scale(1)}65%{transform:scale(1.15)}75%,100%{transform:scale(1)}}
+@keyframes nfOk2{0%,65%{opacity:0;transform:translateY(6px)}75%,95%{opacity:1;transform:none}100%{opacity:0}}
+.na-solo1{position:absolute;inset:0}
+.na-solo1 .no-g{position:absolute;left:50%;top:12px;margin-left:-112px;width:224px;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.na-solo1 .no-g u{height:34px;border-radius:7px;background:#24222a;display:grid;place-items:center;font-size:15px;text-decoration:none}
+.na-solo1 .no-g u.f{animation:noF 6s ease infinite;animation-delay:calc(var(--i) * .12s)}
+.na-solo1 .no-g u.x{opacity:.35}
+.na-solo1 .no-g u.z{background:#3a4150;animation:noZ 6s ease infinite}.na-solo1 .no-g u.s{background:#0e5a7a;animation:noZ 6s ease infinite}
+.na-solo1 .no-b{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);white-space:nowrap;padding:5px 12px;border-radius:99px;background:#2a2730;border:1px solid rgba(251,172,1,.5);color:#f3f1ea;font:800 11px Inter,sans-serif;animation:noB 6s ease infinite}
+@keyframes noF{0%,15%{background:#24222a}25%,90%{background:#a78bfa}100%{background:#24222a}}
+@keyframes noZ{0%,55%{opacity:0;transform:scale(.6)}65%,90%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes noB{0%,8%{transform:translateX(-50%) scale(1)}12%{transform:translateX(-50%) scale(.94);background:#FBAC01;color:#1a1204}20%,100%{transform:translateX(-50%) scale(1)}}
+.na-ksd1{position:absolute;inset:0;display:grid;place-items:center}
+.na-ksd1 .nq-d{position:relative;width:210px;padding:12px 14px 40px;border-radius:14px;background:#1d1c22;border:1px solid rgba(255,255,255,.1)}
+.na-ksd1 small{display:block;font:800 9px Inter,sans-serif;letter-spacing:.12em;color:#a9a497;text-transform:uppercase}.na-ksd1 b{display:block;font:900 26px Poppins,sans-serif;color:#FBAC01}
+.na-ksd1 .nq-c{position:absolute;left:14px;bottom:10px;padding:3px 9px;border-radius:99px;font:700 11px Inter,sans-serif;white-space:nowrap}
+.na-ksd1 .nq-c.c1{background:rgba(255,255,255,.1);color:#dcd8cc;animation:nqA 6s ease infinite}.na-ksd1 .nq-c.c2{background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.5);color:#fbbf24;opacity:0;animation:nqB 6s ease infinite}
+@keyframes nqA{0%,10%{opacity:0;transform:translateY(6px)}18%,45%{opacity:1;transform:none}52%,100%{opacity:0}}
+@keyframes nqB{0%,52%{opacity:0;transform:translateY(6px)}60%,92%{opacity:1;transform:none}100%{opacity:0}}
+
 /* 📥 Leltár két exportból */
 .na-lt2x{position:absolute;inset:0}
 .na-lt2x .nx-f{position:absolute;top:10px;width:96px;padding:6px 9px;border-radius:11px;background:#1d1c22;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 22px rgba(0,0,0,.4);animation:nxF1 6s cubic-bezier(.4,0,.2,1) infinite}
@@ -72141,7 +72183,15 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
 /* PRÓBA: újdonság — egyszerű felugró ablak (a régi diás bemutató helyett) */
 (function(){
   var BON = (function(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return /^bonyh[aá]d/i.test(String((s && s.settings && s.settings.location) || "").trim()); }catch(e){ return false; } })();
-  var NEWS = [{ id:"leltar-ket-export-2026-11-20", both:true, anim:"lt2x", tag:"Újdonság", t:"Leltár két exportból", x:"Egy leltárba most már két (vagy több) Bizzio exportot is betölthetsz.",
+  var NEWS = [{ id:"elrendezes-2026-12-08", proba:true, anim:"fit1", tag:"Új elrendezés", t:"Kevesebb görgetés", x:"A beosztás naptára most egy képernyőn elfér, a Tudástár átláthatóbb lett.",
+    p:["📅 A beosztás naptára görgetés nélkül, egy képernyőn látszik — laptopon is","🔽 Kisebb fejléc és gombsor, hogy több hely jusson a lényegnek","📚 Tudástár: mind a fejezet egy képernyőn, tömör listában","👉 Megnyitott fejezetnél balra a fejezetek, jobbra a tartalom — nem kell visszalépni"] },
+    { id:"nyomtatvany-2026-12-08", proba:true, both:true, mod:"beosztas", anim:"doc2", tag:"Beosztás", t:"Szebb nyomtatványok, egyből nyomtatás", x:"A beosztás és a jelenléti ív a kéréseitek szerint változott.",
+    p:["📄 A cím mindenhol „Tervezett beosztás”","🏢 A lap alján jól láthatóan: munkáltató (cégnév) és keltezés","☕ A szünetnél csak ennyi áll: „1 óra szünet”","🖨️ A Jelenléti ív gomb egyből nyomtat — a „📥 PDF” gomb továbbra is letölti","⚫ A jelenléti ív logója újra fekete"] },
+    { id:"egyszemelyes-2026-12-08", proba:true, both:true, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
+    p:["📅 „Nyitott napok kitöltése”: minden nyitvatartási napra beír nyitástól zárásig","🔒 Egy napra kattintva: „Zárva” — ha aznap nem nyit a bolt","🏖️ „Szabadság” — a jelenléti íven is SZABADSÁG-ként jelenik meg","↩ A kitöltés egy gombbal visszavonható"] },
+    { id:"apro-2026-12-08", proba:true, both:true, anim:"ksd1", tag:"Javítások", t:"Apróbb, hasznos változások", x:"A hibajegyeitek alapján.",
+    p:["💰 Kassza: az összeg mellett látszik, mikor rögzítették — ha nem ma, narancs „Tegnapi” jelzés","🚚 Cetli: a szállítási díj feltűnően, fekete keretben látszik","🏷️ Dolgozói kedvezmény: „Ki kérte?” és „Ki engedélyezte?” legördülő menüből","🖼️ A boltok közti chatben a képek is megjelennek","☰ Az oldalsó menü választás után magától visszacsukódik"] },
+    { id:"leltar-ket-export-2026-11-20", both:true, anim:"lt2x", tag:"Újdonság", t:"Leltár két exportból", x:"Egy leltárba most már két (vagy több) Bizzio exportot is betölthetsz.",
     p:["📥 Pl. az egyik export csak a telefonok, a másik csak a ShieldUp vagy az AirPods — a program egy leltárba teszi őket","🖱️ Jelöld ki egyszerre mindkét fájlt (vagy húzd be őket együtt)","➕ Ha az egyik már be van töltve, az „Export hozzáadása” gombbal teheted mellé a másikat — a kipipált tételek megmaradnak","🔁 Ha egy sor mindkét fájlban benne van, nem számolja kétszer"] },
     { id:"dolgozoi-kedvezmeny-2026-11-19", both:true, mod:"kedv", anim:"kedv", tag:"Új program", t:"Dolgozói kedvezmény", x:"Új menüpont: itt rögzítitek, ha egy dolgozó kedvezménnyel vásárol.",
     p:["🏷️ Lépésenként: mit vásárolt (tartozék vagy telefon / fülhallgató), a termék adatai, az árak, a dátum, ki kérte és ki engedélyezte","📱 Telefonnál és fülhallgatónál a teljes név, az FT/FP szám és az IMEI vagy a sorozatszám kell — ha elírod, pirosan jelzi","％ A két árból magától kiszámolja, hány százalék és hány forint a kedvezmény","👤 A „Ki kérte?” résznél magától kiválasztja, ki van ma beosztva — átírhatod","✅ Ha elrontottál valamit: rögzítsd újra helyesen, és pipáld be: „Ez a helyes rögzítés”"] },
@@ -72163,6 +72213,10 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     { id:"uj-kinezet-2026-11-09", tag:"Újdonság", t:"Megújult a Munkaasztal", x:"Új megjelenés — egyszerűbb, átláthatóbb.",
     p:["Új megjelenés: egyszerűbb, átláthatóbb — bal oldalt összecsukható menü, felül a „Ma” kezdőlap","A Teendők és a Rendelés külön lett szedve — mindkettő saját menüpontot kapott","Az Eladás még teszt üzemben van"] }];
   var NEWS_ANIM = {
+    fit1:'<div class="na na-fit1"><div class="nf-scr"><div class="nf-pg"><i class="h"></i><i class="t"></i><div class="nf-cal">' + Array.from({ length:35 }, function(_, i){ return '<u' + ((i * 7) % 5 === 0 ? ' class="y"' : '') + '></u>'; }).join('') + '</div></div><span class="nf-sb"></span></div><span class="nf-ok">✓ egy képernyőn</span></div>',
+    doc2:'<div class="na na-doc2"><div class="nd-p"><div class="nd-hd"><b>Tervezett beosztás</b><i></i></div><div class="nd-g">' + Array.from({ length:21 }, function(_, i){ return '<u' + (i % 3 === 1 ? ' class="y"' : '') + '></u>'; }).join('') + '</div><div class="nd-ft"><span>Munkáltató: …</span><span>Kelt: …</span></div></div><span class="nd-pr">🖨️</span><span class="nd-ok">egyből nyomtat</span></div>',
+    solo1:'<div class="na na-solo1"><div class="no-g">' + Array.from({ length:14 }, function(_, i){ var c = i === 9 ? "z" : i === 12 ? "s" : (i % 7 === 6 ? "x" : "f"); return '<u class="' + c + '" style="--i:' + i + '">' + (c === "z" ? "🔒" : c === "s" ? "🏖️" : "") + '</u>'; }).join('') + '</div><span class="no-b">📅 Nyitott napok kitöltése</span></div>',
+    ksd1:'<div class="na na-ksd1"><div class="nq-d"><small>A kasszában</small><b>43 000 Ft</b><span class="nq-c c1">📅 Ma · 09:14</span><span class="nq-c c2">⚠️ Tegnapi · 19:40</span></div></div>',
     lt2x:'<div class="na na-lt2x"><div class="nx-f f1"><i>XLSX</i><b>telefonok</b><small>12 sor</small></div><div class="nx-f f2"><i>XLSX</i><b>shieldup</b><small>8 sor</small></div><span class="nx-plus">+</span><div class="nx-l"><div class="nx-h"><b>Leltár</b><em>2 export · 20 sor</em></div><p class="r1"><u></u>Galaxy A56 · IMEI</p><p class="r2"><u></u>iPhone 16 · IMEI</p><p class="r3 su"><u></u>ShieldUp üvegfólia</p><p class="r4 su"><u></u>AirPods Pro 2</p></div></div>',
     kedv:'<div class="na na-kedv"><div class="nk-card"><span class="nk-tag"><i></i></span><small>Okostelefon 256 GB</small><em>IMEI ••• 3809</em><div class="nk-pr"><s>219 990 Ft</s><b>153 990 Ft</b></div><span class="nk-pc">−30%</span></div><div class="nk-side"><span class="nk-ch c1"><u>E</u>kérte · ma beosztva</span><span class="nk-ch c2"><u>V</u>engedélyezte</span><span class="nk-ok">✓ Rögzítve</span></div></div>',
     multi:'<div class="na na-multi"><span class="nm-prn"><i></i></span><div class="nm-s s1"><u></u><b>1/3</b><i></i><i></i><i></i></div><div class="nm-s s2"><u></u><b>2/3</b><i></i><i></i><i></i></div><div class="nm-s s3"><u></u><b>3/3</b><i></i><i></i><i></i></div><span class="nm-ok">✓ egyben nyomtatva</span></div>',
@@ -72183,8 +72237,9 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
-    var S0 = seen(), n0 = NEWS.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
-    var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NEWS.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
+    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return !x.proba || PV; });
+    var S0 = seen(), n0 = NV.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
+    var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NV.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
     if(window.fpDia){ try{
       var Es = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
       window.fpDia({ cls:"hsd-news", ic:"✨", title:L.length > 1 ? L.length + " újdonság a Munkaasztalon" : L[0].t, label:"Újdonságok", sub:"Ami új a Munkaasztalon — magától lapoz, bármikor megállíthatod", unit:"újdonság", steps:0, cover:L.length > 1, numbered:false, endT:"Ennyi az újdonság!", endX:"Jó munkát! Minden részletet a ❓ súgókban is megtalálsz.",
@@ -75995,7 +76050,14 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#
 <script id="compactJs">
 (function(){
   var H = document.documentElement;
-  /* PRÓBA: amíg Martin jóvá nem hagyja, csak fp_compact=1 mellett */ try{ if(localStorage.getItem("fp_compact") === "1") H.classList.add("fp-compact"); }catch(e){}
+  /* PRÓBA-előnézet: ?elonezet=1 → kompakt elrendezés + a próba-újdonságok (újra lejátszva); ?elonezet=0 → vissza */
+  try{ var qp = /[?&]elonezet=([01])/.exec(location.search);
+    if(qp){ if(qp[1] === "1"){ localStorage.setItem("fp_proba", "1"); localStorage.setItem("fp_compact", "1"); var sn = JSON.parse(localStorage.getItem("fp_ui_news_seen") || "[]").filter(function(id){ return !/-2026-12-08$/.test(id); }); localStorage.setItem("fp_ui_news_seen", JSON.stringify(sn)); }
+      else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); }
+      history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
+  try{ if(localStorage.getItem("fp_compact") === "1") H.classList.add("fp-compact"); }catch(e){}
+  /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
+  try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = location.pathname + "?elonezet=0"; d.textContent = "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
   function fit(){
     var g = document.getElementById("calGrid");
     if(!g){ return; }
