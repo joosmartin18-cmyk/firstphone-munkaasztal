@@ -76149,7 +76149,7 @@ html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #monthLab
       else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); localStorage.removeItem("fp_cal2"); }
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
   try{ if(localStorage.getItem("fp_compact") !== "0") H.classList.add("fp-compact"); }catch(e){ H.classList.add("fp-compact"); }
-  /* BEOSZTÁS v2 — PRÓBA: csak ?proba=elonezet / fp_cal2=1 mellett */ try{ if(localStorage.getItem("fp_cal2") === "1" || window.FP_DEMO === "pv") H.classList.add("fp-cal2"); }catch(e){}
+  /* BEOSZTÁS v2 — PRÓBA: csak ?proba=elonezet / fp_cal2=1 mellett */ try{ if(localStorage.getItem("fp_cal2") !== "0") H.classList.add("fp-cal2"); }catch(e){ H.classList.add("fp-cal2"); }
   /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
   try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = window.FP_DEMO === "pv" ? location.pathname : location.pathname + "?elonezet=0"; d.textContent = window.FP_DEMO === "pv" ? "PRÓBA-ELŐNÉZET (kitalált bolt) · kilépés ✕" : "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
   function fit(){
