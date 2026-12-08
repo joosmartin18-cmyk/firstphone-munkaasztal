@@ -6284,7 +6284,7 @@
   .sum-reqs .rq-empty{padding:16px 10px;text-align:center;border-radius:13px;border:1.5px dashed var(--u4,var(--border,#2b2b33));font-size:13px;font-weight:700;color:var(--udim,var(--text-dim,#9c9ca6));}
   .sum-reqs .rq-empty small{display:block;margin-top:4px;font-size:11.5px;font-weight:500;}
   @keyframes rqIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  #calGrid::after{content:"☕ Munkaközi szünet: 6 óránál hosszabb műszakban 1 óra (Mt. 103. §)";grid-column:1/-1;display:block;padding:10px 4px 2px;font-size:12px;font-weight:600;color:var(--text-dim,#888);background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;}
+  #calGrid::after{content:"☕ 1 óra szünet";grid-column:1/-1;display:block;padding:10px 4px 2px;font-size:12px;font-weight:600;color:var(--text-dim,#888);background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;}
   html.m-app #calGrid::after{font-size:11px;}
 </style>
 <!-- PRÓBA: új kinézet (csak a proba ágon) -->
@@ -75923,6 +75923,93 @@ html.ui-uj.ui-rail.ui-navshut #pageSwitch .ui-grp{ font-size:0 !important; paddi
   /* újra nyílhat, ha az egér elhagyta a menü sávját (pozíció alapján — a menü buboréksúgói a sávon kívül vannak a DOM-ban) */
   document.addEventListener("mousemove", function(e){ if(!H.classList.contains("ui-navshut")) return; var ps = document.getElementById("pageSwitch"); if(!ps) return; var r = ps.getBoundingClientRect(); if(e.clientX > r.left + 72 + 6) H.classList.remove("ui-navshut"); }, true);
   document.addEventListener("mouseleave", function(){ H.classList.remove("ui-navshut"); });
+})();
+</script>
+<style id="compactCss">
+/* ===== KOMPAKT ELRENDEZÉS (Martin, 2026-12-08: kis fejléc, minél kevesebb görgetés, a beosztás-naptár egy képernyőn) — html.fp-compact, új kinézet, asztali nézet ===== */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .app{ padding-top:6px !important; padding-bottom:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .hdr2{ margin:2px 0 10px !important; padding-top:5px !important; padding-bottom:5px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .hdr2 .header-title h1, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .hdr2 #pageTitle{ font-size:19px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .hdr2 #pageSub{ font-size:11.5px !important; }
+/* beosztás */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #tabs#tabs{ margin-bottom:10px !important; padding:3px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #tabs#tabs .tab-btn{ padding-top:6px !important; padding-bottom:6px !important; font-size:12.5px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel{ padding-top:10px !important; padding-bottom:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel .month-row{ padding-bottom:8px !important; align-items:center !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #monthLabel{ font-size:24px !important; line-height:1.1 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #monthSub{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .month-row .nav-btn{ height:34px !important; min-width:34px !important; padding-top:0 !important; padding-bottom:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #monthPickerWrap :is(select,input){ height:34px !important; padding-top:0 !important; padding-bottom:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap{ padding:5px !important; margin-bottom:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap .act{ min-height:0 !important; padding-top:5px !important; padding-bottom:5px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap .act i{ width:28px !important; height:28px !important; font-size:15px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap .act small{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cal-head{ margin-bottom:4px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cal-head > *{ padding-top:2px !important; padding-bottom:2px !important; font-size:11px !important; }
+/* a naptár kitölti a maradék képernyőt, nem nő túl rajta */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit{ height:var(--calH) !important; grid-auto-rows:minmax(0,1fr) !important; grid-template-rows:none !important; gap:6px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell{ min-height:0 !important; height:auto !important; padding:5px 6px !important; overflow:hidden !important; display:flex !important; flex-direction:column !important; gap:3px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-num{ font-size:14px !important; height:auto !important; line-height:1.1 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge{ padding:3px 6px !important; font-size:10px !important; line-height:1.2 !important; min-height:0 !important; margin:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.mrow){ padding:1px 5px !important; min-height:0 !important; margin:0 0 2px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .mcount{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #legend{ margin-top:6px !important; }
+/* oldalsáv: a naptár magasságáig, belül görgethető */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #uiSide > *{ max-height:calc(var(--calH, 70vh) + 40px) !important; overflow:auto !important; }
+
+/* napok tartalma tömören: egész nap = név (1 sor) + idő; fél nap / több fő = egy-egy sor */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit::after{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge{ display:flex !important; flex-direction:column !important; gap:2px !important; overflow:hidden !important; flex:0 0 auto !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge br{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .nmL{ display:block !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:11.5px !important; line-height:1.25 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .half-time{ display:block !important; font-size:10.5px !important; line-height:1.2 !important; opacity:.85; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge.split, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge.multi{ padding:0 !important; background:none !important; box-shadow:none !important; border:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow){ display:flex !important; align-items:baseline !important; gap:5px !important; padding:2px 6px !important; border-radius:6px !important; min-height:0 !important; height:auto !important; margin:0 !important; overflow:hidden !important; white-space:nowrap !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .nmL{ flex:1 1 auto; min-width:0; font-size:11px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .half-time{ flex:0 0 auto; font-size:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .dl-mark{ font-size:9px !important; padding:1px 5px !important; margin-top:auto !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important; }
+
+/* Tudástár: vékony keresősáv, tömör fejezetlista; megnyitott fejezetnél balra a fejezetek, jobbra a tartalom */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-hero{ padding:10px 14px !important; display:flex !important; flex-wrap:wrap !important; align-items:center !important; gap:8px 12px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-hero .tt-prog{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage #ttSearchWrap{ flex:1 1 360px !important; height:42px !important; min-height:0 !important; order:1; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage #ttSearchWrap input{ height:38px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage #ttSeg{ order:2; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage #ttCount{ order:3; flex:1 1 100% !important; margin:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-grid{ margin-top:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-ovh{ margin-bottom:6px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-ovg{ grid-template-columns:repeat(auto-fill,minmax(240px,1fr)) !important; gap:6px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc{ min-height:0 !important; height:auto !important; padding:6px 10px !important; gap:10px !important; border-radius:12px !important; align-items:center !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc .ic{ width:30px !important; height:30px !important; min-width:30px !important; font-size:16px !important; border-radius:9px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc .tx{ display:flex !important; align-items:baseline !important; gap:8px !important; min-width:0 !important; flex:1 1 auto !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc .tx small{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc .tx b{ flex:1 1 auto !important; min-width:0 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; font-size:13px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc .tx em{ flex:0 0 auto !important; font-size:11px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-oc.on{ outline:2px solid #FBAC01 !important; outline-offset:-2px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one{ display:grid !important; grid-template-columns:260px minmax(0,1fr) !important; gap:14px !important; align-items:start !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one > #tt-ov{ display:block !important; height:auto !important; max-height:none !important; opacity:1 !important; visibility:visible !important; grid-column:1 !important; grid-row:1 / span 60 !important; position:sticky !important; top:70px !important; max-height:calc(100vh - 90px) !important; overflow:auto !important; padding-right:4px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one > :not(#tt-ov){ grid-column:2 !important; min-width:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one #tt-ov .tt-ovg{ grid-template-columns:1fr !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#ttPage .tt-body.one #tt-ov .tt-ovh{ display:none !important; }
+</style>
+<script id="compactJs">
+(function(){
+  var H = document.documentElement;
+  /* PRÓBA: amíg Martin jóvá nem hagyja, csak fp_compact=1 mellett */ try{ if(localStorage.getItem("fp_compact") === "1") H.classList.add("fp-compact"); }catch(e){}
+  function fit(){
+    var g = document.getElementById("calGrid");
+    if(!g){ return; }
+    if(!H.classList.contains("fp-compact") || !H.classList.contains("ui-uj") || H.classList.contains("m-app") || innerWidth < 1000 || !g.offsetParent){ g.classList.remove("fp-fit"); return; }
+    var top = g.getBoundingClientRect().top + (window.scrollY || 0), lg = document.getElementById("legend"), lh = lg && lg.offsetParent ? lg.offsetHeight + 10 : 0;
+    var h = Math.max(380, Math.round(innerHeight - top - lh - 22));
+    var v = h + "px"; if(g.style.getPropertyValue("--calH") !== v){ g.style.setProperty("--calH", v); var s = document.getElementById("uiSide"); if(s) s.style.setProperty("--calH", v); }
+    if(!g.classList.contains("fp-fit")) g.classList.add("fp-fit");
+  }
+  addEventListener("resize", function(){ requestAnimationFrame(fit); });
+  setInterval(fit, 1200); setTimeout(fit, 300);
+  window.fpCompactFit = fit;
+  /* Tudástár: a megnyitott fejezet kiemelése a bal listában */
+  setInterval(function(){ if(!H.classList.contains("fp-compact")) return; var c = document.querySelector("#ttBody .tt-sec.cur"); var id = c ? c.id.replace(/^tt-/, "") : ""; document.querySelectorAll("#tt-ov .tt-oc").forEach(function(b){ var on = b.dataset.go === id; if(b.classList.contains("on") !== on) b.classList.toggle("on", on); }); }, 500);
 })();
 </script>
 </body>
