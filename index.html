@@ -39,7 +39,7 @@
 <script>/* ===== 👁 Admin: a bolt felugró ablakban (?admv=<bolt>) — a bolt adatai ebben az ablakban külön kulcsokon vannak,
    így az admin saját nézete (és a gépen lévő másik bolt) nem keveredik vele ===== */
 (function(){
-  var KEYS = ["firstphone_beosztas_tervezo_v2","firstphone_leltar_last","firstphone_leltar_prog","firstphone_leltar_by","firstphone_leltar_sig","firstphone_leltar_hist","firstphone_kassza","firstphone_csomag","firstphone_csomag_logo","firstphone_selejt","firstphone_kedvezmeny","firstphone_termekek","firstphone_admin_msg","firstphone_admin_news","firstphone_news_seen","firstphone_admin_cfg","firstphone_admin_docs","firstphone_docs_dl","firstphone_admin_store","firstphone_admin_store_name","firstphone_device_id","fp_who_today","fp_shift_seen","fp_adm_feed"];
+  var KEYS = ["firstphone_beosztas_tervezo_v2","firstphone_leltar_last","firstphone_leltar_prog","firstphone_leltar_by","firstphone_leltar_sig","firstphone_leltar_hist","firstphone_kassza","firstphone_csomag","firstphone_csomag_logo","firstphone_selejt","firstphone_kedvezmeny","firstphone_termekek","firstphone_admin_msg","firstphone_admin_news","firstphone_news_seen","firstphone_prognews_seen","firstphone_admin_cfg","firstphone_admin_docs","firstphone_docs_dl","firstphone_admin_store","firstphone_admin_store_name","firstphone_device_id","fp_who_today","fp_shift_seen","fp_adm_feed"];
   window.FP_EMB_KEYS = KEYS;
   /* 📱 telefonon app-nézet már az első képkockától */
   try{ if(window.matchMedia && matchMedia("(max-width: 640px)").matches) document.documentElement.classList.add("m-app"); }catch(e){}
@@ -25508,7 +25508,7 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
     storageBucket:"firstphone-munkaasztal.firebasestorage.app", messagingSenderId:"992346625761", appId:"1:992346625761:web:fad4af05009a20574fc9a0" };
   /* ezek a bolt közös adatai — a többi (téma, animáció, utolsó oldal, nyomtatási mód) gépenként marad */
   const SYNC = ["firstphone_beosztas_tervezo_v2","firstphone_specko","firstphone_specko_logos","firstphone_leltar_last","firstphone_leltar_prog","firstphone_leltar_by","firstphone_leltar_sig","firstphone_leltar_hist",
-    "firstphone_kassza","firstphone_csomag","firstphone_csomag_logo","firstphone_selejt","firstphone_kedvezmeny","firstphone_termekek","firstphone_admin_msg","firstphone_admin_news","firstphone_news_seen","firstphone_admin_cfg","firstphone_admin_docs","firstphone_docs_dl","firstphone_admin_train","firstphone_eladas"];
+    "firstphone_kassza","firstphone_csomag","firstphone_csomag_logo","firstphone_selejt","firstphone_kedvezmeny","firstphone_termekek","firstphone_admin_msg","firstphone_admin_news","firstphone_news_seen","firstphone_prognews_seen","firstphone_admin_cfg","firstphone_admin_docs","firstphone_docs_dl","firstphone_admin_train","firstphone_eladas"];
   const MSG_KEY = "firstphone_admin_msg", NEWS_KEY = "firstphone_admin_news", NSEEN_KEY = "firstphone_news_seen", ACFG_KEY = "firstphone_admin_cfg";
   const DOCS_KEY = "firstphone_admin_docs", DDL_KEY = "firstphone_docs_dl", ST_KEY = "firstphone_beosztas_tervezo_v2";
   const NOSEED = [MSG_KEY, NEWS_KEY, NSEEN_KEY, ACFG_KEY, DOCS_KEY, DDL_KEY, "firstphone_admin_train"];
@@ -26332,6 +26332,7 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
       try{ const o = JSON.parse(val(it, "firstphone_leltar_last") || "null"); if(o && o.meta){ it.lt = { at:o.meta.exportDate || "", type:o.type || "", n:(o.items || []).length }; } }catch(e){}
       try{ const o = JSON.parse(val(it, MSG_KEY) || "null"); if(o && o.text) it.msg = o; }catch(e){}
       try{ const o = JSON.parse(val(it, NSEEN_KEY) || "null"); if(o && o.id) it.nseen = o; }catch(e){}
+      try{ const o = JSON.parse(val(it, "firstphone_prognews_seen") || "null"); if(o && o.at) it.pnseen = o; }catch(e){}
       it.raw = {}; SYNC.forEach(k=>{ const v = val(it, k); if(v !== null) it.raw[k] = v; });
       if(!it.loc && !it.email && !Object.keys(it.kv).length) continue;
       delete it.kv; out.push(it);
@@ -30301,7 +30302,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         const st = J("firstphone_beosztas_tervezo_v2") || {}, se = st.settings || {}, cs = J("firstphone_csomag") || {}, sxo = J("firstphone_selejt") || {};
         const tk = ymd(), emps = (se.employees || []).map(e=> e.name).filter(Boolean), wait = (cs.items || []).filter(i=> !i.outAt), sxT = (sxo.items || []).filter(i=> i.date === tk);
         const T = (threads[x.uid] || []).filter(m=> m.type === "bug"), openT = T.filter(m=> m.st !== "done");
-        const ns = x.nseen ? `✓ megnézte (${new Date(x.nseen.at).toLocaleDateString("hu-HU")}, ${x.nseen.n || "?"}/${x.nseen.of || "?"} dia)` : "még nem nézte meg";
+        const ns = (x.nseen ? `✓ megnézte (${new Date(x.nseen.at).toLocaleDateString("hu-HU")}, ${x.nseen.n || "?"}/${x.nseen.of || "?"} dia)` : "még nem nézte meg") + (x.pnseen ? ` · program-újdonságok: ${x.pnseen.full ? "✓ végignézte" : "⚠ nem végig"} (${x.pnseen.n || "?"}/${x.pnseen.of || "?"})` : "");
         const old = document.getElementById("adDet"); if(old) old.remove();
         const m = document.createElement("div"); m.className = "ax-drw pop " + b.className.replace(/\b(ax|quiet|menu)\b/g, "").trim(); m.id = "adDet";
         const pi = presInfo(x.email), sxN = sxT.reduce((a, i)=> a + (+i.qty || 0), 0);
@@ -30340,7 +30341,8 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
               const li = o=> `<li><span>${IC[o.cat] || "📦"} ${esc(o.cat === "other" || o.cat === "acc" ? ([o.type, o.name].filter(Boolean).join(" · ") || "Tartozék") : [NM[o.cat], o.type, o.name].filter(Boolean).join(" · "))}${o.model ? ` <small>— ${esc(o.model)}</small>` : ""}${o.note ? ` <small>💬 ${esc(o.note)}</small>` : ""}</span><small>${qn(o) ? qn(o) + " db" : ""}${o.st === "ord" ? (qn(o) ? " · " : "") + "📦 megrendelve" : ""}</small></li>`;
               return card("🛒", "#4fb3c4", "Rendelés", OR.length ? `<ul class="ax-dl">${need.concat(ord).slice(0, 10).map(li).join("")}${OR.length > 10 ? `<li class="more">… és még ${OR.length - 10}</li>` : ""}</ul>` : empty("nincs nyitott rendelés"), need.length ? `<span class="ax-dcnt hot">${need.length} tétel rendelni</span>` : ""); })()}
             <div class="ax-dgrid">
-              ${card("🎁", "#d6589a", "Újdonságok", `<p class="ax-dp">${x.nseen ? `<b>✓ Megnézte</b><small>${new Date(x.nseen.at).toLocaleDateString("hu-HU")} · ${x.nseen.n || "?"}/${x.nseen.of || "?"} dia</small>` : `<b>Még nem nézte meg</b>`}</p>`)}
+              ${card("🎁", "#d6589a", "Újdonságok", `<p class="ax-dp">${x.nseen ? `<b>✓ Megnézte</b><small>${new Date(x.nseen.at).toLocaleDateString("hu-HU")} · ${x.nseen.n || "?"}/${x.nseen.of || "?"} dia</small>` : `<b>Még nem nézte meg</b>`}</p>`
+                + `<p class="ax-dp" style="margin-top:8px"><small style="display:block;opacity:.7">Program-újdonságok (diasor):</small>${x.pnseen ? (x.pnseen.full ? `<b style="color:#34c38f">✓ Végignézte</b>` : `<b style="color:#f5a524">⚠ Nem nézte végig</b>`) + `<small>${new Date(x.pnseen.at).toLocaleString("hu-HU", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" })} · ${x.pnseen.n || "?"}/${x.pnseen.of || "?"} dia${x.pnseen.t && x.pnseen.t.length ? " · " + esc(x.pnseen.t.slice(0, 3).join(", ")) : ""}</small>` : `<b>Még nem nyitotta meg</b>`}</p>`)}
               ${card("📢", "#5b95ff", "Közlemény", `<p class="ax-dp">${x.msg ? `<b>Kint van</b><small>„${esc(String(x.msg.text).slice(0, 80))}”</small>` : `<b>Nincs kint</b><small>küldhetsz egyet lent</small>`}</p>`)}
             </div>
             ${(()=>{ const nm = shortN(x), L = LOG.filter(l=> String(l.tx).includes(nm)).slice(0, 6); return L.length ? card("🧾", "#9aa3b5", "Admin napló — ennél a boltnál", `<ul class="ax-dl">${L.map(l=> `<li><span>${l.ic || "•"} ${esc(l.tx)}</span><small>${full(l.ms)}</small></li>`).join("")}</ul>`) : ""; })()}
@@ -30628,9 +30630,9 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         const L = list.slice().sort((a, c)=>{ const A = seenOf(a), C = seenOf(c); return (C ? C.at : 0) - (A ? A.at : 0) || nameOf(a).localeCompare(nameOf(c), "hu"); });
         const n = L.filter(seenOf).length, tot = L.length + none.length;
         $(".ax-nwcnt").className = "ax-b ax-nwcnt" + (n && n === L.length ? " g" : ""); $(".ax-nwcnt").textContent = `${n} / ${tot} megnézte`;
-        $(".ax-seen").innerHTML = `<div class="ax-tblw sm"><table class="ax-tbl"><thead><tr><th>Bolt</th><th>Állapot</th><th>Mikor</th><th class="num">Diák</th></tr></thead><tbody>` +
-          L.map(x=>{ const s = seenOf(x); return `<tr><td><b>${esc(shortN(x))}</b></td><td>${s ? `<span class="ax-b g">✓ megnézte</span>` : newsCfg.on ? `<span class="ax-b">⏳ még nem</span>` : `<small>—</small>`}</td><td>${s ? when(s.at) : "<small>—</small>"}</td><td class="num">${s ? `${s.n || "?"} / ${s.of || "?"}` : "<small>—</small>"}</td></tr>`; }).join("") +
-          none.map(s=> `<tr class="dim"><td>${esc(s.n)}</td><td colspan="3"><small>⏳ még nem lépett be</small></td></tr>`).join("") + `</tbody></table></div>`;
+        $(".ax-seen").innerHTML = `<div class="ax-tblw sm"><table class="ax-tbl"><thead><tr><th>Bolt</th><th>Állapot</th><th>Mikor</th><th class="num">Diák</th><th>Program-újdonságok</th></tr></thead><tbody>` +
+          L.map(x=>{ const s = seenOf(x); return `<tr><td><b>${esc(shortN(x))}</b></td><td>${s ? `<span class="ax-b g">✓ megnézte</span>` : newsCfg.on ? `<span class="ax-b">⏳ még nem</span>` : `<small>—</small>`}</td><td>${s ? when(s.at) : "<small>—</small>"}</td><td class="num">${s ? `${s.n || "?"} / ${s.of || "?"}` : "<small>—</small>"}</td><td>${x.pnseen ? (x.pnseen.full ? `<span class="ax-b g">✓ végignézte</span>` : `<span class="ax-b">⚠ nem végig</span>`) + ` <small>${when(x.pnseen.at)} · ${x.pnseen.n || "?"}/${x.pnseen.of || "?"}</small>` : `<small>— még nem</small>`}</td></tr>`; }).join("") +
+          none.map(s=> `<tr class="dim"><td>${esc(s.n)}</td><td colspan="4"><small>⏳ még nem lépett be</small></td></tr>`).join("") + `</tbody></table></div>`;
         try{ const K = "fp_admin_nseen_" + newsCfg.id + "_" + (newsCfg.rev || 0), pv = +(lsGet(K) || 0); if(newsCfg.on && n > pv && lsGet(K) !== null) tst(`✨ ${n - pv} újabb bolt megnézte az újdonságokat (${n}/${tot})`); lsSet(K, String(n)); }catch(e){}
         cnt("news", newsCfg.on ? `${n}/${tot}` : null);
       }
@@ -72013,7 +72015,7 @@ html body .hx-scr .hx-sn .bc.bc{width:200px;height:70px;border-radius:6px;backgr
       if(!back) return; clearTimeout(st && st.tm);
       doc.removeEventListener("keydown", onKey, true);
       var b = back, o = st; back = null; st = null; b.classList.remove("on"); setTimeout(function(){ b.remove(); }, 260);
-      if(o && o.onClose) try{ o.onClose(); }catch(e){}
+      if(o && o.onClose) try{ o.onClose(o.i, (o.S || []).length); }catch(e){}
       if(o && o.ret && o.ret.focus) try{ o.ret.focus({ preventScroll:true }); }catch(e){}
     }
     function toggle(){
@@ -72190,13 +72192,13 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
 /* PRÓBA: újdonság — egyszerű felugró ablak (a régi diás bemutató helyett) */
 (function(){
   var BON = (function(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return /^bonyh[aá]d/i.test(String((s && s.settings && s.settings.location) || "").trim()); }catch(e){ return false; } })();
-  var NEWS = [{ id:"elrendezes-2026-12-08", proba:true, anim:"fit1", tag:"Új elrendezés", t:"Kevesebb görgetés", x:"A beosztás naptára most egy képernyőn elfér, a Tudástár átláthatóbb lett.",
+  var NEWS = [{ id:"elrendezes-2026-12-08", anim:"fit1", tag:"Új elrendezés", t:"Kevesebb görgetés", x:"A beosztás naptára most egy képernyőn elfér, a Tudástár átláthatóbb lett.",
     p:["📅 A beosztás naptára görgetés nélkül, egy képernyőn látszik — laptopon is","🔽 Kisebb fejléc és gombsor, hogy több hely jusson a lényegnek","📚 Tudástár: mind a fejezet egy képernyőn, tömör listában","👉 Megnyitott fejezetnél balra a fejezetek, jobbra a tartalom — nem kell visszalépni"] },
-    { id:"nyomtatvany-2026-12-08", proba:true, both:true, mod:"beosztas", anim:"doc2", tag:"Beosztás", t:"Szebb nyomtatványok, egyből nyomtatás", x:"A beosztás és a jelenléti ív a kéréseitek szerint változott.",
+    { id:"nyomtatvany-2026-12-08", both:true, mod:"beosztas", anim:"doc2", tag:"Beosztás", t:"Szebb nyomtatványok, egyből nyomtatás", x:"A beosztás és a jelenléti ív a kéréseitek szerint változott.",
     p:["📄 A cím mindenhol „Tervezett beosztás”","🏢 A lap alján jól láthatóan: munkáltató (cégnév) és keltezés","☕ A szünetnél csak ennyi áll: „1 óra szünet”","🖨️ A Jelenléti ív gomb egyből nyomtat — a „📥 PDF” gomb továbbra is letölti","⚫ A jelenléti ív logója újra fekete"] },
-    { id:"egyszemelyes-2026-12-08", proba:true, both:true, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
+    { id:"egyszemelyes-2026-12-08", both:true, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
     p:["📅 „Nyitott napok kitöltése”: minden nyitvatartási napra beír nyitástól zárásig","🔒 Egy napra kattintva: „Zárva” — ha aznap nem nyit a bolt","🏖️ „Szabadság” — a jelenléti íven is SZABADSÁG-ként jelenik meg","↩ A kitöltés egy gombbal visszavonható"] },
-    { id:"apro-2026-12-08", proba:true, both:true, anim:"ksd1", tag:"Javítások", t:"Apróbb, hasznos változások", x:"A hibajegyeitek alapján.",
+    { id:"apro-2026-12-08", both:true, anim:"ksd1", tag:"Javítások", t:"Apróbb, hasznos változások", x:"A hibajegyeitek alapján.",
     p:["💰 Kassza: az összeg mellett látszik, mikor rögzítették — ha nem ma, narancs „Tegnapi” jelzés","🚚 Cetli: a szállítási díj feltűnően, fekete keretben látszik","🏷️ Dolgozói kedvezmény: „Ki kérte?” és „Ki engedélyezte?” legördülő menüből","🖼️ A boltok közti chatben a képek is megjelennek","☰ Az oldalsó menü választás után magától visszacsukódik"] },
     { id:"leltar-ket-export-2026-11-20", both:true, anim:"lt2x", tag:"Újdonság", t:"Leltár két exportból", x:"Egy leltárba most már két (vagy több) Bizzio exportot is betölthetsz.",
     p:["📥 Pl. az egyik export csak a telefonok, a másik csak a ShieldUp vagy az AirPods — a program egy leltárba teszi őket","🖱️ Jelöld ki egyszerre mindkét fájlt (vagy húzd be őket együtt)","➕ Ha az egyik már be van töltve, az „Export hozzáadása” gombbal teheted mellé a másikat — a kipipált tételek megmaradnak","🔁 Ha egy sor mindkét fájlban benne van, nem számolja kétszer"] },
@@ -72244,14 +72246,18 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
-    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return window.FP_DEMO === "pv" ? x.proba : (!x.proba || PV); });
+    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return window.FP_DEMO === "pv" ? /-2026-12-08$/.test(x.id) : (!x.proba || PV); });
     var S0 = seen(), n0 = NV.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
     var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NV.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
     if(window.fpDia){ try{
       var Es = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
       window.fpDia({ cls:"hsd-news", ic:"✨", title:L.length > 1 ? L.length + " újdonság a Munkaasztalon" : L[0].t, label:"Újdonságok", sub:"Ami új a Munkaasztalon — magától lapoz, bármikor megállíthatod", unit:"újdonság", steps:0, cover:L.length > 1, numbered:false, endT:"Ennyi az újdonság!", endX:"Jó munkát! Minden részletet a ❓ súgókban is megtalálsz.",
         slides:L.map(function(n){ return { tag:n.tag || "Újdonság", ic:"", tocIc:"🆕", h:n.t, p:n.x, dev:"Újdonság", news:newsAnim(n) || NEWS_ANIM.spark, items:n.p.map(function(t){ var mm = /^(\S+)\s+([\s\S]+)$/.exec(t), e = mm && !/[A-Za-z\u00C0-\u017F0-9]/.test(mm[1]); return { ti:1, n:e ? mm[1] : "✨", html:Es(e ? mm[2] : t) }; }) }; }),
-        onClose:function(){ var S2 = seen(); L.forEach(function(x){ if(S2.indexOf(x.id) < 0) S2.push(x.id); }); try{ localStorage.setItem(K, JSON.stringify(S2)); }catch(e){} } });
+        onClose:function(at, of){ var S2 = seen(); L.forEach(function(x){ if(S2.indexOf(x.id) < 0) S2.push(x.id); }); try{ localStorage.setItem(K, JSON.stringify(S2)); }catch(e){}
+          /* az admin lássa, végignézte-e (szinkronizált kulcs) — próba-előnézetben nem */
+          if(window.FP_DEMO || (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })()) return;
+          try{ var n = Math.min((+at || 0) + 1, +of || 0), full = of > 0 && n >= of - 1, ids = L.map(function(x){ return x.id; });
+            localStorage.setItem("firstphone_prognews_seen", JSON.stringify({ at:Date.now(), full:full, n:n, of:of, ids:ids, t:L.map(function(x){ return x.t; }).slice(0, 8) })); }catch(e){} } });
       return true; }catch(e){ try{ console.error(e); }catch(_){} } }
     var n = L[0];
     var b = document.createElement("div"); b.className = "ui-newsback";
@@ -76062,7 +76068,7 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ttPage#
     if(qp){ if(qp[1] === "1"){ localStorage.setItem("fp_proba", "1"); localStorage.setItem("fp_compact", "1"); var sn = JSON.parse(localStorage.getItem("fp_ui_news_seen") || "[]").filter(function(id){ return !/-2026-12-08$/.test(id); }); localStorage.setItem("fp_ui_news_seen", JSON.stringify(sn)); }
       else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); }
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
-  try{ if(localStorage.getItem("fp_compact") === "1") H.classList.add("fp-compact"); }catch(e){}
+  try{ if(localStorage.getItem("fp_compact") !== "0") H.classList.add("fp-compact"); }catch(e){ H.classList.add("fp-compact"); }
   /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
   try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = window.FP_DEMO === "pv" ? location.pathname : location.pathname + "?elonezet=0"; d.textContent = window.FP_DEMO === "pv" ? "PRÓBA-ELŐNÉZET (kitalált bolt) · kilépés ✕" : "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
   function fit(){
