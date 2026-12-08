@@ -25495,6 +25495,7 @@
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
 window.fpBrkLen=function(){var n=window.fpBrkMin();return n%60?n+" perc":(n/60)+" óra";};
+window.fpHolLbl=function(hn){return hn==="Zárva"?"ZÁRVA":hn==="Szabadság"?"SZABADSÁG":"ÜNNEP";};
 window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet":"";};
 </script>
 <script>
@@ -67496,9 +67497,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       ctx.font = F(900, cellW * 0.15); ctx.fillStyle = dy.hol ? T.holTx : we ? (LT ? T.ink : T.acc) : T.ink; ctx.fillText(String(dy.d), cx + pad, cy + cellW * 0.17);
       if(we && !dy.hol){ const nw = ctx.measureText(String(dy.d)).width; ctx.fillRect(cx + pad, cy + cellW * 0.195, nw, W * 0.0011); }
       let ey = cy + cellW * 0.24;
-      if(dy.hol){ ctx.textAlign = "center"; ctx.fillStyle = T.holTx; ctx.font = F(900, cellW * 0.1); ls(`${cellW * 0.01}px`); const hy = cy + cellH * (dy.hn ? 0.47 : 0.55); ctx.fillText("ÜNNEP", cx + cellW / 2, hy); ls("0px");
-        if(dy.hn){ let fs = cellW * 0.08; ctx.font = F(700, fs); while(fs > cellW * 0.05 && ctx.measureText(dy.hn).width > cellW - pad * 2){ fs -= 1; ctx.font = F(700, fs); } ctx.fillStyle = LT ? T.dim : "#e8a5a7"; ctx.fillText(dy.hn, cx + cellW / 2, hy + cellW * 0.12); }
-        ctx.font = F(600, cellW * 0.07); ctx.fillStyle = T.faint; ctx.fillText("zárva", cx + cellW / 2, hy + cellW * (dy.hn ? 0.22 : 0.12)); ctx.textAlign = "left"; return; }
+      if(dy.hol){ ctx.textAlign = "center"; ctx.fillStyle = T.holTx; ctx.font = F(900, cellW * 0.1); ls(`${cellW * 0.01}px`); const sp = fpHolLbl(dy.hn) !== "ÜNNEP", hy = cy + cellH * (dy.hn && !sp ? 0.47 : 0.55); ctx.fillText(fpHolLbl(dy.hn), cx + cellW / 2, hy); ls("0px");
+        if(dy.hn && !sp){ let fs = cellW * 0.08; ctx.font = F(700, fs); while(fs > cellW * 0.05 && ctx.measureText(dy.hn).width > cellW - pad * 2){ fs -= 1; ctx.font = F(700, fs); } ctx.fillStyle = LT ? T.dim : "#e8a5a7"; ctx.fillText(dy.hn, cx + cellW / 2, hy + cellW * 0.12); }
+        ctx.font = F(600, cellW * 0.07); ctx.fillStyle = T.faint; if(!sp) ctx.fillText("zárva", cx + cellW / 2, hy + cellW * (dy.hn ? 0.22 : 0.12)); ctx.textAlign = "left"; return; }
       if(!dy.ent.length){ ctx.font = F(700, cellW * 0.085); ctx.fillStyle = T.faint; ctx.textAlign = "center"; ctx.fillText(dy.closed ? "zárva" : "—", cx + cellW / 2, cy + cellH * 0.58); ctx.textAlign = "left"; return; }
       dy.ent.forEach(({ e, L, z, eh })=>{
         const ex = cx + pad, hx = e.pp.hex, er = cellW * 0.045;
@@ -67709,7 +67710,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if(off){ ctx.strokeStyle = LT ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.05)"; ctx.lineWidth = 6 * SC; for(let x = trackX - thh; x < trackX + trackW; x += 22 * SC){ ctx.beginPath(); ctx.moveTo(x, ty + thh); ctx.lineTo(x + thh, ty); ctx.stroke(); } }
       ctx.restore();
       if(off || bad){ ctx.font = F(800, W * 0.0125); ctx.fillStyle = bad ? RED : sh.st === "hol" ? RED : DIM; ctx.textAlign = "center";
-        ctx.fillText(bad ? "NINCS BEOSZTVA" : sh.st === "hol" ? "ÜNNEP" + (sh.hn ? " — " + sh.hn : "") : "ZÁRVA", bad ? (X(sh.open) + X(sh.close)) / 2 : trackX + trackW / 2, ty + thh / 2 + W * 0.0045); ctx.textAlign = "left";
+        ctx.fillText(bad ? "NINCS BEOSZTVA" : sh.st === "hol" ? (fpHolLbl(sh.hn) !== "ÜNNEP" ? fpHolLbl(sh.hn) : "ÜNNEP" + (sh.hn ? " — " + sh.hn : "")) : "ZÁRVA", bad ? (X(sh.open) + X(sh.close)) / 2 : trackX + trackW / 2, ty + thh / 2 + W * 0.0045); ctx.textAlign = "left";
         if(bad){ ctx.save(); ctx.setLineDash([10 * SC, 7 * SC]); ctx.strokeStyle = RED; ctx.lineWidth = 2.5 * SC; roundRectPath(ctx, X(sh.open) + 3 * SC, ty + 3 * SC, X(sh.close) - X(sh.open) - 6 * SC, thh - 6 * SC, H * 0.005); ctx.stroke(); ctx.restore(); } }
       /* dolgozók sávjai */
       sh.lanes.forEach(({ p, i })=>{ const bx = X(p.from) + 2 * SC, bw = Math.max(W * 0.02, X(p.to) - X(p.from) - 4 * SC), by = y + rp + i * (laneH + lg), hx = p.hex;
@@ -67843,7 +67844,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if(d < 1 || d > total){ cells += `<td class="x"></td>`; continue; }
       const c = i % 7, key = dateKey(y, m, d), a = effAssign(key), pa = parseAssign(a), dt = dayTimesK(key), hol = !!(pa && pa.kind === "unnep"), hn = hol ? holName(key, a) : "";
       let body = "";
-      if(hol) body = `<div class="hol"><b>ÜNNEP</b>${hn ? `<span>${esc(hn)}</span>` : ""}<small>zárva</small></div>`;
+      if(hol) body = fpHolLbl(hn) !== "ÜNNEP" ? `<div class="hol"><b>${fpHolLbl(hn)}</b></div>` : `<div class="hol"><b>ÜNNEP</b>${hn ? `<span>${esc(hn)}</span>` : ""}<small>zárva</small></div>`;
       else if(!dt) body = `<div class="cls">zárva</div>`;
       else if(pa){
         const L = dayPeople(pa).sort((p1, p2)=> order[p1.part] - order[p2.part]).map(it=>{ const pp = personById(it.id); if(!pp) return ""; const part = personPart(it.id, a, key);
@@ -68056,7 +68057,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
           ctx.fillStyle = C.text; ctx.textAlign = "center";
           ctx.fillText(tx, cx+cellW-tw/2-cellW*0.08, cy+cellH*0.1+th*0.74); ctx.textAlign = "left";
         }
-        if(part && part.holiday){ chipLabel="ÜNNEP"; timeLabel=holName(key, a) || "zárva"; chipColor=C.red; textColor=C.light ? "#fff" : "#1a0b0b"; }
+        if(part && part.holiday){ const hn0 = holName(key, a); chipLabel = fpHolLbl(hn0); timeLabel = chipLabel === "ÜNNEP" ? (hn0 || "zárva") : "egész nap"; chipColor=C.red; textColor=C.light ? "#fff" : "#1a0b0b"; }
         else if(part){
           chipLabel = part.part==="full" ? "TELJES NAP" : part.part==="am" ? "DÉLELŐTT" : "DÉLUTÁN";
           chipColor = p.hex; textColor = textOn(p.hex); timeLabel = `${part.start}–${part.end}`;
@@ -68824,7 +68825,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       else if(dd % 2 === 0){ ctx.fillStyle = "#fafafc"; ctx.fillRect(mX, ry, tw, rH); }
       ctx.font = F(800, W * 0.0128); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : INK;
       ctx.fillText(`${dd}.`, cx[0] + W * 0.008, ry + rH * 0.66); ctx.font = F(700, W * 0.0104); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : DIM; ctx.fillText(WD[dow], cx[0] + W * 0.044, ry + rH * 0.66);
-      if(hol && !off){ const hn = holName(key, state.schedule[key]) || ""; ctx.font = F(900, W * 0.0118); ctx.fillStyle = EK("#c0392b"); ctx.textAlign = "center"; ctx.fillText("ÜNNEP" + (hn ? " — " + hn : ""), (cx[1] + cx[7]) / 2, ry + rH * 0.66); ctx.textAlign = "left"; }
+      if(hol && !off){ const hn = holName(key, state.schedule[key]) || ""; ctx.font = F(900, W * 0.0118); ctx.fillStyle = EK("#c0392b"); ctx.textAlign = "center"; ctx.fillText(fpHolLbl(hn) !== "ÜNNEP" ? fpHolLbl(hn) : "ÜNNEP" + (hn ? " — " + hn : ""), (cx[1] + cx[7]) / 2, ry + rH * 0.66); ctx.textAlign = "left"; }
       if(off){ ctx.strokeStyle = "#8a8a96"; ctx.lineWidth = 2.4; const pd = rH * 0.18;
         for(let ci = 1; ci <= 8; ci++){ ctx.beginPath(); ctx.moveTo(cx[ci] + W * 0.005, ry + rH - pd); ctx.lineTo(cx[ci + 1] - W * 0.005, ry + pd); ctx.stroke(); }
         if(dd === 1 || (fr && key === ymdOf(state.year, state.month, Math.max(1, +fr.slice(8) - 1)) && fr.startsWith(key.slice(0, 8)))){}
