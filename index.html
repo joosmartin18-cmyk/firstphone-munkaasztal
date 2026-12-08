@@ -68657,7 +68657,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
 
     // ---- Fejléc: logó + cím, alatta vastag elválasztó sáv ----
     let logo = null;
-    try{ logo = await loadImage(await getLogoDataUrl(V2 ? "color" : "black", V2 ? (state.settings.location || "") : undefined)); }catch(e){}
+    try{ logo = await loadImage(await getLogoDataUrl("black")); }catch(e){}
     const logoH = H*0.056;
     if(logo){
       const logoW = logoH * (logo.width/logo.height);
@@ -68666,7 +68666,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
     if(V2){ ctx.font = `900 ${Math.round(W*0.05)}px Manrope, Arial, sans-serif`; ctx.fillStyle = BLACK; ctx.fillText("Jelenléti ív", W-marginX, y+logoH*0.62);
       const mt = `${state.year}. ${HU_MONTHS[state.month-1].toLowerCase()}`; ctx.font = `900 ${Math.round(W*0.022)}px Manrope, Arial, sans-serif`; const mw = ctx.measureText(mt).width, ph = W*0.036, px = W-marginX-mw-W*0.036, py = y+logoH*0.82;
-      roundRectPath(ctx, px, py, mw+W*0.036, ph, ph/2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W-marginX-W*0.018, py+ph*0.7); }
+      roundRectPath(ctx, px, py, mw+W*0.036, ph, ph/2); ctx.lineWidth = 5; ctx.strokeStyle = "#111111"; ctx.stroke(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W-marginX-W*0.018, py+ph*0.7); }
     else {
     ctx.font = `800 ${Math.round(W*0.030)}px Manrope, Arial, sans-serif`;
     ctx.fillStyle = BLACK;
@@ -68677,8 +68677,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.textAlign = "left";
 
     y += logoH + H*(V2 ? 0.04 : 0.026);
-    ctx.fillStyle = V2 ? "#FBAC01" : BLACK;
-    ctx.fillRect(marginX, y, W-marginX*2, H*(V2 ? 0.004 : 0.0055));
+    ctx.fillStyle = BLACK;
+    ctx.fillRect(marginX, y, W-marginX*2, H*(V2 ? 0.003 : 0.0055));
     y += H*0.036;
 
     // ---- Info blokk: cég, munkahely, dolgozó, beosztás, időszak — két oszlopban ----
@@ -68730,11 +68730,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
 
     const headerRowH = H*0.030;
     ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
-    if(V2){ roundRectPath(ctx, marginX, y, tableW, headerRowH, W*0.008); ctx.fillStyle = "#111111"; ctx.fill(); ctx.fillRect(marginX, y + headerRowH/2, tableW, headerRowH/2); }
-    else { ctx.fillStyle = "#ffffff";
+    { ctx.fillStyle = "#ffffff";
     ctx.fillRect(marginX, y, tableW, headerRowH);
     ctx.fillStyle = BLACK; ctx.fillRect(marginX, y, tableW, 5); ctx.fillRect(marginX, y + headerRowH - 5, tableW, 5); }
-    cols.forEach((c,i)=>{ ctx.fillStyle = V2 ? (i === 0 || c.key.startsWith("kez") ? "#FBAC01" : "#ffffff") : BLACK;
+    cols.forEach((c,i)=>{ ctx.fillStyle = BLACK;
       ctx.textAlign = c.align;
       const tx = c.align==="center" ? colX[i]+tableW*c.w/2 : colX[i]+W*0.008;
       ctx.fillText(c.label.toUpperCase(), tx, y+headerRowH*0.66);
@@ -68787,7 +68786,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         const a0 = tm(info.start), b0 = tm(info.end); if(a0 !== null && b0 !== null && b0 > a0){ workedMin += b0 - a0 - fpBrk(a0, b0); if(fpBrk(a0, b0)) attBrkDays++; } }
 
       // finom, halvány csíkozás minden második munkanapi soron — modern, de nyomtatva is nyugodt
-      if(V2 && !isHoliday && !isVacation){ ctx.fillStyle = isWeekendDay ? "#fff1c9" : (d%2===0 ? "#f1f0ec" : "#ffffff"); ctx.fillRect(marginX, rowY, tableW, rowH); if(!isWeekendDay){ ctx.fillStyle = "#f6f5f1"; ctx.fillRect(marginX, rowY, tableW*cols[0].w, rowH); } }
+      if(V2){}
       else if(!isHoliday && !isVacation && d%2===0){ ctx.fillStyle = "#fbfbfb"; ctx.fillRect(marginX, rowY, tableW, rowH); }
       // kiemelt háttér: ünnep (sötétszürke) / szabadság (szürke)
       if(isHoliday){ ctx.fillStyle = HOLIDAY_BG; ctx.fillRect(marginX, rowY, tableW, rowH); }
@@ -68798,10 +68797,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const wdStr = HU_WD_SHORT[dow];
 
       ctx.font = `700 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
-      ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : (isWeekendDay ? (V2 ? "#a86f00" : GREY) : BLACK);
+      ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : (isWeekendDay && !V2 ? GREY : BLACK);
       ctx.textAlign = "left";
       if(V2){ ctx.font = `900 ${Math.round(W*0.0155)}px Manrope, Arial, sans-serif`; ctx.textAlign = "right"; ctx.fillText(String(d), colX[0]+W*0.034, rowY+rowH*0.66); ctx.textAlign = "left";
-        ctx.font = `700 ${Math.round(W*0.0118)}px Manrope, Arial, sans-serif`; ctx.fillText(wdStr, colX[0]+W*0.042, rowY+rowH*0.64); }
+        ctx.font = `${isWeekendDay ? 900 : 600} ${Math.round(W*0.0118)}px Manrope, Arial, sans-serif`; ctx.fillText(isWeekendDay ? wdStr.toUpperCase() : wdStr, colX[0]+W*0.042, rowY+rowH*0.64); }
       else ctx.fillText(`${dateStr} ${wdStr}`, colX[0]+W*0.008, rowY+rowH*0.64);
 
       if(isHoliday || isVacation){
@@ -68813,7 +68812,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       }
 
       // erős, jól látható vízszintes vonal minden nap alatt — papíron is tisztán elválik a napok
-      ctx.strokeStyle = V2 ? "#9d9a90" : "#333333"; ctx.lineWidth = 2;
+      ctx.strokeStyle = V2 ? "#666666" : "#333333"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(marginX, rowY+rowH); ctx.lineTo(marginX+tableW, rowY+rowH); ctx.stroke();
 
       // nem dolgozik (és nincs külön felirat/kiemelés): minden adat-cella külön-külön átlósan áthúzva
@@ -69047,9 +69046,24 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   /* 🖨️ fekete-fehér (tintatakarékos) vagy színes FirstPhone változat */
   let efoBW = (()=>{ try{ return localStorage.getItem("fp_efo_bw") !== "0"; }catch(e){ return true; } })();
   const EFO_BW = { "#1f8fa3":"#444444", "#38b2c6":"#111111", "#e9b949":"#111111", "#b8862a":"#111111", "#c0392b":"#111111", "#d9ad46":"#111111", "#efeff3":"#ebebeb", "#f4fafb":"#f6f6f6", "#fdeeee":"#d4d4d4", "#fff8e6":"#efefef" };
-  const EK = c=> efoBW ? (EFO_BW[c] || c) : c;
+  const EFO_V2 = { "#efeff3":"#ffffff", "#f4fafb":"#ffffff", "#fdeeee":"#ffffff", "#fff8e6":"#ffffff", "#1f8fa3":"#111111" };
+  const EK = c=> window.__fpAttV2 ? (EFO_V2[c] || EFO_BW[c] || c) : efoBW ? (EFO_BW[c] || c) : c;
   async function efoHead(ctx, W, H, mX, title, sub){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     let y = H * 0.034;
+    if(window.__fpAttV2){ /* próba: a Jelenléti ív új (fekete-fehér) fejléce */
+      let lg = null; try{ lg = await loadImage(await getLogoDataUrl("black")); }catch(e){}
+      const lh = H * 0.056; if(lg){ const lw = lh * (lg.width / lg.height), k = Math.min(1, W * 0.36 / lw); ctx.drawImage(lg, mX, y, lw * k, lh * k); }
+      ctx.textAlign = "right"; ctx.fillStyle = "#111111";
+      const big = title[title.length - 1], small = title.slice(0, -1).join(" ");
+      let ty = y + H * 0.008; if(small){ ctx.font = `800 ${Math.round(W * 0.0155)}px Manrope, Arial, sans-serif`; ctx.fillText(small.charAt(0) + small.slice(1).toLowerCase(), W - mX, ty + H * 0.012); ty += H * 0.018; }
+      let bf = W * 0.05; ctx.font = `900 ${Math.round(bf)}px Manrope, Arial, sans-serif`; const bt = big.charAt(0) + big.slice(1).toLowerCase();
+      while(ctx.measureText(bt).width > W * 0.55 && bf > W * 0.03){ bf *= 0.95; ctx.font = `900 ${Math.round(bf)}px Manrope, Arial, sans-serif`; }
+      ctx.fillText(bt, W - mX, ty + bf * 0.85);
+      ctx.font = `900 ${Math.round(W * 0.02)}px Manrope, Arial, sans-serif`; const mw = ctx.measureText(sub).width, ph = W * 0.034, px = W - mX - mw - W * 0.034, py = ty + bf * 0.85 + H * 0.01;
+      roundRectPath(ctx, px, py, mw + W * 0.034, ph, ph / 2); ctx.lineWidth = 5; ctx.strokeStyle = "#111111"; ctx.stroke(); ctx.fillText(sub, W - mX - W * 0.017, py + ph * 0.7);
+      ctx.textAlign = "left"; y = Math.max(y + lh, py + ph) + H * 0.016;
+      ctx.fillStyle = "#111111"; ctx.fillRect(mX, y, W - mX * 2, H * 0.003);
+      return y + H * 0.022; }
     let logo = null; try{ logo = await loadImage(await getLogoDataUrl(efoBW ? "black" : "color")); }catch(e){}
     const lh = H * 0.05; if(logo){ const lw = lh * (logo.width / logo.height); ctx.drawImage(logo, mX, y, Math.min(lw, W * 0.4), lh * Math.min(1, W * 0.4 / lw)); }
     ctx.textAlign = "right"; ctx.fillStyle = "#16161c"; ctx.font = `900 ${Math.round(W * 0.0245)}px Manrope, Arial, sans-serif`;
@@ -69069,7 +69083,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     /* adatkártyák: munkáltató | munkavállaló */
     const gap = W * 0.016, cw = (W - mX * 2 - gap) / 2, rowH = H * 0.0305;
     const card = (x, ttl, rows)=>{ const h = H * 0.03 + rows.length * rowH + H * 0.008;
-      roundRectPath(ctx, x, y, cw, h, W * 0.01); ctx.fillStyle = "#fafafc"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = "#dedee6"; ctx.stroke();
+      roundRectPath(ctx, x, y, cw, h, W * 0.01); ctx.fillStyle = window.__fpAttV2 ? "#ffffff" : "#fafafc"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = window.__fpAttV2 ? "#111111" : "#dedee6"; ctx.stroke();
       roundRectPath(ctx, x, y, W * 0.006, h, W * 0.003); ctx.fillStyle = EK("#d9ad46"); ctx.fill();
       ctx.font = F(900, W * 0.0128); ctx.fillStyle = GOLD; ctx.fillText(ttl, x + W * 0.02, y + H * 0.021);
       rows.forEach(([l, v], i)=>{ const ry = y + H * 0.03 + i * rowH + rowH * 0.62;
@@ -69085,8 +69099,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     /* táblázat */
     const cols = [["Nap", .105], ["Érk.", .088], ["Táv.", .088], ["Kézjegy", .128], ["Érk.", .088], ["Táv.", .088], ["Kézjegy", .128], ["Ledolg.\nóra sz.", .087], ["Megjegyzés", .2]];
     const tw = W - mX * 2, cx = []; { let x = mX; cols.forEach(c=>{ cx.push(x); x += tw * c[1]; }); cx.push(mX + tw); }
-    const hh = H * 0.034; roundRectPath(ctx, mX, y, tw, hh, W * 0.006); ctx.fillStyle = "#16161c"; ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+    const hh = H * 0.034;
+    if(window.__fpAttV2){ ctx.fillStyle = "#111111"; ctx.fillRect(mX, y, tw, 5); ctx.fillRect(mX, y + hh - 5, tw, 5); ctx.fillStyle = "#111111"; }
+    else { roundRectPath(ctx, mX, y, tw, hh, W * 0.006); ctx.fillStyle = "#16161c"; ctx.fill(); ctx.fillStyle = "#fff"; }
+    ctx.textAlign = "center";
     cols.forEach((c, i)=>{ const L = c[0].split("\n"), mid = (cx[i] + cx[i + 1]) / 2; ctx.font = F(800, W * 0.0118);
       if(L.length === 1) ctx.fillText(L[0].toUpperCase(), mid, y + hh * 0.64); else { ctx.fillText(L[0].toUpperCase(), mid, y + hh * 0.42); ctx.fillText(L[1].toUpperCase(), mid, y + hh * 0.84); } });
     ctx.textAlign = "left"; y += hh;
@@ -69099,15 +69115,17 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if(off){ ctx.fillStyle = EK("#efeff3"); ctx.fillRect(mX, ry, tw, rH); }
       else if(hol){ ctx.fillStyle = EK("#fdeeee"); ctx.fillRect(mX, ry, tw, rH); }
       else if(we){ ctx.fillStyle = EK("#f4fafb"); ctx.fillRect(mX, ry, tw, rH); }
-      else if(dd % 2 === 0){ ctx.fillStyle = "#fafafc"; ctx.fillRect(mX, ry, tw, rH); }
+      else if(dd % 2 === 0 && !window.__fpAttV2){ ctx.fillStyle = "#fafafc"; ctx.fillRect(mX, ry, tw, rH); }
       ctx.font = F(800, W * 0.0128); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : INK;
-      ctx.fillText(`${dd}.`, cx[0] + W * 0.008, ry + rH * 0.66); ctx.font = F(700, W * 0.0104); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : DIM; ctx.fillText(WD[dow], cx[0] + W * 0.044, ry + rH * 0.66);
+      if(window.__fpAttV2){ ctx.font = F(900, W * 0.0145); ctx.textAlign = "right"; ctx.fillText(String(dd), cx[0] + W * 0.034, ry + rH * 0.7); ctx.textAlign = "left";
+        ctx.font = F(we ? 900 : 600, W * 0.0112); ctx.fillStyle = off ? FAINT : INK; ctx.fillText(we ? WD[dow].toUpperCase() : WD[dow], cx[0] + W * 0.042, ry + rH * 0.68); }
+      else { ctx.fillText(`${dd}.`, cx[0] + W * 0.008, ry + rH * 0.66); ctx.font = F(700, W * 0.0104); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : DIM; ctx.fillText(WD[dow], cx[0] + W * 0.044, ry + rH * 0.66); }
       if(hol && !off){ const hn = holName(key, state.schedule[key]) || ""; ctx.font = F(900, W * 0.0118); ctx.fillStyle = EK("#c0392b"); ctx.textAlign = "center"; ctx.fillText(fpHolLbl(hn) !== "ÜNNEP" ? fpHolLbl(hn) : "ÜNNEP" + (hn ? " — " + hn : ""), (cx[1] + cx[7]) / 2, ry + rH * 0.66); ctx.textAlign = "left"; }
       if(off){ ctx.strokeStyle = "#8a8a96"; ctx.lineWidth = 2.4; const pd = rH * 0.18;
         for(let ci = 1; ci <= 8; ci++){ ctx.beginPath(); ctx.moveTo(cx[ci] + W * 0.005, ry + rH - pd); ctx.lineTo(cx[ci + 1] - W * 0.005, ry + pd); ctx.stroke(); }
         if(dd === 1 || (fr && key === ymdOf(state.year, state.month, Math.max(1, +fr.slice(8) - 1)) && fr.startsWith(key.slice(0, 8)))){}
       }
-      ctx.strokeStyle = "#c9c9d2"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mX, ry + rH); ctx.lineTo(mX + tw, ry + rH); ctx.stroke();
+      ctx.strokeStyle = window.__fpAttV2 ? "#666666" : "#c9c9d2"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mX, ry + rH); ctx.lineTo(mX + tw, ry + rH); ctx.stroke();
       /* a kezdés napja: arany jelölés */
       if(fr && key === fr){ ctx.fillStyle = EK("#d9ad46"); ctx.fillRect(mX, ry, W * 0.005, rH); ctx.font = F(800, W * 0.0092); ctx.fillStyle = GOLD; ctx.fillText("▶ KEZDÉS", cx[8] + W * 0.008, ry + rH * 0.66); }
       if(to && key === to){ ctx.font = F(800, W * 0.0092); ctx.fillStyle = GOLD; ctx.fillText("■ UTOLSÓ NAP", cx[8] + W * 0.008, ry + rH * 0.66); }
@@ -69115,15 +69133,16 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     /* heti elválasztók, oszlopok, keret */
     ctx.strokeStyle = LINE; ctx.lineWidth = 2;
     for(let i = 1; i < cols.length; i++){ ctx.beginPath(); ctx.moveTo(cx[i], y - hh); ctx.lineTo(cx[i], y + total * rH + (i >= 7 ? sumH : 0)); ctx.stroke(); }
-    ctx.lineWidth = 3; for(let dd = 1; dd < total; dd++){ if((start + dd - 1) % 7 === 6){ ctx.beginPath(); ctx.moveTo(mX, y + dd * rH); ctx.lineTo(mX + tw, y + dd * rH); ctx.stroke(); } }
+    ctx.lineWidth = window.__fpAttV2 ? 9 : 3; ctx.strokeStyle = window.__fpAttV2 ? "#111111" : LINE; for(let dd = 1; dd < total; dd++){ if((start + dd - 1) % 7 === 6){ ctx.beginPath(); ctx.moveTo(mX, y + dd * rH); ctx.lineTo(mX + tw, y + dd * rH); ctx.stroke(); } }
     const sy = y + total * rH; ctx.fillStyle = EK("#fff8e6"); ctx.fillRect(mX, sy, tw, sumH);
     ctx.font = F(900, W * 0.0128); ctx.fillStyle = INK; ctx.textAlign = "right"; ctx.fillText("ÖSSZESEN LEDOLGOZOTT ÓRÁK:", cx[7] - W * 0.012, sy + sumH * 0.64); ctx.textAlign = "left";
     ctx.strokeStyle = "#16161c"; ctx.lineWidth = 3.6; ctx.strokeRect(mX, y - hh, tw, hh + total * rH + sumH);
     ctx.beginPath(); ctx.moveTo(mX, sy); ctx.lineTo(mX + tw, sy); ctx.stroke();
     /* jelmagyarázat + aláírás */
     let ly = sy + sumH + H * 0.022; ctx.font = F(700, W * 0.0102); ctx.fillStyle = DIM;
-    const lg = [[EK("#efeff3"), "kihúzva: nem volt munkaviszonyban"], [EK("#fdeeee"), "ünnepnap"], [EK("#f4fafb"), "hétvége"]]; let lx = mX;
+    const lg = window.__fpAttV2 ? [] : [[EK("#efeff3"), "kihúzva: nem volt munkaviszonyban"], [EK("#fdeeee"), "ünnepnap"], [EK("#f4fafb"), "hétvége"]]; let lx = mX;
     lg.forEach(([c, t])=>{ ctx.fillStyle = c; ctx.fillRect(lx, ly - H * 0.011, H * 0.013, H * 0.013); ctx.strokeStyle = "#9a9aa6"; ctx.lineWidth = 1.5; ctx.strokeRect(lx, ly - H * 0.011, H * 0.013, H * 0.013); ctx.fillStyle = DIM; ctx.fillText(t, lx + H * 0.019, ly); lx += H * 0.019 + ctx.measureText(t).width + W * 0.03; });
+    if(window.__fpAttV2){ ctx.font = F(700, W * 0.0102); ctx.fillStyle = DIM; ctx.textAlign = "left"; ctx.fillText("Áthúzott sor: nem volt munkaviszonyban", mX, ly); }
     ctx.textAlign = "right"; ctx.fillStyle = FAINT; ctx.fillText("Érk. = érkezés · Táv. = távozás · Kézjegy = a munkavállaló kézjegye", W - mX, ly); ctx.textAlign = "left";
     const sgY = H - H * 0.035;
     ctx.font = F(700, W * 0.0125); ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.fillText(keltStr(), mX, Math.min(sgY - H * 0.032, ly + H * 0.03));
