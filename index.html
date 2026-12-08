@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-232554";</script>
+<script>window.FP_BUILD="20261208-232925";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -72201,7 +72201,7 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     p:["📅 A beosztás naptára görgetés nélkül, egy képernyőn látszik — laptopon is","🔽 Kisebb fejléc és gombsor, hogy több hely jusson a lényegnek","📚 Tudástár: mind a fejezet egy képernyőn, tömör listában","👉 Megnyitott fejezetnél balra a fejezetek, jobbra a tartalom — nem kell visszalépni"] },
     { id:"nyomtatvany-2026-12-08", both:true, mod:"beosztas", anim:"doc2", tag:"Beosztás", t:"Szebb nyomtatványok, egyből nyomtatás", x:"A beosztás és a jelenléti ív a kéréseitek szerint változott.",
     p:["📄 A cím mindenhol „Tervezett beosztás”","🏢 A lap alján jól láthatóan: munkáltató (cégnév) és keltezés","☕ A szünetnél csak ennyi áll: „1 óra szünet”","🖨️ A Jelenléti ív gomb egyből nyomtat — a „📥 PDF” gomb továbbra is letölti","⚫ A jelenléti ív logója újra fekete"] },
-    { id:"egyszemelyes-2026-12-08", both:true, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
+    { id:"egyszemelyes-2026-12-08", both:true, solo:1, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
     p:["📅 „Nyitott napok kitöltése”: minden nyitvatartási napra beír nyitástól zárásig","🔒 Egy napra kattintva: „Zárva” — ha aznap nem nyit a bolt","🏖️ „Szabadság” — a jelenléti íven is SZABADSÁG-ként jelenik meg","↩ A kitöltés egy gombbal visszavonható"] },
     { id:"apro-2026-12-08", both:true, anim:"ksd1", tag:"Javítások", t:"Apróbb, hasznos változások", x:"A hibajegyeitek alapján.",
     p:["💰 Kassza: az összeg mellett látszik, mikor rögzítették — ha nem ma, narancs „Tegnapi” jelzés","🚚 Cetli: a szállítási díj feltűnően, fekete keretben látszik","🏷️ Dolgozói kedvezmény: „Ki kérte?” és „Ki engedélyezte?” legördülő menüből","🖼️ A boltok közti chatben a képek is megjelennek","☰ Az oldalsó menü választás után magától visszacsukódik"] },
@@ -72251,7 +72251,7 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
-    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ return window.FP_DEMO === "pv" ? /-2026-12-08$/.test(x.id) : (!x.proba || PV); });
+    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), SOLO = (function(){ try{ var s1 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return ((s1 && s1.settings && s1.settings.employees) || []).filter(function(e){ return e && e.name; }).length === 1; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ if(x.solo && !SOLO) return false; return window.FP_DEMO === "pv" ? /-2026-12-08$/.test(x.id) : (!x.proba || PV); });
     var S0 = seen(), n0 = NV.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
     var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NV.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
     if(window.fpDia){ try{
