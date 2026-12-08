@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-230513";</script>
+<script>window.FP_BUILD="20261208-231324";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -76240,6 +76240,78 @@ html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#
 @keyframes fpRqBadge{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.14); } }
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs:has(.rq-list){ border:1px solid rgba(224,112,58,.5) !important; animation:fpRqPulse 2.2s ease-in-out infinite !important; }
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs:has(.rq-list) .rq-h b{ display:inline-block; animation:fpRqBadge 2.2s ease-in-out infinite !important; }
+
+/* ===== KEZDŐLAP v2 (Martin, 2026-12-08, PRÓBA: fp-ma2) — egy képernyő, nagyobb, jobban látható ===== */
+@media (min-width:1000px) and (min-height:600px){
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid{ display:grid !important; height:var(--maH, auto) !important; gap:12px !important;
+  grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3.4fr) !important;
+  grid-template-rows:minmax(0,1.3fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,.8fr) !important;
+  grid-template-areas:"live tl week" "live tasks week" "pk tasks up" "qa tasks rq" !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c{ min-height:0 !important; overflow:auto !important; scrollbar-width:thin; gap:9px !important; padding:13px 16px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-live{ grid-area:live !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-tl{ grid-area:tl !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-week{ grid-area:week !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-tasks{ grid-area:tasks !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-pk{ grid-area:pk !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-qa{ grid-area:qa !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-up{ grid-area:up !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-rq{ grid-area:rq !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .ma-ch h2{ font-size:19px !important; font-weight:800 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .ma-ch .ma-lk{ font-size:14px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-head{ margin-bottom:10px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-head h1{ font-size:26px !important; line-height:30px !important; }
+/* óra kártya: nagy óra, olvasható üzenet */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-clock{ font-size:clamp(54px, 8.2vh, 96px) !important; line-height:1 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-msg, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-msg p{ font-size:16px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st button > :first-child{ font-size:24px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st button{ padding:9px 12px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st button small, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-st button span{ font-size:12.5px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-now{ font-size:14px !important; }
+/* Ma a boltban */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt2-sum{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-hrs{ font-size:12.5px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-rows b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mt-rows strong{ font-size:15px !important; }
+/* A héten */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mw{ display:flex !important; flex-direction:column !important; gap:5px !important; flex:1 1 auto !important; min-height:0 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mw .mw-d{ flex:1 1 0 !important; min-height:26px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mw .mw-d b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mw .mw-d span{ font-size:13.5px !important; }
+/* Mai feladatok */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk{ gap:7px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk-r{ padding:11px 14px !important; min-height:0 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk-r b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk-r strong{ font-size:15.5px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk-r small, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mk-r span small{ font-size:13px !important; }
+/* Futárra vár */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mp-big b{ font-size:44px !important; line-height:1 !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mp-r{ font-size:14px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mp-mini{ display:none !important; }
+/* Gyors indítás = felső, színes „betekintő” gombsor (Martin: látványos, minden infó látszódjon) */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid{ grid-template-rows:auto minmax(0,1.55fr) minmax(0,.75fr) minmax(0,.8fr) minmax(0,.8fr) !important;
+  grid-template-areas:"qa qa qa" "live tl week" "live tasks week" "pk tasks up" "pk tasks rq" !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-qa{ padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; overflow:visible !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa::before, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa::after{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa > .ma-ch{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq{ display:grid !important; grid-template-columns:repeat(6, minmax(0,1fr)) !important; gap:10px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button{ --qc:#FBAC01; position:relative; overflow:hidden; display:grid !important; grid-template-columns:auto minmax(0,1fr); grid-template-rows:auto auto; align-items:center !important; justify-content:stretch !important; column-gap:11px !important; row-gap:1px !important;
+  padding:11px 13px !important; border-radius:18px !important; text-align:left !important; min-height:62px;
+  background:linear-gradient(150deg, color-mix(in srgb, var(--qc) 20%, transparent), rgba(255,255,255,.025) 60%) , #15120d !important;
+  border:1px solid color-mix(in srgb, var(--qc) 38%, transparent) !important; box-shadow:0 10px 24px -18px var(--qc) !important;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s !important; animation:fpQaIn .5s cubic-bezier(.2,.8,.2,1) both; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:nth-child(2){ --qc:#a78bfa; animation-delay:.05s; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:nth-child(3){ --qc:#f87171; animation-delay:.1s; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:nth-child(4){ --qc:#34d399; animation-delay:.15s; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:nth-child(5){ --qc:#38bdf8; animation-delay:.2s; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:nth-child(6){ --qc:#fb923c; animation-delay:.25s; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button::after{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.10), transparent); transform:skewX(-18deg); transition:left .6s ease; pointer-events:none; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:hover{ transform:translateY(-3px) !important; border-color:var(--qc) !important; box-shadow:0 16px 30px -16px var(--qc) !important; background:linear-gradient(150deg, color-mix(in srgb, var(--qc) 30%, transparent), rgba(255,255,255,.04) 60%), #15120d !important; color:inherit !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:hover::after{ left:120%; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button .ma-i{ grid-row:1 / span 2; width:40px !important; height:40px !important; border-radius:13px !important; background:color-mix(in srgb, var(--qc) 22%, transparent) !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button .ma-i::after{ background:var(--qc) !important; inset:10px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:hover .ma-i{ background:color-mix(in srgb, var(--qc) 30%, transparent) !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:hover .ma-i::after{ background:var(--qc) !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq b{ font-size:15.5px !important; font-weight:800 !important; color:#fff !important; line-height:1.15; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq .mq2-i{ grid-column:2; font-style:normal; font-size:12.5px; font-weight:700; color:rgba(255,255,255,.62); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq .mq2-i.hot{ color:var(--qc); }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq .mq2-n{ position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:26px; font-weight:900; color:var(--qc); line-height:1; letter-spacing:-.02em; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:has(.mq2-n) b, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button:has(.mq2-n) .mq2-i{ padding-right:34px; }
+@keyframes fpQaIn{ from{ opacity:0; transform:translateY(10px) scale(.97); } to{ opacity:1; transform:none; } }
+/* kártyák: vékony színes fény a tetején */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c:not(.mb-qa){ box-shadow:inset 0 1px 0 color-mix(in srgb, var(--cc, #FBAC01) 55%, transparent), 0 18px 40px -30px rgba(0,0,0,.8) !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl{ --cc:#60a5fa; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-week{ --cc:#a78bfa; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tasks{ --cc:#FBAC01; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-pk{ --cc:#FBAC01; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-up{ --cc:#38bdf8; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-rq{ --cc:#fb923c; }
+@media (max-width:1250px){ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq{ grid-template-columns:repeat(3, minmax(0,1fr)) !important; } }
+@media (prefers-reduced-motion:reduce){ html:not(.fp-anim-full) html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button{ animation:none !important; } }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mu-r{ font-size:14px !important; padding:8px 11px !important; }
+}
 </style>
 <script id="compactJs">
 (function(){
@@ -76250,6 +76322,28 @@ html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#
       else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); localStorage.removeItem("fp_cal2"); }
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
   try{ if(localStorage.getItem("fp_compact") !== "0") H.classList.add("fp-compact"); }catch(e){ H.classList.add("fp-compact"); }
+  /* KEZDŐLAP v2 — PRÓBA: csak az előnézetben (fp_proba / ?proba=elonezet) vagy fp_ma2=1 */ try{ if(localStorage.getItem("fp_ma2") === "1" || localStorage.getItem("fp_proba") === "1" || window.FP_DEMO === "pv") H.classList.add("fp-ma2"); }catch(e){}
+  /* Kezdőlap v2: gyors gombokon betekintő adat */
+  function maQa(){ if(!H.classList.contains("fp-ma2")) return; var p = document.getElementById("maPage"); if(!p || !p.offsetParent) return;
+    function tx(sel){ var e = p.querySelector(sel); return e ? (e.textContent || "").trim() : ""; }
+    function st(go){ return tx('.mb-st [data-ma-go="' + go + '"] b'); }
+    function mini(go){ return tx('.mp-mini [data-ma-go="' + go + '"] b'); }
+    var up = [].slice.call(p.querySelectorAll(".mb-up .mu-r")).filter(function(r){ return /leltár/i.test(r.textContent); })[0];
+    var rend = [].slice.call(p.querySelectorAll(".mb-tasks .mk-r")).filter(function(r){ return /rendel/i.test(r.textContent); });
+    var ks = mini("kassza"), cs = st("csomag"), sx = mini("selejt");
+    var D = { csomag:[cs || "0", (+cs ? "vár futárra" : "nincs csomag"), +cs > 0],
+      cetli:["", "új cetli írása", 0],
+      selejt:[sx || "0", "selejt ma", 0],
+      kassza:["", ks && ks !== "—" ? ks : "nincs számolva", !(ks && ks !== "—")],
+      leltar:["", up ? (((up.querySelector("em") || {}).textContent || "").trim() ? up.querySelector("em").textContent.trim() + " múlva" : "közeleg") : "nincs közelgő", !!up],
+      rendeles:[rend.length ? String(rend.length) : "", rend.length ? (rend.some(function(r){ return r.classList.contains("late"); }) ? "leadás lejárt!" : "teendő") : "rendelések", rend.some(function(r){ return r.classList.contains("late"); })] };
+    p.querySelectorAll(".mq button[data-ma-go]").forEach(function(b){ var d = D[b.getAttribute("data-ma-go")]; if(!d) return;
+      var i = b.querySelector(".mq2-i"); if(!i){ i = document.createElement("em"); i.className = "mq2-i"; b.appendChild(i); }
+      if(i.textContent !== d[1]) i.textContent = d[1]; i.classList.toggle("hot", !!d[2]);
+      var n = b.querySelector(".mq2-n"); if(d[0]){ if(!n){ n = document.createElement("span"); n.className = "mq2-n"; b.appendChild(n); } if(n.textContent !== d[0]) n.textContent = d[0]; } else if(n) n.remove(); }); }
+  setInterval(maQa, 900); setTimeout(maQa, 300);
+  setInterval(function(){ if(!H.classList.contains("fp-ma2")) return; var g = document.querySelector("#maPage .mb-grid"); if(!g || !g.offsetParent) return;
+    var h = Math.max(520, Math.round(innerHeight - (g.getBoundingClientRect().top + (window.scrollY || 0)) - 14)), v = h + "px"; if(g.style.getPropertyValue("--maH") !== v) g.style.setProperty("--maH", v); }, 500);
   /* BEOSZTÁS v2 — PRÓBA: csak ?proba=elonezet / fp_cal2=1 mellett */ try{ if(localStorage.getItem("fp_cal2") !== "0") H.classList.add("fp-cal2"); }catch(e){ H.classList.add("fp-cal2"); }
   /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
   try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = window.FP_DEMO === "pv" ? location.pathname : location.pathname + "?elonezet=0"; d.textContent = window.FP_DEMO === "pv" ? "PRÓBA-ELŐNÉZET (kitalált bolt) · kilépés ✕" : "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
