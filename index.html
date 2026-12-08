@@ -25484,7 +25484,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-172030";</script>
+<script>window.FP_BUILD="20261208-172640";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -72400,9 +72400,12 @@ html.ui-uj.fp-rnav:not(.m-app) body.light-theme #fpTools.hv2{background:rgba(0,0
   function fit(){ raf = 0;
     var t = document.getElementById("fpTools"), h = document.querySelector(".app > .hdr2"); if(!t) return;
     if(!on() || !h || !h.offsetHeight){ if(t.classList.contains("hv2")){ t.classList.remove("hv2"); t.style.removeProperty("top"); t.style.removeProperty("right"); } return; }
-    var r = h.getBoundingClientRect(); t.classList.add("hv2");
-    t.style.setProperty("top", Math.round(r.top + (r.height - t.offsetHeight) / 2) + "px", "important");
-    t.style.setProperty("right", Math.max(8, Math.round(innerWidth - r.right + 12)) + "px", "important");
+    var r = h.getBoundingClientRect(); if(!t.classList.contains("hv2")) t.classList.add("hv2");
+    /* csak akkor írunk, ha tényleg változott (a folyamatos írás minden görgetési képkockán újrarendezte az oldalt — Speckó akadozás, 2026-12-08) */
+    var top = Math.round(r.top + (r.height - t.offsetHeight) / 2) + "px", right = Math.max(8, Math.round(innerWidth - r.right + 12)) + "px";
+    if(top === fit._t && right === fit._r && t.style.getPropertyValue("top") === top) return; fit._t = top; fit._r = right;
+    t.style.setProperty("top", top, "important");
+    t.style.setProperty("right", right, "important");
   }
   function q(){ if(!raf) raf = requestAnimationFrame(fit); }
   addEventListener("scroll", q, { passive:true }); addEventListener("resize", q); setInterval(fit, 1000); setTimeout(fit, 50);
@@ -73684,6 +73687,8 @@ body.light-theme .rt-back .rt-x{background:rgba(0,0,0,.05) !important;border-col
 }
 </style>
 <style id="kdCss">
+html body #kdPage select.kd-in.kd-sel{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:38px !important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FBAC01' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;background-repeat:no-repeat !important;background-position:right 14px center !important;font-weight:700;}
+.kd-sel option{color:#111;background:#fff;font-weight:600;}
 /* ===== PRÓBA 49: 🏷️ Dolgozói kedvezmény (bolti oldal + admin) — mindkét kinézet ===== */
 .kd-page{display:none;--k1:#16161b;--k2:#1e1e25;--k3:#26262f;--kl:rgba(255,255,255,.08);--kl2:rgba(255,255,255,.14);--kt:#f3f1ea;--kd:#a9a497;--kf:#77736a;--ky:#FBAC01;--ky2:#f0c766;--kok:#3ecf8e;--kbl:#6bb6ff;--kpu:#b794ff;--krd:#ff6b6b;color:var(--kt);font-family:Inter,system-ui,sans-serif}
 body.light-theme .kd-page{--k1:#fffdf8;--k2:#f6f2e8;--k3:#ece6d8;--kl:rgba(0,0,0,.08);--kl2:rgba(0,0,0,.14);--kt:#1d1b16;--kd:#5d584c;--kf:#8a8578;--ky2:#b07a00}
@@ -73993,7 +73998,11 @@ html.ui-uj.m-app body #mTab button[data-p="kedv"] i::before{-webkit-mask-image:u
     if(!F.ask && !F.askT && SN.length){ var w = ""; try{ w = (window.fpWhoName && fpWhoName()) || ""; }catch(e){} F.ask = SN.indexOf(w) > -1 ? w : SN[0]; F.askAuto = true; }
     var all = data(), FX = fixMap(all), cand = live(all).filter(function(x){ var l = new Date(); l.setDate(l.getDate() - 14); return !FX.by[x.id] && String(x.d) >= dk(l); }).sort(function(a, b){ return String(b.d).localeCompare(String(a.d)) || (b.at || 0) - (a.at || 0); }).slice(0, 40);
     var ph = F.t === "ph", step = function(n, t, s){ return '<div class="k3-sh"><span class="k3-n">' + n + '</span><div><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : "") + '</div></div>'; };
-    var askH = E.length ? E.map(function(e){ var on = F.ask === e.name, sc = SN.indexOf(e.name) > -1; return '<button type="button" data-ka="' + esc(e.name) + '" style="--c:' + (e.hex || "#8a8578") + '" class="' + (on ? "on" : "") + '"><span class="kd-av" style="--c:' + (e.hex || "#8a8578") + '">' + esc(ini(e.name)) + '</span>' + esc(e.name) + (sc ? '<small class="k3-sc">ma beosztva</small>' : "") + '</button>'; }).join("") : '<span class="kd-hint">Előbb add meg a dolgozókat a ⚙️ beállításban.</span>';
+    /* legördülő menük (Martin, 2026-12-08): Ki kérte? — a bolt dolgozói (a mai beosztás elöl), Ki engedélyezte? — az admin engedélyezői; „Más…” → kézi mező */
+    var askIn = E.some(function(e){ return e.name === F.ask; }), askOther = !!F.ask && !askIn || F.askO;
+    var askH = '<select class="kd-in kd-sel" id="kdAskS"><option value="">— válaszd ki —</option>' + E.slice().sort(function(a, b){ return (SN.indexOf(b.name) > -1) - (SN.indexOf(a.name) > -1); }).map(function(e){ return '<option value="' + esc(e.name) + '"' + (F.ask === e.name && !F.askO ? " selected" : "") + '>' + esc(e.name) + (SN.indexOf(e.name) > -1 ? " · ma beosztva" : "") + '</option>'; }).join("") + '<option value="__x"' + (askOther ? " selected" : "") + '>Más (beírom a nevét)…</option></select>'
+      + '<input class="kd-in" id="kdAskX" maxlength="60" autocomplete="off" style="margin-top:8px" placeholder="Ki kérte? — név"' + (askOther ? "" : " hidden") + ' value="' + esc(askOther ? F.ask : "") + '">';
+    var givOther = !!F.giv && !isPick(F.giv) || F.givO || !AP.length;
     R.innerHTML = '<div class="kd-hd"><div><small>' + esc(hd(today())) + (loc() ? " · FirstPhone " + esc(loc()) : "") + '</small><h2>Dolgozói <em>kedvezmény</em></h2></div></div>'
       + '<section class="kd-card k3">'
       /* 1 — típus */
@@ -74014,8 +74023,8 @@ html.ui-uj.m-app body #mTab button[data-p="kedv"] i::before{-webkit-mask-image:u
       + '<div class="k3-g g3 k3-row">'
       + '<div class="k3-s">' + step(4, "Dátum", "visszamenőleg is, jövőbe nem") + '<div class="kd-dates"><button type="button" data-kdt="' + today() + '">Ma</button><button type="button" data-kdt="' + dk(yest) + '">Tegnap</button><input class="kd-in" type="date" id="kdD" data-kf="d" max="' + today() + '" value="' + esc(F.d) + '"></div></div>'
       + '<div class="k3-s">' + step(5, "Ki kérte?", SN.length ? "a mai beosztás szerint kiválasztva — átírhatod" : "aki a kedvezményt kapta") + '<div class="kd-who" id="kdAsk">' + askH + '</div></div>'
-      + '<div class="k3-s">' + step(6, "Ki engedélyezte?", "") + (AP.length ? '<div class="kd-who kd-ap" id="kdGivA">' + AP.map(function(n){ return '<button type="button" data-kg="' + esc(n) + '" style="--c:#FBAC01" class="' + (F.giv === n ? "on" : "") + '"><span class="kd-av" style="--c:#b07a00">' + esc(ini(n)) + '</span>' + esc(n) + '</button>'; }).join("") + '</div>' : '<div class="kd-hint">Az admin még nem adott meg engedélyezőt — írd be a nevét.</div>')
-      + '<input class="kd-in" id="kdGivX" maxlength="60" autocomplete="off" style="margin-top:8px" placeholder="' + (AP.length ? "…vagy írd be a nevét" : "Engedélyező neve") + '" value="' + esc(isPick(F.giv) ? "" : F.giv) + '"></div>'
+      + '<div class="k3-s">' + step(6, "Ki engedélyezte?", "") + (AP.length ? '<select class="kd-in kd-sel" id="kdGivS"><option value="">— válaszd ki —</option>' + AP.map(function(n){ return '<option value="' + esc(n) + '"' + (F.giv === n && !F.givO ? " selected" : "") + '>' + esc(n) + '</option>'; }).join("") + '<option value="__x"' + (givOther ? " selected" : "") + '>Más (beírom a nevét)…</option></select>' : '<div class="kd-hint">Az admin még nem adott meg engedélyezőt — írd be a nevét.</div>')
+      + '<input class="kd-in" id="kdGivX" maxlength="60" autocomplete="off" style="margin-top:8px" placeholder="Engedélyező neve"' + (givOther ? "" : " hidden") + ' value="' + esc(givOther ? F.giv : "") + '"></div>'
       + '</div>'
       /* zárás */
       + '<div class="k3-end"><div class="kd-f"><label for="kdNote">Megjegyzés (nem kötelező)</label><input class="kd-in" id="kdNote" data-kf="note" maxlength="140" placeholder="pl. bemutató darab, sérült doboz…" value="' + esc(F.note) + '"></div>'
@@ -74064,9 +74073,11 @@ html.ui-uj.m-app body #mTab button[data-p="kedv"] i::before{-webkit-mask-image:u
     var ime = R.querySelector("#kdImei"); if(ime) ime.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); R.querySelector("#kdO").focus(); } });
     R.querySelectorAll("[data-kt]").forEach(function(b){ b.onclick = function(){ if(F.t === b.dataset.kt) return; F.t = b.dataset.kt; render(); var f = document.getElementById("kdNm"); if(f) f.focus({ preventScroll:true }); }; });
     R.querySelectorAll("[data-kdt]").forEach(function(b){ b.onclick = function(){ F.d = b.dataset.kdt; R.querySelector("#kdD").value = F.d; upd(); }; });
-    R.querySelectorAll("[data-ka]").forEach(function(b){ b.onclick = function(){ F.ask = b.dataset.ka; F.askT = true; R.querySelectorAll("[data-ka]").forEach(function(x){ x.classList.toggle("on", x === b); }); upd(); }; });
-    R.querySelectorAll("[data-kg]").forEach(function(b){ b.onclick = function(){ F.giv = b.dataset.kg; R.querySelectorAll("[data-kg]").forEach(function(x){ x.classList.toggle("on", x === b); }); var gx = R.querySelector("#kdGivX"); if(gx) gx.value = ""; upd(); }; });
-    var gx = R.querySelector("#kdGivX"); if(gx) gx.addEventListener("input", function(){ F.giv = gx.value.trim(); R.querySelectorAll("[data-kg]").forEach(function(x){ x.classList.toggle("on", x.dataset.kg === F.giv); }); upd(); });
+    var aS = R.querySelector("#kdAskS"), aX = R.querySelector("#kdAskX"), gS = R.querySelector("#kdGivS"), gx = R.querySelector("#kdGivX");
+    if(aS) aS.onchange = function(){ F.askT = true; if(aS.value === "__x"){ F.askO = true; aX.hidden = false; F.ask = aX.value.trim(); aX.focus(); } else { F.askO = false; aX.hidden = true; aX.value = ""; F.ask = aS.value; } upd(); };
+    if(aX) aX.addEventListener("input", function(){ F.ask = aX.value.trim(); F.askT = true; upd(); });
+    if(gS) gS.onchange = function(){ if(gS.value === "__x"){ F.givO = true; gx.hidden = false; F.giv = gx.value.trim(); gx.focus(); } else { F.givO = false; gx.hidden = true; gx.value = ""; F.giv = gS.value; } upd(); };
+    if(gx) gx.addEventListener("input", function(){ F.giv = gx.value.trim(); upd(); });
     var sb = R.querySelector("[data-kstd]"); if(sb) sb.onclick = function(){ var o = +F.o || 0, p = +sb.dataset.kstd; if(!o){ toast("Előbb írd be az eredeti árat."); R.querySelector("#kdO").focus(); return; } F.n = String(Math.round(o * (1 - p / 100) / 10) * 10); R.querySelector("#kdN").value = F.n; upd(); };
     var okc = R.querySelector("#kdOk"), fs = R.querySelector("#kdFixSel");
     if(okc) okc.onchange = function(){ F.ok = okc.checked; if(!F.ok) F.fix = ""; fs.hidden = !F.ok; if(!F.ok) fs.value = ""; R.querySelector("#kdSave").textContent = F.ok ? "✓ Helyes rögzítés mentése" : "✓ Kedvezmény mentése"; };
