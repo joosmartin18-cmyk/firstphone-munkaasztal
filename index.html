@@ -3706,6 +3706,9 @@
   .ks-big b{font-family:'Poppins',sans-serif;font-size:44px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
   .ks-big span{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;color:var(--text-dim);}
   .ks-mini{position:relative;font-size:12px;color:var(--text-dim);margin:6px 0 14px;}
+  .ks-when{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;margin:2px 0 8px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--text-dim);background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.22);}
+  .ks-when b{font-weight:800;color:var(--text);} .ks-when.old{color:#b45309;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);} .ks-when.old b{color:#b45309;}
+  html.ui-uj .ks-when.old, html.ui-uj .ks-when.old b{color:#fbbf24 !important;} html.ui-uj .ks-when{color:var(--udim, #bbb) !important;}
   .ks-fld{position:relative;display:block;margin-top:2px;}
   .ks-fld > span{display:flex;align-items:baseline;gap:7px;font-size:13px;font-weight:700;margin-bottom:6px;}
   .ks-fld em{font-style:normal;font-size:11px;font-weight:600;color:var(--text-faint);}
@@ -25481,7 +25484,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-170609";</script>
+<script>window.FP_BUILD="20261208-172030";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -28964,7 +28967,7 @@ service cloud.firestore {
     const RS = { re:null };
     const roomSig = r=> JSON.stringify(Object.keys(r).filter(k=> !/^ty_/.test(k)).sort().map(k=> [k, r[k]]));
     const tyKey = e=> "ty_" + String(e || "").toLowerCase().replace(/[^a-z0-9]/g, "_");
-    const dmView = r=> curMsgs.map(m=>{ const dl = (r || {})["del_" + m._id]; return dl ? { _id:m._id, from:m.from === ME ? "me" : "x", name:m.name || nameOfE(m.from), text:"", ms:m.ms, pid:m.pid, who:m.who, del:dl } : (()=>{ const ed = (r || {})["ed_" + m._id]; return { _id:m._id, from:m.from === ME ? "me" : "x", name:m.name || nameOfE(m.from), text:ed && ed.t ? ed.t : m.text, ed:ed && ed.t ? ed : null, ms:m.ms, gif:m.gif, stk:m.stk, pid:m.pid, who:m.who, re:m.re, rx:(r || {})["rx_" + m._id] }; })(); });
+    const dmView = r=> curMsgs.map(m=>{ const dl = (r || {})["del_" + m._id]; return dl ? { _id:m._id, from:m.from === ME ? "me" : "x", name:m.name || nameOfE(m.from), text:"", ms:m.ms, pid:m.pid, who:m.who, del:dl } : (()=>{ const ed = (r || {})["ed_" + m._id]; return { _id:m._id, from:m.from === ME ? "me" : "x", name:m.name || nameOfE(m.from), text:ed && ed.t ? ed.t : m.text, ed:ed && ed.t ? ed : null, ms:m.ms, gif:m.gif, stk:m.stk, att:m.att || null, pid:m.pid, who:m.who, re:m.re, rx:(r || {})["rx_" + m._id] }; })(); });
     /* 🗑️ saját üzenet törlése: az admin beszélgetésben az üzenet tartalma törlődik, boltok között a szoba jelzi (a másik bolt is „törölve”-t lát) */
     async function chatDel(m){
       try{
@@ -32813,6 +32816,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
               <div class="ks-k">A kasszában</div>
               <div class="ks-big"><b id="ksDrawer">0</b><span>Ft</span></div>
               <div class="ks-mini" id="ksMini">0 db bankjegy · 0 db érme</div>
+              <div class="ks-when" id="ksWhen" hidden></div>
             </div>
           </div>
           <div class="ks-sumrow ks-hero none" id="ksHero">
@@ -33846,6 +33850,11 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   .slip-disc .d-ln span{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;} .slip-disc .d-ln b{white-space:nowrap;font-weight:800;}
   .slip-disc .d-cut{border-top:1px dashed #000;margin-top:2px;padding-top:3px;} .slip-disc .d-cut b{font-size:13px;font-weight:900;}
   .slip-disc + .slip-total{margin-top:4px;}
+  /* szállítási díj feltűnően (hibajegy, 2026-12-08): fekete keretes sor, fordított címke, nagy összeg — fekete-fehér nyomtatón is kiemelkedik */
+  .slip-disc .d-ln.d-ship{border:1.6px solid #000;border-radius:5px;padding:3px 5px 3px 3px;margin:3px 0 2px;align-items:center;font-size:15px;}
+  .slip-disc .d-ln.d-ship span{background:#000;color:#fff;padding:2px 6px;border-radius:3px;font-size:9.5px;letter-spacing:.1em;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .slip-disc .d-ln.d-ship b{font-size:16px;font-weight:900;}
+  :is(.pi-clip, #piMeasure) .slip-disc .d-ln.d-ship{font-size:12px;padding:2px 4px 2px 2px;} :is(.pi-clip, #piMeasure) .slip-disc .d-ln.d-ship span{font-size:7.5px;} :is(.pi-clip, #piMeasure) .slip-disc .d-ln.d-ship b{font-size:12.5px;}
   :is(.pi-clip, #piMeasure) .slip-disc{margin-top:4px;} :is(.pi-clip, #piMeasure) .slip-disc .d-ln{font-size:10.5px;} :is(.pi-clip, #piMeasure) .slip-disc .d-ln span{font-size:7px;}
   /* 📱 IMEI / sorozatszám */
   .imei-line{margin:4px 0 2px;}
@@ -55441,7 +55450,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
           <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip">
             <div class="postit-content" id="slipContent">
-              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><span>Szállítási címke</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><div class="cs-f cs-big"><div class="cs-k">Vevő</div><div class="cs-v" id="pCustomer">-</div></div></div><div class="cs-keyline"><span class="cs-k">Átjel szám</span><b id="pAtjel">-</b></div><div class="cs-line"><span class="cs-k">Útvonal</span><b id="pRoute">-</b></div><div class="cs-line"><span class="cs-k">Telefon</span><b id="pPhone">-</b></div><div class="cs-line cs-mail"><span class="cs-k">E-mail</span><b id="pEmail">-</b></div><div class="cs-hero kk-ship"><div class="cs-f kk-to"><div class="cs-k">Szállítási cím</div><div class="cs-v" id="k-pAddr">-</div></div><div class="kk-srow"><div class="cs-f kk-tel"><div class="cs-k">Telefon</div><div class="cs-v" id="k-pPhone">-</div></div><div class="cs-f kk-how"><div class="cs-k">Szállítás</div><div class="cs-v" id="k-pMode">-</div><div class="kk-lock" id="k-pLocker"></div></div></div></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="pProducts"><div style="color:#999;text-align:center;">Nincs termék</div></div><div id="pNoteWrap"></div><div class="slip-disc" id="pDisc" style="display:none"><div class="d-ln"><span>Részösszeg</span><b class="d-sub"></b></div><div class="d-ln d-ship" id="pShip" style="display:none"><span>Szállítás</span><b class="d-shv"></b></div><div class="d-ln d-cut"><span class="d-k">FirstPhone pont</span><b class="d-v"></b></div></div><div class="slip-total"><span>Fizetendő</span><span id="pTotalPrice">0 Ft</span></div><div class="slip-status status-store" id="pStatus">FIZETÉS A BOLTBAN</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div><div class="slip-footer" id="footer-szallitas">Jó munkát! （づ￣3￣）づ╭❤️～</div>
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><span>Szállítási címke</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><div class="cs-f cs-big"><div class="cs-k">Vevő</div><div class="cs-v" id="pCustomer">-</div></div></div><div class="cs-keyline"><span class="cs-k">Átjel szám</span><b id="pAtjel">-</b></div><div class="cs-line"><span class="cs-k">Útvonal</span><b id="pRoute">-</b></div><div class="cs-line"><span class="cs-k">Telefon</span><b id="pPhone">-</b></div><div class="cs-line cs-mail"><span class="cs-k">E-mail</span><b id="pEmail">-</b></div><div class="cs-hero kk-ship"><div class="cs-f kk-to"><div class="cs-k">Szállítási cím</div><div class="cs-v" id="k-pAddr">-</div></div><div class="kk-srow"><div class="cs-f kk-tel"><div class="cs-k">Telefon</div><div class="cs-v" id="k-pPhone">-</div></div><div class="cs-f kk-how"><div class="cs-k">Szállítás</div><div class="cs-v" id="k-pMode">-</div><div class="kk-lock" id="k-pLocker"></div></div></div></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="pProducts"><div style="color:#999;text-align:center;">Nincs termék</div></div><div id="pNoteWrap"></div><div class="slip-disc" id="pDisc" style="display:none"><div class="d-ln"><span>Részösszeg</span><b class="d-sub"></b></div><div class="d-ln d-ship" id="pShip" style="display:none"><span>Szállítási díj</span><b class="d-shv"></b></div><div class="d-ln d-cut"><span class="d-k">FirstPhone pont</span><b class="d-v"></b></div></div><div class="slip-total"><span>Fizetendő</span><span id="pTotalPrice">0 Ft</span></div><div class="slip-status status-store" id="pStatus">FIZETÉS A BOLTBAN</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div><div class="slip-footer" id="footer-szallitas">Jó munkát! （づ￣3￣）づ╭❤️～</div>
             </div>
           </div>
         </div>
@@ -55539,7 +55548,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
           <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip-erkezett">
             <div class="postit-content" id="slipContent-erkezett">
-              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><span>Megérkezett rendelés</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="e-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><div class="cs-f cs-big"><div class="cs-k">Vevő</div><div class="cs-v" id="e-pName">-</div></div></div><div class="cs-line"><span class="cs-k">Telefon</span><b id="e-pPhone">-</b></div><div class="cs-line"><span class="cs-k">E-mail</span><b id="e-pEmail">-</b></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="e-pProducts"><div style="color:#999;text-align:center;">Nincs termék</div></div><div id="e-pNoteWrap"></div><div class="cs-dates"><div class="cs-d1"><span class="cs-k">Megérkezett</span><b id="e-pDateFrom">-</b></div><div class="cs-d2 inv"><span class="cs-k">Átvehető eddig</span><b id="e-pDateTo">-</b></div></div><div class="slip-disc" id="e-pDisc" style="display:none"><div class="d-ln"><span>Részösszeg</span><b class="d-sub"></b></div><div class="d-ln d-ship" id="e-pShip" style="display:none"><span>Szállítás</span><b class="d-shv"></b></div><div class="d-ln d-cut"><span class="d-k">FirstPhone pont</span><b class="d-v"></b></div></div><div class="slip-total"><span>Fizetendő</span><span id="e-pTotal">0 Ft</span></div><div class="slip-status status-store" id="e-pStatus">FIZETÉS A BOLTBAN</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div><div class="slip-footer" id="footer-erkezett">Jó munkát! （づ￣3￣）づ╭❤️～</div>
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><span>Megérkezett rendelés</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="e-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><div class="cs-f cs-big"><div class="cs-k">Vevő</div><div class="cs-v" id="e-pName">-</div></div></div><div class="cs-line"><span class="cs-k">Telefon</span><b id="e-pPhone">-</b></div><div class="cs-line"><span class="cs-k">E-mail</span><b id="e-pEmail">-</b></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="e-pProducts"><div style="color:#999;text-align:center;">Nincs termék</div></div><div id="e-pNoteWrap"></div><div class="cs-dates"><div class="cs-d1"><span class="cs-k">Megérkezett</span><b id="e-pDateFrom">-</b></div><div class="cs-d2 inv"><span class="cs-k">Átvehető eddig</span><b id="e-pDateTo">-</b></div></div><div class="slip-disc" id="e-pDisc" style="display:none"><div class="d-ln"><span>Részösszeg</span><b class="d-sub"></b></div><div class="d-ln d-ship" id="e-pShip" style="display:none"><span>Szállítási díj</span><b class="d-shv"></b></div><div class="d-ln d-cut"><span class="d-k">FirstPhone pont</span><b class="d-v"></b></div></div><div class="slip-total"><span>Fizetendő</span><span id="e-pTotal">0 Ft</span></div><div class="slip-status status-store" id="e-pStatus">FIZETÉS A BOLTBAN</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div><div class="slip-footer" id="footer-erkezett">Jó munkát! （づ￣3￣）づ╭❤️～</div>
             </div>
           </div>
         </div>
@@ -60545,6 +60554,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       opt.appendChild(stog); opt.appendChild(sbox);
     }
     addOpt("#e2585a", "Ünnep (zárva)", { type:"unnep" });
+    /* egyszemélyes bolt (Karcag kérése, 2026-12-08): Zárva / Szabadság egy gombbal — a jelenléti íven is így jelenik meg */
+    if(((state.settings && state.settings.employees) || []).filter(e=> e && e.name).length === 1){
+      addOpt("#64748b", "🔒 Zárva", { type:"unnep", hn:"Zárva", zr:1 });
+      addOpt("#0ea5e9", "🏖️ Szabadság", { type:"unnep", hn:"Szabadság", sz:1 });
+    }
     const clearBtn = document.createElement("button");
     clearBtn.className = "opt-btn clear";
     clearBtn.innerHTML = `<span class="opt-swatch" style="border:1px dashed var(--border)"></span>Nincs beosztva / törlés`;
@@ -60785,7 +60799,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const cur = state.schedule[d];
       if(!state.admHol[d] || (cur && cur.by === "admin")){ state.schedule[d] = { type:"unnep", by:"admin", at:h.at || Date.now(), hn:h.n || "" }; n++; }
       state.admHol[d] = h.at || 1; });
-    Object.keys(state.admHol).forEach(d=>{ if(want[d]) return; const cur = state.schedule[d]; if(cur && cur.by === "admin" && cur.type === "unnep"){ delete state.schedule[d]; n++; } delete state.admHol[d]; });
+    Object.keys(state.admHol).forEach(d=>{ if(want[d]) return; const cur = state.schedule[d]; if(cur && cur.by === "admin" && cur.type === "unnep" && !cur.zr && !cur.sz){ delete state.schedule[d]; n++; } delete state.admHol[d]; });
     if(n || JSON.stringify(state.admHol) !== hol0){ saveState(); }
     if(n){ try{ renderAll(); }catch(e){} try{ toast(`🎉 Az admin ${n} ünnepnapot frissített a beosztásban.`); }catch(e){} }
     return n;
@@ -60803,19 +60817,18 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       out.push(k); }
     return out; }
   window.fpAdmFill = function(){
-    if(!fpIsAdm()) return;
     const E = ((state.settings && state.settings.employees) || []).filter(e=> e && e.name);
     if(E.length !== 1){ try{ toast("👑 A kitöltés csak olyan boltnál használható, ahol egyetlen dolgozó van (nincs váltótárs)."); }catch(e){} return; }
     let bg = document.getElementById("afModal"); if(bg) bg.remove();
     bg = document.createElement("div"); bg.className = "modal-backdrop"; bg.id = "afModal";
     const mon = `${state.year}. ${HU_MONTHS[state.month - 1].toLowerCase()}`;
-    bg.innerHTML = `<div class="modal cm-modal af-modal" role="dialog"><div class="cm-ico">👑</div><h2>Nyitott napok kitöltése</h2>
+    bg.innerHTML = `<div class="modal cm-modal af-modal" role="dialog"><div class="cm-ico">${fpIsAdm() ? "👑" : "📅"}</div><h2>Nyitott napok kitöltése</h2>
       <div class="modal-sub">Ebben a boltban <b>egy dolgozó</b> van, nincs váltótárs. Minden <b>nyitvatartási napra</b> beírja őt <b>nyitástól zárásig</b>. A zárva tartott napokat, az ünnepeket és a már beosztott napokat <b>kihagyja</b>.</div>
       ${E.length ? `<label class="af-l">Ki legyen beírva?<select id="afWho">${E.map(e=> `<option value="${String(e.id).replace(/"/g, "&quot;")}">${String(e.name).replace(/</g, "&lt;")}</option>`).join("")}</select></label>
       <label class="af-l">Melyik időszakra?<select id="afSc"><option value="month">Csak ${mon}</option><option value="year">${mon} – ${state.year}. december 31.</option></select></label>
       <label class="af-l">Megjegyzés <small>(nem kötelező — minden kitöltött napnál látszik, az adminban is)</small><input id="afNt" maxlength="120" placeholder="pl. egyedül van, nincs váltótárs"></label>
       <div class="cm-stats" id="afSt"></div>` : `<div class="cm-warn">⚠️ Ebben a boltban még nincs dolgozó felvéve — előbb a ⚙ Beállításokban vegyél fel legalább egy dolgozót.</div>`}
-      <div class="modal-actions"><button class="action-btn secondary" id="afNo">Mégse</button>${E.length ? `<button class="action-btn" id="afOk">👑 Kitöltés</button>` : ""}</div></div>`;
+      <div class="modal-actions"><button class="action-btn secondary" id="afNo">Mégse</button>${E.length ? `<button class="action-btn" id="afOk">${fpIsAdm() ? "👑" : "📅"} Kitöltés</button>` : ""}</div></div>`;
     document.body.appendChild(bg); requestAnimationFrame(()=> bg.classList.add("show"));
     const close = ()=>{ bg.classList.remove("show"); setTimeout(()=> bg.remove(), 250); };
     bg.addEventListener("click", e=>{ if(e.target === bg) close(); }); bg.querySelector("#afNo").onclick = close;
@@ -60825,31 +60838,30 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     bg.querySelector("#afOk").onclick = ()=>{
       const L = st(), who = bg.querySelector("#afWho").value; if(!L.length) return;
       try{ localStorage.setItem("firstphone_admfill_bak", JSON.stringify({ at:Date.now(), keys:L })); }catch(e){}
-      const at = Date.now(), nt = String((bg.querySelector("#afNt") || {}).value || "").trim().slice(0, 120); L.forEach(k=>{ state.schedule[k] = Object.assign({ type:who, by:"admin", at, af:1 }, nt ? { nt } : {}); });
+      const at = Date.now(), nt = String((bg.querySelector("#afNt") || {}).value || "").trim().slice(0, 120), adm = fpIsAdm(); L.forEach(k=>{ state.schedule[k] = Object.assign({ type:who, af:1 }, adm ? { by:"admin", at } : {}, nt ? { nt } : {}); });
       saveState(); renderAll(); close();
       try{ toast(`👑 ${L.length} nyitvatartási nap kitöltve. Visszavonás: a „Kitöltés visszavonása” gomb.`); }catch(e){}
       admFillBtn(); };
   };
   window.fpAdmFillUndo = function(){
-    if(!fpIsAdm()) return; let B = null; try{ B = JSON.parse(localStorage.getItem("firstphone_admfill_bak") || "null"); }catch(e){}
+    let B = null; try{ B = JSON.parse(localStorage.getItem("firstphone_admfill_bak") || "null"); }catch(e){}
     if(!B || !Array.isArray(B.keys)) return; let n = 0;
-    B.keys.forEach(k=>{ const a = state.schedule[k]; if(a && a.af && a.by === "admin"){ delete state.schedule[k]; n++; } });
+    B.keys.forEach(k=>{ const a = state.schedule[k]; if(a && a.af){ delete state.schedule[k]; n++; } });
     try{ localStorage.removeItem("firstphone_admfill_bak"); }catch(e){}
     saveState(); renderAll(); try{ toast(`↩ ${n} kitöltött nap visszavonva.`); }catch(e){} admFillBtn(); };
   function admFillBtn(){
     const wrap = document.getElementById("actionsWrap"); if(!wrap) return;
     let b = document.getElementById("admFillBtn"), u = document.getElementById("admFillUndo");
-    if(!fpIsAdm()){ if(b) b.remove(); if(u) u.remove(); return; }
     const solo = ((state.settings && state.settings.employees) || []).filter(e=> e && e.name).length === 1;
     if(!solo){ if(b){ b.remove(); b = null; } }
-    else if(!b){ b = document.createElement("button"); b.type = "button"; b.className = "act"; b.id = "admFillBtn"; b.innerHTML = `<i>👑</i><span><b>Nyitott napok kitöltése</b><small>admin · nyitástól zárásig</small></span>`; b.onclick = ()=> window.fpAdmFill(); wrap.appendChild(b); }
+    else if(!b){ b = document.createElement("button"); b.type = "button"; b.className = "act"; b.id = "admFillBtn"; b.innerHTML = fpIsAdm() ? `<i>👑</i><span><b>Nyitott napok kitöltése</b><small>admin · nyitástól zárásig</small></span>` : `<i>📅</i><span><b>Nyitott napok kitöltése</b><small>nyitástól zárásig</small></span>`; b.onclick = ()=> window.fpAdmFill(); wrap.appendChild(b); }
     let has = false; try{ has = !!localStorage.getItem("firstphone_admfill_bak"); }catch(e){}
-    if(has && !u){ u = document.createElement("button"); u.type = "button"; u.className = "act"; u.id = "admFillUndo"; u.innerHTML = `<i>↩</i><span><b>Kitöltés visszavonása</b><small>az utolsó admin-kitöltés</small></span>`; u.onclick = ()=> window.fpAdmFillUndo(); wrap.appendChild(u); }
+    if(has && !u){ u = document.createElement("button"); u.type = "button"; u.className = "act"; u.id = "admFillUndo"; u.innerHTML = `<i>↩</i><span><b>Kitöltés visszavonása</b><small>az utolsó kitöltés</small></span>`; u.onclick = ()=> window.fpAdmFillUndo(); wrap.appendChild(u); }
     if(!has && u) u.remove(); }
   setInterval(admFillBtn, 1500); setTimeout(admFillBtn, 300);
   function setAssignment(key, val){
     if(val && fpIsAdm()) val = Object.assign({}, val, { by:"admin", at:Date.now() });
-    if(val && !fpIsAdm()){ val = Object.assign({}, val); delete val.by; delete val.at; delete val.hn; }
+    if(val && !fpIsAdm()){ val = Object.assign({}, val); delete val.by; delete val.at; if(!val.zr && !val.sz) delete val.hn; }
     const before = computeCounts();
     if(!val){ delete state.schedule[key]; }
     else { state.schedule[key] = val; }
@@ -64724,7 +64736,19 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   const ksFt = n=> (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
   const ksNum = s=> { const d = String(s == null ? "" : s).replace(/[^\d]/g, ""); return d ? parseInt(d, 10) : 0; };
   const ksGrp = n=> n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
-  function ksSave(){ try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} }
+  function ksSave(){ ks.at = Date.now(); try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); }
+  /* 📅 mikor rögzítették / módosították utoljára a kassza összegét (Győr ötlete, 2026-12-08) — ha nem ma, figyelmeztet */
+  function ksWhen(){
+    const el = document.getElementById("ksWhen"); if(!el) return;
+    const tot = KS_ALL.reduce((a, d)=> a + (ks.n[d.v] || 0) * d.v, 0) + ksNum(ks.back);
+    if(!ks.at || !tot){ el.hidden = true; return; }
+    const d = new Date(ks.at), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+    const hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes()), same = (a, b)=> a.toDateString() === b.toDateString();
+    el.hidden = false; el.classList.toggle("old", !same(d, t));
+    const ds = `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.`;
+    el.innerHTML = same(d, t) ? `📅 <b>Ma</b> · ${hm}` : same(d, y) ? `⚠️ <b>Tegnapi</b> · ${hm}` : `⚠️ <b>${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.</b> · ${hm}`;
+    el.title = same(d, t) ? `Ma ${hm}-kor rögzítve / módosítva` : `Figyelem: ez nem a mai összeg — utoljára ${ds} ${hm}-kor módosították`;
+  }
   /* rajzolt (nem élethű) bankjegy: a valódi címlet fő színével, portré-ovál, guilloche-vonalak, értékszám */
   function ksNoteSVG(d){
     const v = d.v >= 1000 ? (d.v/1000) + "000".slice(0, 0) : String(d.v);
@@ -64848,7 +64872,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ksCalc._d = drawer; ksCalc._b = back;
     ksAnim(dEl, drawer);
     if(dEl.textContent === "") dEl.textContent = "0";
-    document.getElementById("ksMini").textContent = `${nN} db bankjegy · ${nC} db érme`;
+    document.getElementById("ksMini").textContent = `${nN} db bankjegy · ${nC} db érme`; ksWhen();
     ksAnim(aEl, all, true); if(!all) aEl.textContent = ksFt(0);
     document.getElementById("ksMbAll").textContent = ksFt(all);
     /* kasszajelentés összevetés */
@@ -68463,7 +68487,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const rnd = seededRandom(state.year*10000 + state.month*100 + idSeed(personKey));
     const shuffled = offWeekdays.slice();
     for(let i=shuffled.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
-    const szabadsagDays = new Set(shuffled.slice(0, Math.min(2, shuffled.length)));
+    /* kézzel jelölt szabadság (egyszemélyes bolt „Szabadság” gombja) — ha van ilyen a hónapban, nincs véletlen szabadság */
+    let exVac = false; for(let d=1; d<=total; d++){ const a0 = effAssign(dateKey(state.year, state.month, d)); if(a0 && a0.type === "unnep" && a0.sz) exVac = true; }
+    const szabadsagDays = new Set(exVac ? [] : shuffled.slice(0, Math.min(2, shuffled.length)));
 
     let workedMin = 0, attBrkDays = 0;
     for(let d=1; d<=total; d++){
@@ -68473,8 +68499,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const info = BLANK ? { start:"", end:"" } : assignmentForPerson(personKey, a, key);
       const rowY = y + (d-1)*rowH;
       const isWeekendDay = dow===5 || dow===6;
-      const isHoliday = !!(info && info.isHoliday);
-      const isVacation = !BLANK && !info && szabadsagDays.has(d);
+      const exS = !BLANK && !!(a && a.type === "unnep" && a.sz), exZ = !!(a && a.type === "unnep" && a.zr);
+      const isHoliday = !!(info && info.isHoliday) && !exS;
+      const isVacation = exS || (!BLANK && !info && szabadsagDays.has(d));
       const notWorking = !info || isHoliday;
       if(info && !isHoliday){ const tm = t=>{ const m = String(t||"").match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; };
         const a0 = tm(info.start), b0 = tm(info.end); if(a0 !== null && b0 !== null && b0 > a0){ workedMin += b0 - a0 - fpBrk(a0, b0); if(fpBrk(a0, b0)) attBrkDays++; } }
@@ -68498,7 +68525,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
         ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : VACATION_TEXT;
         ctx.textAlign = "center";
-        { const hn = isHoliday ? holName(key, a) : ""; ctx.fillText(isHoliday ? "ÜNNEP" + (hn ? " — " + hn : "") : "SZABADSÁG", (colX[1]+colX[7])/2, rowY+rowH*0.64); }
+        { const hn = isHoliday ? holName(key, a) : ""; ctx.fillText(isHoliday ? (exZ ? "ZÁRVA" : "ÜNNEP" + (hn ? " — " + hn : "")) : "SZABADSÁG", (colX[1]+colX[7])/2, rowY+rowH*0.64); }
         ctx.textAlign = "left";
       }
 
@@ -75864,6 +75891,27 @@ html.fp-demo #fpShopPw .sp-w{padding-top:54px}
       }catch(e){}
     }, 1500); }
   run();
+})();
+</script>
+<style id="navShutCss">
+/* Martin (hibajegy, 2026-12-08): az oldalsó menü programválasztás után magától csukódjon vissza (a kattintott gomb fókusza nyitva tartotta) */
+html.ui-uj.fp-rnav.ui-rail.ui-navshut:not(.m-app) body #pageSwitch{ width:var(--ui-rail) !important; box-shadow:none !important; }
+html.ui-uj.fp-rnav.ui-rail.ui-navshut:not(.m-app) body #pageSwitch .ps-btn[data-page] .ps-t{ opacity:0 !important; animation:none !important; }
+html.ui-uj.ui-rail.ui-navshut #pageSwitch .ui-navtop b, html.ui-uj.ui-rail.ui-navshut #pageSwitch .ui-brand{ display:none !important; }
+html.ui-uj.ui-rail.ui-navshut #pageSwitch .ui-grp{ font-size:0 !important; padding:8px 12px !important; animation:none !important; }
+</style>
+<script id="navShutJs">
+(function(){
+  var H = document.documentElement;
+  document.addEventListener("click", function(e){
+    var ps = document.getElementById("pageSwitch"); if(!ps || !ps.contains(e.target)) return;
+    if(!H.classList.contains("ui-rail") || H.classList.contains("m-app")) return;
+    var b = e.target.closest && e.target.closest(".ps-btn"); if(!b) return;
+    setTimeout(function(){ try{ if(document.activeElement && ps.contains(document.activeElement)) document.activeElement.blur(); }catch(x){} H.classList.add("ui-navshut"); }, 30);
+  }, true);
+  /* újra nyílhat, ha az egér elhagyta a menü sávját (pozíció alapján — a menü buboréksúgói a sávon kívül vannak a DOM-ban) */
+  document.addEventListener("mousemove", function(e){ if(!H.classList.contains("ui-navshut")) return; var ps = document.getElementById("pageSwitch"); if(!ps) return; var r = ps.getBoundingClientRect(); if(e.clientX > r.left + 72 + 6) H.classList.remove("ui-navshut"); }, true);
+  document.addEventListener("mouseleave", function(){ H.classList.remove("ui-navshut"); });
 })();
 </script>
 </body>
