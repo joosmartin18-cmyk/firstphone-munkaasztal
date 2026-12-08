@@ -67585,7 +67585,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const axH = H * 0.02; ctx.font = F(800, W * 0.0115); ctx.fillStyle = T.dim; ctx.textAlign = "center";
     for(let h = a0; h <= a1; h++){ ctx.fillText(String(h), Math.min(Math.max(X(h), tx0 + W * 0.008), tx1 - W * 0.008), y + axH * 0.7); } ctx.textAlign = "left";
     y += axH;
-    const lanes = days.map(dy=> Math.max(1, dy.list.length));
+    const laneOf = days.map(dy=>{ const ends = [], out = []; dy.list.forEach(e=>{ const p = String(e.tm || "").split(/[–-]/); const s = hm(p[0]) ?? a0, en = hm(p[1]) ?? a1; let k = ends.findIndex(z=> z <= s + 0.01); if(k < 0){ k = ends.length; ends.push(en); } else ends[k] = en; out.push(k); }); return out; });
+    const lanes = laneOf.map(o=> Math.max(1, o.length ? Math.max(...o) + 1 : 1));
     const availH = H - y - footH - H * 0.01, unit = availH / lanes.reduce((a, b)=> a + b + 0.35, 0);
     const gridTop = y;
     days.forEach((dy, i)=>{
@@ -67600,10 +67601,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         ctx.fillText(fpHolLbl(dy.hn) + (dy.hn && fpHolLbl(dy.hn) === "ÜNNEP" ? " · " + dy.hn : ""), tx0 + tw / 2, y + rh * 0.5 + Math.min(rh * 0.42, W * 0.016) * 0.36); ls("0px"); ctx.textAlign = "left"; }
       else if(!dy.list.length){ ctx.font = F(700, Math.min(rh * 0.38, W * 0.013)); ctx.fillStyle = dy.closed ? T.faint : T.empty; ctx.textAlign = "center"; ctx.fillText(dy.closed ? "zárva" : "nincs beosztva", tx0 + tw / 2, y + rh * 0.5 + Math.min(rh * 0.38, W * 0.013) * 0.36); ctx.textAlign = "left"; }
       else dy.list.forEach((e, k)=>{ const p = String(e.tm || "").split(/[–-]/); let s = hm(p[0]), en = hm(p[1]); if(s == null) s = a0; if(en == null) en = a1;
-        const by = y + unit * 0.175 + k * unit, bhh = unit * 0.86, bx = X(s), bw = Math.max(W * 0.03, X(en) - bx), hx = e.pp.hex, r = bhh * 0.28;
+        const by = y + unit * 0.175 + laneOf[i][k] * unit, bhh = unit * 0.86, bx = X(s), bw = Math.max(W * 0.03, X(en) - bx), hx = e.pp.hex, r = bhh * 0.28;
         roundRectPath(ctx, bx, by, bw, bhh, r); ctx.fillStyle = LT ? mix(hx, 0.2) : mix(hx, 0.3); ctx.fill(); ctx.lineWidth = W * 0.0009; ctx.strokeStyle = mix(hx, 0.85); ctx.stroke();
         ctx.save(); roundRectPath(ctx, bx, by, bw, bhh, r); ctx.clip(); ctx.fillStyle = hx; ctx.fillRect(bx, by, W * 0.006, bhh); ctx.restore();
-        const fz = Math.min(bhh * 0.6, W * 0.016); ctx.font = F(800, fz); ctx.fillStyle = T.ink;
+        const fz = Math.min(bhh * 0.68, W * 0.016); ctx.font = F(800, fz); ctx.fillStyle = T.ink;
         const tm = (e.part === "am" ? "DE " : e.part === "pm" ? "DU " : "") + (e.tm || ""), room = bw - W * 0.02;
         ctx.font = F(700, fz * 0.9); const tmW = ctx.measureText(tm).width; ctx.font = F(800, fz);
         const nm = fit(e.pp.name, Math.max(0, room - tmW - W * 0.012));
@@ -67660,16 +67661,18 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.fillText(fit(inf, W - 2 * mX), mX, y + H * 0.012); y += H * 0.026;
     /* oszlopok */
     const n = Math.max(1, people.length), dayW = W * 0.13, cx0 = mX + dayW, cw = (W - mX - cx0) / n;
-    const thH = H * 0.05, footH = H * 0.06;
+    const thH = H * (n > 3 ? 0.062 : 0.05), footH = H * 0.06;
     roundRectPath(ctx, mX, y, W - 2 * mX, thH, W * 0.008); ctx.fillStyle = T.head; ctx.fill();
     ctx.font = F(900, W * 0.0135); ctx.fillStyle = "#FBAC01"; ls(`${W * 0.002}px`); ctx.fillText("NAP", mX + W * 0.02, y + thH * 0.6); ls("0px");
     people.forEach((pp, i)=>{ const x = cx0 + i * cw, cr = thH * 0.27, ccx = x + W * 0.012 + cr, ccy = y + thH / 2;
       ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2); ctx.fillStyle = pp.hex; ctx.fill();
       const ini = String(pp.name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w=> w[0]).join("").toUpperCase();
       ctx.font = F(900, cr * 0.85); ctx.fillStyle = textOn(pp.hex); ctx.textAlign = "center"; ctx.fillText(ini, ccx, ccy + cr * 0.32); ctx.textAlign = "left";
-      const tx = ccx + cr + W * 0.008, room = x + cw - tx - W * 0.008, fz = Math.min(W * 0.0145, thH * 0.32);
-      ctx.font = F(800, fz); ctx.fillStyle = T.headTx; ctx.fillText(fit(pp.name, room), tx, y + thH * 0.45);
-      ctx.font = F(700, fz * 0.8); ctx.fillStyle = mix(pp.hex, 0.85, [255,255,255]); ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, tx, y + thH * 0.8); });
+      const tx = ccx + cr + W * 0.008, room = x + cw - tx - W * 0.006, fz = Math.min(W * 0.0145, thH * (n > 3 ? 0.24 : 0.32));
+      ctx.font = F(800, fz); ctx.fillStyle = T.headTx; const ws = String(pp.name || "").split(/\s+/).filter(Boolean);
+      if(n > 3 && ws.length > 1 && ctx.measureText(pp.name).width > room){ ctx.fillText(fit(ws[0], room), tx, y + thH * 0.3); ctx.fillText(fit(ws.slice(1).join(" "), room), tx, y + thH * 0.56); }
+      else ctx.fillText(fit(pp.name, room), tx, y + thH * (n > 3 ? 0.42 : 0.45));
+      ctx.font = F(700, fz * 0.85); ctx.fillStyle = mix(pp.hex, 0.85, [255,255,255]); ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, tx, y + thH * (n > 3 ? 0.84 : 0.8)); });
     y += thH + H * 0.004;
     const rh = (H - y - footH - H * 0.012) / days.length, top = y;
     days.forEach((dy, i)=>{
@@ -67688,8 +67691,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         roundRectPath(ctx, px, py, pw, ph, r); ctx.fillStyle = mix(pp.hex, LT ? 0.22 : 0.32); ctx.fill();
         ctx.save(); roundRectPath(ctx, px, py, pw, ph, r); ctx.clip(); ctx.fillStyle = pp.hex; ctx.fillRect(px, py, W * 0.006, ph); ctx.restore();
         const tag = e.part === "am" ? "DE" : e.part === "pm" ? "DU" : "", f3 = Math.min(ph * 0.62, W * 0.0155);
-        ctx.font = F(800, f3); ctx.fillStyle = T.ink; ctx.textAlign = "center";
-        ctx.fillText(fit((tag ? tag + " · " : "") + (e.tm || "egész nap"), pw - W * 0.016), px + pw / 2 + W * 0.003, py + ph * 0.5 + f3 * 0.36); ctx.textAlign = "left"; });
+        const tm = e.tm || "egész nap", sh = tm.replace(/:00/g, ""), room = pw - W * 0.016;
+        const cand = [(tag ? tag + " · " : "") + tm, (tag ? tag + " " : "") + sh, sh]; let txt = cand[2], fs = f3;
+        ctx.font = F(800, fs); const ok = cand.find(c=> ctx.measureText(c).width <= room);
+        if(ok) txt = ok; else { while(fs > f3 * 0.7 && ctx.measureText(txt).width > room){ fs *= 0.94; ctx.font = F(800, fs); } }
+        ctx.fillStyle = T.ink; ctx.textAlign = "center";
+        ctx.fillText(fit(txt, room), px + pw / 2 + W * 0.003, py + ph * 0.5 + fs * 0.36); ctx.textAlign = "left"; });
       ctx.fillStyle = T.line; ctx.fillRect(mX, y + rh - Math.max(1, W * 0.0005), W - 2 * mX, Math.max(1, W * 0.0005));
       y += rh; });
     ctx.fillStyle = T.line; for(let k = 0; k <= n; k++) ctx.fillRect(cx0 + k * cw - (k === n ? W * 0.0005 : 0), top, Math.max(1, W * 0.0005), y - top);
