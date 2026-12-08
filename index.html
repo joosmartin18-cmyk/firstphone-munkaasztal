@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-235705";</script>
+<script>window.FP_BUILD="20261209-000540";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -76612,7 +76612,9 @@ body.light-theme .fp-wip{ background:rgba(240,160,0,.1); color:#3a2a00; } body.l
 /* ===== Kassza egy képernyőn (Martin, 2026-12-08) — új kinézet, asztali nézet ===== */
 /* a nagy bal oldali cím (dátum + oldalcím) egyik oldalon se legyen — a felső sáv már mutatja; a kezdőlap köszöntése marad */
 html.ui-uj:not(.m-app) body :is(#ksPage, #ltPage, #tdPage, #sxPage, #kdPage, #csPage) > .mb-head > div:first-child{ display:none !important; }
-html.ui-uj:not(.m-app) body :is(#ksPage, #ltPage, #tdPage, #sxPage, #kdPage, #csPage) > .mb-head{ justify-content:flex-end !important; }
+/* Martin (2026-12-08): a fejléc címkéi és gombjai (pl. „Ma nincs leltár”, „+ Soron kívüli”, „+ Új teendő”, „Zárva · 9–20”) sehol se legyenek — a funkciók az oldalakon máshol is megvannak */
+html.ui-uj body :is(#ksPage, #ltPage, #tdPage, #sxPage, #kdPage, #csPage) > .mb-head{ display:none !important; }
+html.ui-uj body #maPage > .mb-head .ma-chips{ display:none !important; }
 html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .mb-head .ma-chip, html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .mb-head [data-ks-go="ksReset"]{ display:none !important; }
 html body:not(.is-kap) #ksPage [data-ks-go="kgOpen"], html body:not(.is-kap) #kgOpen{ display:none !important; }
 html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .mb-head:not(:has(.ma-pill:not([data-ks-go="ksReset"]))){ display:none !important; }
@@ -76633,6 +76635,14 @@ html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .m
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage #ksRes .ks-res-ic{ width:38px !important; height:38px !important; }
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main{ margin-top:10px !important; gap:12px !important; }
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main .ks-card{ padding:10px 12px !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main{ align-items:stretch !important; height:var(--ksH, auto) !important; grid-template-rows:minmax(0,1fr) !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main > .ks-card{ margin:0 !important; align-self:stretch !important; display:flex !important; flex-direction:column !important; min-height:0 !important; height:auto !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main > .ks-card > .ks-rows{ flex:1 1 auto !important; display:flex !important; flex-direction:column !important; justify-content:space-between !important; min-height:0 !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main > .ks-card > .ks-rows > .ks-row{ flex:1 1 0 !important; max-height:72px; align-items:center !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main .ks-row .ks-den b{ font-size:17px !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main .ks-row .ks-sub{ font-size:16px !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main .ks-row .ks-step input{ font-size:16px !important; }
+  html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-main .ks-sec-h h3{ font-size:17px !important; }
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-sec-h{ padding:6px 10px !important; min-height:0 !important; }
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-rows{ gap:3px !important; }
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-row{ padding:3px 8px !important; min-height:0 !important; }
@@ -76642,17 +76652,25 @@ html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .m
   html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-in{ margin:8px auto 2px; display:flex !important; }
 }
 /* Nullázás a pénzeszsák alá (a fejlécből kikerült) */
-html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-wrap{ display:flex; justify-content:center; margin-top:12px; }
+html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-wrap{ display:flex; justify-content:center; gap:10px; margin-top:12px; }
+html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage > .mb-head{ display:none !important; }
+html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-wrap #kgOpen{ width:auto !important; flex:0 0 auto !important; padding:8px 16px !important; min-height:0 !important; font-size:13px !important; border-radius:999px !important; }
+html body:not(.is-kap) #ksPage .ks-reset-wrap #kgOpen{ display:none !important; }
 html:not(.ui-uj) #ksPage .ks-reset-wrap, html.m-app #ksPage .ks-reset-wrap{ display:none !important; }
 html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-wrap #ksReset{ display:inline-flex !important; width:auto !important; flex:0 0 auto !important; padding:8px 16px !important; min-height:0 !important; font-size:13px !important; border-radius:999px !important; opacity:.8; }
 html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-reset-wrap #ksReset:hover{ opacity:1; }
 @media (min-width:1100px) and (max-width:1599px){ html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage :is(#ksBlkBack, #ksBlkDrawer, .ks-report .ks-fld) .ks-ico, html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-report .ks-fld::before{ display:none !important; } html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-report .ks-fld{ padding-left:12px !important; display:flex !important; flex-direction:column !important; align-items:stretch !important; justify-content:center !important; } html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-report .ks-fld > *{ width:auto !important; max-width:none !important; } }
 </style>
 <script id="ksFitJs">
-(function(){ /* Nullázás: új kinézetben a kártyák alatt, középen (a fejlécben nem kell) */
+(function(){ /* Nullázás: új kinézetben a kártyák alatt, középen */
+  setInterval(function(){ var g = document.querySelector("#ksPage .ks-main"); if(!g || !g.offsetParent) return; var H = document.documentElement;
+    if(!H.classList.contains("fp-compact") || !H.classList.contains("ui-uj") || H.classList.contains("m-app") || innerWidth < 1100){ g.style.removeProperty("--ksH"); return; }
+    var w = document.querySelector("#ksPage .ks-reset-wrap"), rh = w ? w.offsetHeight + 12 : 0, top = g.getBoundingClientRect().top + (window.scrollY || 0);
+    var h = Math.max(330, Math.round(innerHeight - top - rh - 52)) + "px"; if(g.style.getPropertyValue("--ksH") !== h) g.style.setProperty("--ksH", h); }, 500);
+  /* (a fejlécben nem kell) */
   setInterval(function(){ var H = document.documentElement, rb = document.getElementById("ksReset"); if(!rb) return;
     var tgt = document.querySelector("#ksPage .ks-grid");
-    if(H.classList.contains("ui-uj") && !H.classList.contains("m-app") && tgt){ var w = tgt.nextElementSibling; if(!(w && w.classList.contains("ks-reset-wrap"))){ w = document.createElement("div"); w.className = "ks-reset-wrap"; tgt.after(w); } if(rb.parentElement === w) return;
+    if(H.classList.contains("ui-uj") && !H.classList.contains("m-app") && tgt){ var w = tgt.nextElementSibling; if(!(w && w.classList.contains("ks-reset-wrap"))){ w = document.createElement("div"); w.className = "ks-reset-wrap"; tgt.after(w); } [document.getElementById("kgOpen"), rb].forEach(function(b){ if(!b || b.parentElement === w) return; if(!b.__home){ b.__home = b.parentElement; b.__next = b.nextSibling; } w.appendChild(b); }); return;
       if(!rb.__home){ rb.__home = rb.parentElement; rb.__next = rb.nextSibling; } w.appendChild(rb); }
     else if(rb.__home && rb.parentElement !== rb.__home){ rb.__home.insertBefore(rb, rb.__next && rb.__next.parentNode === rb.__home ? rb.__next : null); }
   }, 800);
