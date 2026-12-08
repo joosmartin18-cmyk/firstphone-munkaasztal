@@ -67642,8 +67642,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext("2d");
     const LT = pdfPal().light;
-    const T = LT ? { bg:"#ffffff", head:"#111111", headTx:"#ffffff", row:"#ffffff", rowAlt:"#f7f7f5", we:"#fff4d6", line:"#e3e1da", ink:"#111111", dim:"#5a5a5a", faint:"#a0a0a0", acc:"#c98a00", hol:"#fdeaea", holTx:"#c62828", empty:"#d64545" }
-                 : { bg:"#0e0e10", head:"#1d1d22", headTx:"#ffffff", row:"#131316", rowAlt:"#17171b", we:"#221d10", line:"#2b2b31", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#66666e", acc:"#FBAC01", hol:"#2b1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
+    const T = LT ? { bg:"#ffffff", head:"#111111", headTx:"#ffffff", row:"#ffffff", rowAlt:"#f1f0ec", we:"#ffefc4", line:"#cfccc2", day:"#f6f5f1", wk:"#111111", ink:"#111111", dim:"#5a5a5a", faint:"#a0a0a0", acc:"#c98a00", hol:"#fdeaea", holTx:"#c62828", empty:"#d64545" }
+                 : { bg:"#0e0e10", head:"#1d1d22", headTx:"#ffffff", row:"#131316", rowAlt:"#1b1b20", we:"#2a2312", line:"#3a3a42", day:"#1a1a1f", wk:"#FBAC01", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#66666e", acc:"#FBAC01", hol:"#2b1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
     const F = (w, px)=> `${w} ${Math.round(px)}px Manrope, Arial, "Helvetica Neue", sans-serif`;
     const mix = (hex, a, base)=>{ const c = hexToRgb(hex), b = base || (LT ? [255,255,255] : [19,19,22]); return `rgb(${c.map((v, k)=> Math.round(b[k] + (v - b[k]) * a)).join(",")})`; };
     const ls = v=>{ try{ ctx.letterSpacing = v; }catch(e){} };
@@ -67689,6 +67689,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     days.forEach((dy, i)=>{
       const we = dy.c > 4;
       ctx.fillStyle = dy.hol ? T.hol : we ? T.we : (i % 2 ? T.rowAlt : T.row); ctx.fillRect(mX, y, W - 2 * mX, rh);
+      if(!dy.hol && !we){ ctx.fillStyle = T.day; ctx.fillRect(mX, y, dayW, rh); }
       const dn = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][dy.c];
       const fz = Math.min(rh * 0.5, W * 0.019);
       ctx.font = F(900, fz); ctx.fillStyle = dy.hol ? T.holTx : we ? T.acc : T.ink; ctx.textAlign = "right"; ctx.fillText(String(dy.d), mX + W * 0.038, y + rh * 0.5 + fz * 0.36); ctx.textAlign = "left";
@@ -67708,9 +67709,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         if(ok) txt = ok; else { while(fs > f3 * 0.7 && ctx.measureText(txt).width > room){ fs *= 0.94; ctx.font = F(800, fs); } }
         ctx.fillStyle = T.ink; ctx.textAlign = "center";
         ctx.fillText(fit(txt, room), px + pw / 2 + W * 0.003, py + ph * 0.5 + fs * 0.36); ctx.textAlign = "left"; });
-      ctx.fillStyle = T.line; ctx.fillRect(mX, y + rh - Math.max(1, W * 0.0005), W - 2 * mX, Math.max(1, W * 0.0005));
+      const lw = Math.max(1, W * 0.0007); ctx.fillStyle = T.line; ctx.fillRect(mX, y + rh - lw, W - 2 * mX, lw);
       y += rh; });
-    ctx.fillStyle = T.line; for(let k = 0; k <= n; k++) ctx.fillRect(cx0 + k * cw - (k === n ? W * 0.0005 : 0), top, Math.max(1, W * 0.0005), y - top);
+    /* hetek elválasztása: vastag vonal minden vasárnap után */
+    { let yy = top; days.forEach((dy, i)=>{ const rh2 = rh; yy += rh2; if(dy.c === 6 && i < days.length - 1){ ctx.fillStyle = T.wk; ctx.fillRect(mX, yy - W * 0.0012, W - 2 * mX, W * 0.0024); } }); }
+    ctx.fillStyle = T.line; for(let k = 0; k <= n; k++) ctx.fillRect(cx0 + k * cw - (k === n ? W * 0.0008 : 0), top, Math.max(1, W * (k === 0 ? 0.0012 : 0.0008)), y - top);
     ctx.lineWidth = W * 0.0008; ctx.strokeStyle = T.line; ctx.strokeRect(mX, top, W - 2 * mX, y - top);
     const fy = y + H * 0.022;
     { const co = M.co != null ? M.co : (typeof companyLine === "function" ? companyLine() : ""), kt = keltFor(M.loc);
