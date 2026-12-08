@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261208-234511";</script>
+<script>window.FP_BUILD="20261208-234922";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -72199,8 +72199,6 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
   var BON = (function(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return /^bonyh[aá]d/i.test(String((s && s.settings && s.settings.location) || "").trim()); }catch(e){ return false; } })();
   var NEWS = [{ id:"elrendezes-2026-12-08", anim:"fit1", tag:"Új elrendezés", t:"Kevesebb görgetés", x:"A beosztás naptára most egy képernyőn elfér, a Tudástár átláthatóbb lett.",
     p:["📅 A beosztás naptára görgetés nélkül, egy képernyőn látszik — laptopon is","🔽 Kisebb fejléc és gombsor, hogy több hely jusson a lényegnek","📚 Tudástár: mind a fejezet egy képernyőn, tömör listában","👉 Megnyitott fejezetnél balra a fejezetek, jobbra a tartalom — nem kell visszalépni"] },
-    { id:"nyomtatvany-2026-12-08", both:true, mod:"beosztas", anim:"doc2", tag:"Beosztás", t:"Szebb nyomtatványok, egyből nyomtatás", x:"A beosztás és a jelenléti ív a kéréseitek szerint változott.",
-    p:["📄 A cím mindenhol „Tervezett beosztás”","🏢 A lap alján jól láthatóan: munkáltató (cégnév) és keltezés","☕ A szünetnél csak ennyi áll: „1 óra szünet”","🖨️ A Jelenléti ív gomb egyből nyomtat — a „📥 PDF” gomb továbbra is letölti","⚫ A jelenléti ív logója újra fekete"] },
     { id:"egyszemelyes-2026-12-08", both:true, solo:1, mod:"beosztas", anim:"solo1", tag:"Beosztás", t:"Ha egyedül vagy a boltban", x:"Egyszemélyes boltban egy gombbal kitöltheted a hónapot.",
     p:["📅 „Nyitott napok kitöltése”: minden nyitvatartási napra beír nyitástól zárásig","🔒 Egy napra kattintva: „Zárva” — ha aznap nem nyit a bolt","🏖️ „Szabadság” — a jelenléti íven is SZABADSÁG-ként jelenik meg","↩ A kitöltés egy gombbal visszavonható"] },
     { id:"apro-2026-12-08", both:true, anim:"ksd1", tag:"Javítások", t:"Apróbb, hasznos változások", x:"A hibajegyeitek alapján.",
@@ -75666,12 +75664,10 @@ html body .clk-back .clk-x{background:none !important;border:0 !important;box-sh
     if(document.querySelector(".clk-back")) return; var I = INFO[k] || INFO.cetli;
     var b = document.createElement("div"); b.className = "clk-back";
     var draw = function(){ var r = reqAt(k);
-      b.innerHTML = '<div class="clk-c" role="dialog" aria-label="' + I.t + '"><div class="clk-ic">' + I.ic + '</div><h3>' + I.t + ' — még nincs bekapcsolva</h3>'
-        + '<p>Ennél a boltnál a <b>' + I.t + '</b> alapból ki van kapcsolva: ' + I.d + ' Ha szeretnétek használni, jelezzétek — az admin bekapcsolja, és utána a menüben a helyén lesz.</p>'
+      b.innerHTML = '<div class="clk-c" role="dialog" aria-label="' + I.t + '"><div class="clk-ic">' + I.ic + '</div><h3>' + I.t + ' — még nincs teljesen kész</h3>'
+        + '<p>🚧 A <b>' + I.t + '</b> még fejlesztés alatt áll, ezért egyelőre nem érhető el. <b>Ha elkészül, szólunk!</b></p>'
         + '<div class="clk-ls">' + I.ch.map(function(c){ return "<span>" + c + "</span>"; }).join("") + '</div>'
-        + (r ? '<div class="clk-ok">✓ Jeleztétek: ' + hu(r) + '<br>Az admin hamarosan bekapcsolja.</div>' : '')
-        + '<button type="button" class="clk-go" data-c="go">' + (r ? "Újra jelzem" : "Szeretném használni") + '</button>'
-        + '<button type="button" class="clk-x" data-c="x">Most nem</button></div>'; };
+        + '<button type="button" class="clk-go" data-c="x">Rendben</button></div>'; };
     draw();
     var close = function(){ b.classList.add("out"); setTimeout(function(){ b.remove(); }, 180); };
     b.addEventListener("click", function(e){
@@ -76590,6 +76586,26 @@ html body #maPage#maPage .ma-pill[data-ma-go="cetli"]{ display:none !important; 
           n.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); if(t && t.iterations !== Infinity && isFinite(t.endTime)) a.finish(); });
         }catch(e){} } }
   }).observe(B, { childList:true, subtree:true });
+})();
+</script>
+<style id="wipCss">
+/* „Még nincs teljesen kész” tájékoztató (Martin, 2026-12-08): Eladássegéd, Tudástár */
+body:not(.page-elado) .fp-wip[data-p="eaPage"], body:not(.page-tudastar) .fp-wip[data-p="ttPage"]{ display:none !important; }
+.fp-wip{ display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:11px 16px; border-radius:14px; background:rgba(251,172,1,.09); border:1px solid rgba(251,172,1,.35); color:var(--text, #f5efe4); font-size:13.5px; line-height:1.4; }
+.fp-wip > i{ font-style:normal; font-size:20px; flex:none; }
+.fp-wip b{ color:#FBAC01; }
+body.light-theme .fp-wip{ background:rgba(240,160,0,.1); color:#3a2a00; } body.light-theme .fp-wip b{ color:#a86a00; }
+@media print{ .fp-wip{ display:none !important; } }
+</style>
+<script id="wipJs">
+(function(){
+  var T = { eaPage:"Eladássegéd", ttPage:"Tudástár" };
+  function put(){ Object.keys(T).forEach(function(id){ var p = document.getElementById(id); if(!p || !p.parentNode) return;
+    var w = p.previousElementSibling; if(w && w.classList.contains("fp-wip")) return;
+    w = document.createElement("div"); w.className = "fp-wip"; w.setAttribute("role", "note"); w.setAttribute("data-p", id);
+    w.innerHTML = '<i>🚧</i><span>A <b>' + T[id] + '</b> még <b>nincs teljesen kész</b> — fejlesztés alatt áll, változhat, és hiányozhat belőle valami. Ha elkészül, szólunk!</span>';
+    p.parentNode.insertBefore(w, p); }); }
+  setInterval(put, 1200); setTimeout(put, 300);
 })();
 </script>
 </body>
