@@ -30773,7 +30773,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             let mm = 0, mp = 0, days = 0;
             months.forEach(m=>{ const n = new Date(Y, m, 0).getDate();
               for(let d = 1; d <= n; d++){ const k = `${Y}-${p2(m)}-${p2(d)}`, sd = schDay(st, k); if(sd.closed || sd.hol) continue;
-                sd.people.filter(pp=> !pp.sub && pp.id === e.id).forEach(pp=>{ let mn = pp.to - pp.from; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(m === Mo){ mm += mn; days += 1; } }); } });
+                sd.people.filter(pp=> !pp.sub && pp.id === e.id).forEach(pp=>{ let mn = pp.to - pp.from; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(m === Mo){ mm += mn; days += pp.part === "full" ? 1 : .5; } }); } });
             const expOf = m=> P.fix || wtDays(Y, m) * P.d, exp = months.reduce((a, m)=> a + expOf(m), 0), diff = mp / 60 - exp;
             rows.push({ x, e, P, K, months, hM:mm / 60, hP:mp / 60, exp, expM:expOf(Mo), diff, days }); }); });
         return rows; }
@@ -31034,7 +31034,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             const cnt = {}, ppl = []; (se.employees || []).filter(e=> e.name).forEach(e=>{ cnt[e.id] = 0; ppl.push({ id:e.id, name:e.name, hex:e.hex || "#7b8cff" }); });
             const first = dw(1);
             const cells = Array.from({ length:first }, ()=> `<div class="cd x"></div>`).join("") + Array.from({ length:nD }, (_, i)=>{ const d = i + 1, kk = kOf(d), sd = schDay(st, kk), w = dw(d), em = !sd.closed && !sd.hol && !sd.people.length;
-              sd.people.forEach(pp=>{ if(cnt[pp.id] === undefined){ cnt[pp.id] = 0; ppl.push({ id:pp.id, name:pp.name, hex:pp.hex, sub:true }); } if(!sd.hol) cnt[pp.id] += 1; });
+              sd.people.forEach(pp=>{ if(cnt[pp.id] === undefined){ cnt[pp.id] = 0; ppl.push({ id:pp.id, name:pp.name, hex:pp.hex, sub:true }); } if(!sd.hol) cnt[pp.id] += pp.part === "full" ? 1 : .5; });
               const body = sd.hol ? `<span class="z">🎉 ${sd.hn ? esc(sd.hn) : "ünnep"}</span>` : sd.closed ? `<span class="z">zárva</span>` : sd.people.length ? sd.people.map(pp=> `<span class="pn ${pp.part}${pp.sub ? " sub" : ""}" style="--h:${pp.hex}" title="${esc(pp.name)} — ${PART_T[pp.part]} ${fromM(pp.from)}–${fromM(pp.to)}"><b>${esc(pp.name)}</b><u>${esc(avIni(pp.name))}</u><small>${pp.part !== "full" ? `<i>${pp.part === "am" ? "DE" : "DU"}</i>` : ""}${tShort(fromM(pp.from))}–${tShort(fromM(pp.to))}</small></span>`).join("") : `<span class="z bad">⚠ nincs beosztva</span>`;
               const RQ = admReqs(x, kk), rqH = RQ.length ? `<span class="rq2" title="${esc(RQ.map(rqTxt).join("\n"))}">${RQ.map(r=> `<em>${RQA[r.t][0]} ${esc(String(r.n).split(/\s+/).slice(-1)[0])}: ${esc(RQA[r.t][1])}${r.why ? " · " + esc(r.why) : ""}</em>`).join("")}</span>` : "", ntH = sd.nt ? `<span class="nt2" title="${esc(sd.nt)}">📝 ${esc(sd.nt)}</span>` : "";
               return `<div class="cd${w > 4 ? " we" : ""}${sd.closed && !sd.hol ? " c" : ""}${sd.hol ? " h" : ""}${em ? " e" : ""}${kk === today ? " td" : ""}${sd.adm ? " ad" : ""}${RQ.length ? " rq" : ""}"><span class="dn">${d}<small>${HU_D[w].slice(0, 2)}</small></span>${body}${ntH}${rqH}</div>`; }).join("");
@@ -31171,7 +31171,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         const tS = v=> String(v || "").replace(/^0(\d)/, "$1"), people = (se.employees || []).filter(e=> e.name).map(e=> ({ id:e.id, name:e.name, hex:e.hex || "#7b8cff" })), counts = {}, days = [];
         people.forEach(p=> counts[p.id] = 0);
         for(let d = 1; d <= nD; d++){ const sd = schDay(st, `${Y}-${p2(Mo)}-${p2(d)}`);
-          const L2 = sd.hol || sd.closed ? [] : sd.people.slice().sort((p1, p3)=> order[p1.part] - order[p3.part]).map(pp=>{ let P2 = people.find(e=> e.id === pp.id); if(!P2){ P2 = { id:pp.id, name:pp.name, hex:pp.hex, sub:!!pp.sub }; people.push(P2); counts[P2.id] = 0; } counts[P2.id]++; return { pp:P2, part:pp.part, tm:`${tS(fromM(pp.from))}–${tS(fromM(pp.to))}` }; });
+          const L2 = sd.hol || sd.closed ? [] : sd.people.slice().sort((p1, p3)=> order[p1.part] - order[p3.part]).map(pp=>{ let P2 = people.find(e=> e.id === pp.id); if(!P2){ P2 = { id:pp.id, name:pp.name, hex:pp.hex, sub:!!pp.sub }; people.push(P2); counts[P2.id] = 0; } counts[P2.id] += pp.part === "full" ? 1 : .5; return { pp:P2, part:pp.part, tm:`${tS(fromM(pp.from))}–${tS(fromM(pp.to))}` }; });
           days.push({ d, c:sd.dow, r:Math.floor((start + d - 1) / 7), hol:!!sd.hol, hn:sd.hn || "", closed:!!sd.closed, list:L2 }); }
         const AB = ["H","K","Sze","Cs","P","Szo","V"], H2 = se.hours || [], sg = i=>{ const h = H2[i]; return !h || h.closed ? "zárva" : `${tS(h.open)}–${tS(h.close)}`; }, hp = []; if(H2.length){ let i = 0; while(i < 7){ let j = i; while(j + 1 < 7 && sg(j + 1) === sg(i)) j++; hp.push(`${AB[i]}${j > i ? "–" + AB[j] : ""}: ${sg(i)}`); i = j + 1; } }
         return { y:Y, m:Mo, people, counts, days, start, total:nD, rows, hours:hp.join(" · ") || "—", place:nameOf(x) + (se.placeDetail && !/tesco/i.test(nameOf(x)) ? ` (${se.placeDetail})` : ""), address:se.address || "", loc:se.location || x.loc || "", co:[se.company || "Milo Technologies Kft.", se.company ? se.companyAddress : "1063 Budapest, Szinyei Merse utca 10. 2.", se.company ? (se.taxNumber ? "Adószám: " + se.taxNumber : "") : "Adószám: 28845924-2-42"].filter(Boolean).join(" · "), sc };
@@ -61448,8 +61448,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if(!dayTimesK(k)) return; // zárva tartó napok nem számítanak
       const pa = parseAssign(state.schedule[k]);
       if(!pa) return;
-      /* Martin (2026-11-23): a „nap” = ledolgozott nap — a fél nap is 1 nap (a PDF-fel, jelenléti ívvel egyezően; a fél napok külön látszanak) */
-      dayPeople(pa).forEach(x=>{ if(x.id in counts) counts[x.id] += 1; });
+      /* Martin (2026-12-08): a fél nap FÉL nap (0,5) — mindenhol (app, admin, PDF, jelenléti) */
+      dayPeople(pa).forEach(x=>{ if(x.id in counts) counts[x.id] += x.part === "full" ? 1 : 0.5; });
     });
     return counts;
   }
@@ -67434,7 +67434,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const order = { full:0, am:1, pm:2 }, days = [];
     for(let d = 1; d <= total; d++){ const c = (start + d - 1) % 7, key = dateKey(state.year, state.month, d), a = effAssign(key), pa = parseAssign(a), dt = dayTimesK(key);
       let list = []; if(pa && pa.kind !== "unnep") list = dayPeople(pa).filter(x=> counts[x.id] !== undefined).sort((p1, p2)=> order[p1.part] - order[p2.part]);
-      list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id]++; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
+      list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += it.part === "full" ? 1 : .5; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
       days.push({ d, c, r:Math.floor((start + d - 1) / 7), hol:!!(pa && pa.kind === "unnep"), hn:pa && pa.kind === "unnep" ? holName(key, a) : "", closed:!dt, list }); }
     return drawMonthGrid({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
   }
@@ -67536,7 +67536,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       ctx.font = F(900, cr * 0.85); ctx.fillStyle = textOn(pp.hex); ctx.textAlign = "center"; ctx.fillText(ini, ccx, ccy + cr * 0.32); ctx.textAlign = "left";
       const nm = pp.name; ctx.font = F(800, W * 0.013); let t = nm; const maxW = colL - chH * 1.1 - W * 0.07; while(ctx.measureText(t).width > maxW && t.length > 4) t = t.slice(0, -2); if(t !== nm) t += "…";
       ctx.fillStyle = T.ink; ctx.fillText(t, lx + chH * 1.0, ly + chH * 0.64);
-      ctx.font = F(900, W * 0.0125); ctx.fillStyle = LT ? T.ink : mix(pp.hex, 0.8, [255,255,255]); ctx.textAlign = "right"; ctx.fillText(`${counts[pp.id]} nap`, lx + colL - chH * 0.45, ly + chH * 0.64); ctx.textAlign = "left"; });
+      ctx.font = F(900, W * 0.0125); ctx.fillStyle = LT ? T.ink : mix(pp.hex, 0.8, [255,255,255]); ctx.textAlign = "right"; ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, lx + colL - chH * 0.45, ly + chH * 0.64); ctx.textAlign = "left"; });
     y += legendRows * (chH + H * 0.006) + H * 0.014;
     /* lábléc (Martin, 2026-12-08): munkáltató (cégnév) + keltezés jól láthatóan, alatta a jelmagyarázat */
     const fy = Math.min(y + H * 0.004, H - H * 0.03);
@@ -67641,7 +67641,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       roundRectPath(ctx, lx, ly, chipH * 0.28, chipH, chipH * 0.14); ctx.fillStyle = pp.hex; ctx.fill();
       const nm = pp.sub ? `${pp.name} (helyettesítő)` : pp.name; ctx.font = F(800, W * 0.0135); let t = nm; const maxW = colL - chipH * 0.6 - W * 0.07; while(ctx.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + "…";
       ctx.fillStyle = INK; ctx.fillText(t, lx + chipH * 0.55, ly + chipH * 0.66);
-      ctx.font = F(800, W * 0.0125); ctx.fillStyle = LT ? deep(pp.hex) : pp.hex; ctx.textAlign = "right"; ctx.fillText(`${counts[pp.id]} nap`, lx + colL - chipH * 0.35, ly + chipH * 0.66); ctx.textAlign = "left"; });
+      ctx.font = F(800, W * 0.0125); ctx.fillStyle = LT ? deep(pp.hex) : pp.hex; ctx.textAlign = "right"; ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, lx + colL - chipH * 0.35, ly + chipH * 0.66); ctx.textAlign = "left"; });
     y += legendRows * (chipH + H * 0.005) + H * 0.016;
     ctx.font = F(500, W * 0.0105); ctx.fillStyle = FAINT;
     const fy = Math.min(y, H - H * 0.015), nowD = new Date();
@@ -67854,7 +67854,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       else if(!dt) body = `<div class="cls">zárva</div>`;
       else if(pa){
         const L = dayPeople(pa).sort((p1, p2)=> order[p1.part] - order[p2.part]).map(it=>{ const pp = personById(it.id); if(!pp) return ""; const part = personPart(it.id, a, key);
-          if(counts[it.id] !== undefined) counts[it.id] += 1;
+          if(counts[it.id] !== undefined) counts[it.id] += it.part === "full" ? 1 : .5;
           const tag = it.part === "am" ? "DE" : it.part === "pm" ? "DU" : "";
           return `<div class="p${pp.sub ? " sub" : ""}"><b>${esc(pp.name)}</b>${pp.sub && pp.from ? `<em class="fr">🏬 ${esc(fromLong(pp.from))}</em>` : ""}<span>${tag ? `<i>${tag}</i>` : ""}${part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : ""}</span></div>`; }).join("");
         body = L || `<div class="emp">—</div>`;
@@ -68615,7 +68615,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     // ---- Ledolgozott napok összesítése (a jelmagyarázat sorának jobb oldalán) ----
     // ugyanaz a számítás, mint a tervező összesítő kártyáján (DE/DU megosztott nap = 0.5)
     const workedDays = isSubId(personKey) ? (()=>{ const pre = `${state.year}-${pad2(state.month)}-`, nm = personKey.slice(4); let n = 0;
-      Object.keys(state.subs || {}).forEach(k=>{ if(k.indexOf(pre) !== 0 || !dayTimesK(k) || (state.schedule[k] && state.schedule[k].type === "unnep")) return; subsOf(k).forEach(x=>{ if(x.name === nm) n += 1; }); }); return n; })() : (computeCounts()[personKey] || 0);
+      Object.keys(state.subs || {}).forEach(k=>{ if(k.indexOf(pre) !== 0 || !dayTimesK(k) || (state.schedule[k] && state.schedule[k].type === "unnep")) return; subsOf(k).forEach(x=>{ if(x.name === nm) n += x.part === "full" ? 1 : 0.5; }); }); return n; })() : (computeCounts()[personKey] || 0);
     const sumLabel = "LEDOLGOZOTT: ";
     const wh = Math.floor(workedMin/60), wm = workedMin % 60;
     const sumValue = `${String(workedDays).replace(".", ",")} nap · ${wh}${wm ? ":" + pad2(wm) : ""} óra`;
@@ -76167,6 +76167,40 @@ html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs.open > .rq-list{ position:fixed !important; right:auto !important; }
 /* a „Kitöltés visszavonása” gomb nem kell (Martin) */
 #admFillUndo{ display:none !important; }
+
+/* ===== Többi oldal tömörebben (Martin, 2026-12-08): kisebb oldalfejléc, kisebb térközök, alacsonyabb kártyák ===== */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-head, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-hd{ min-height:0 !important; margin-bottom:12px !important; padding-top:0 !important; padding-bottom:0 !important; align-items:center !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-head h1, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-hd h2{ font-size:26px !important; line-height:1.1 !important; margin:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-head p, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-hd small{ font-size:10.5px !important; margin:0 0 2px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-head .ma-chip, html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-head .ma-pill{ height:32px !important; min-height:0 !important; padding-top:0 !important; padding-bottom:0 !important; font-size:12.5px !important; }
+/* kezdőlap */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-grid{ gap:12px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-grid > .mb-c{ padding:14px 16px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-clock{ font-size:54px !important; line-height:1 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-live .mb-st > *{ padding-top:6px !important; padding-bottom:6px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-week .mw-d{ min-height:0 !important; padding-top:3px !important; padding-bottom:3px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .mb-week .mw{ gap:4px !important; }
+/* selejt */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .sx-top{ padding:10px 12px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .sx-kpis .k{ padding:10px 14px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .sx-topb .sx-tbtn{ min-height:0 !important; padding-top:6px !important; padding-bottom:6px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .sx-grid{ gap:12px !important; }
+/* csomag */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cs2-top{ padding:10px 12px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cs2-scan{ padding-top:8px !important; padding-bottom:8px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cs2-car{ padding:12px 14px !important; min-height:0 !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .cs2-car-h{ min-height:0 !important; margin-bottom:6px !important; }
+/* teendők */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .td-top{ padding:8px 10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .td-stat{ min-height:0 !important; padding-top:6px !important; padding-bottom:6px !important; }
+/* kassza */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .ks-grid{ gap:12px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .ks-card{ padding:14px 16px !important; }
+/* kedvezmény */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-card.k3 .k3-s{ padding-top:10px !important; padding-bottom:10px !important; }
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .kd-card.k3 .k3-tiles > *{ min-height:0 !important; padding-top:10px !important; padding-bottom:10px !important; }
+/* általános: a panelek közti térköz */
+html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body .app .panel + .panel{ margin-top:12px !important; }
 </style>
 <script id="compactJs">
 (function(){
