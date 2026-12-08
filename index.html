@@ -67436,6 +67436,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       let list = []; if(pa && pa.kind !== "unnep") list = dayPeople(pa).filter(x=> counts[x.id] !== undefined).sort((p1, p2)=> order[p1.part] - order[p2.part]);
       list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += it.part === "full" ? 1 : .5; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
       days.push({ d, c, r:Math.floor((start + d - 1) / 7), hol:!!(pa && pa.kind === "unnep"), hn:pa && pa.kind === "unnep" ? holName(key, a) : "", closed:!dt, list }); }
+    if(window.__fpUseList) return drawMonthList({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
     return drawMonthGrid({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
   }
   /* a havi rács rajzolása (a bolt saját beosztása és az admin „minden bolt” letöltése is ezt használja) */
@@ -67547,6 +67548,90 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.fillText(`DE = délelőtt · DU = délután${fpBrkMin() ? " · " + fpBrkNote() : ""} · A beosztás előzetes tervezés, a tényleges munkarend eltérhet.`, mX, fy + H * 0.016);
     return canvas;
   }
+  /* 2026-12-08 (Martin): Tervezett beosztás v3 — napok soronként, idővonallal (minden nap egy sor, a műszakok színes sávok az órák mentén) */
+  async function drawMonthList(M){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
+    const { people, counts, days } = M;
+    const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
+    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    const LT = pdfPal().light;
+    const T = LT ? { bg:"#ffffff", band:"#fff6dc", bandLn:"#f3d48a", row:"#ffffff", rowAlt:"#faf8f3", we:"#fff8e6", line:"#e4e0d6", ink:"#111111", dim:"#555555", faint:"#9a9a9a", acc:"#c98a00", hol:"#fff1f1", holTx:"#c62828", empty:"#d64545" }
+                 : { bg:"#0e0e10", band:"#1c1810", bandLn:"#5a4416", row:"#141417", rowAlt:"#17171b", we:"#1d1a12", line:"#2a2a2f", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#6b6b73", acc:"#FBAC01", hol:"#2a1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
+    const F = (w, px)=> `${w} ${Math.round(px)}px Manrope, Arial, "Helvetica Neue", sans-serif`;
+    const mix = (hex, a, base)=>{ const c = hexToRgb(hex), b = base || (LT ? [255,255,255] : [23,23,26]); return `rgb(${c.map((v, k)=> Math.round(b[k] + (v - b[k]) * a)).join(",")})`; };
+    const ls = v=>{ try{ ctx.letterSpacing = v; }catch(e){} };
+    const fit = (t, mw)=>{ if(ctx.measureText(t).width <= mw) return t; while(t.length > 1 && ctx.measureText(t + "…").width > mw) t = t.slice(0, -1); return t.length > 1 ? t + "…" : ""; };
+    const hm = s=>{ const m = /(\d{1,2})(?::(\d{2}))?/.exec(s || ""); return m ? +m[1] + (+(m[2] || 0)) / 60 : null; };
+    ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+    const mX = W * 0.045; let y = H * 0.028;
+    /* fejléc-sáv: logó · cím · hónap */
+    const bh = H * 0.082; roundRectPath(ctx, mX, y, W - 2 * mX, bh, bh * 0.22); ctx.fillStyle = T.band; ctx.fill(); ctx.lineWidth = W * 0.0012; ctx.strokeStyle = T.bandLn; ctx.stroke();
+    ctx.save(); roundRectPath(ctx, mX, y, W - 2 * mX, bh, bh * 0.22); ctx.clip(); ctx.fillStyle = "#FBAC01"; ctx.fillRect(mX, y, W * 0.012, bh); ctx.restore();
+    let logo = null; try{ logo = await loadImage(await getLogoDataUrl("color", M.loc)); }catch(e){}
+    if(logo){ const lh = bh * 0.62, lw = lh * (logo.width / logo.height), k = Math.min(1, W * 0.3 / lw); ctx.drawImage(logo, mX + W * 0.03, y + (bh - lh * k) / 2, lw * k, lh * k); }
+    ctx.textAlign = "right"; ctx.fillStyle = T.ink; ctx.font = F(900, W * 0.04); ctx.fillText("Tervezett beosztás", W - mX - W * 0.025, y + bh * 0.47);
+    ctx.font = F(800, W * 0.022); ctx.fillStyle = T.acc; ctx.fillText(`${M.y}. ${HU_MONTHS[M.m - 1].toLowerCase()}`, W - mX - W * 0.025, y + bh * 0.8); ctx.textAlign = "left";
+    y += bh + H * 0.014;
+    /* infó-sor */
+    ctx.font = F(700, W * 0.0135); ctx.fillStyle = T.dim;
+    const inf = [M.place ? "📍 " + M.place : "", M.hours ? "🕘 " + M.hours : ""].filter(Boolean).join("     ");
+    ctx.fillText(fit(inf, W - 2 * mX), mX, y + H * 0.012); y += H * 0.024;
+    /* idő-tengely */
+    let a0 = 24, a1 = 0; days.forEach(dy=> dy.list.forEach(e=>{ const p = String(e.tm || "").split(/[–-]/); const s = hm(p[0]), en = hm(p[1]); if(s != null){ a0 = Math.min(a0, s); } if(en != null){ a1 = Math.max(a1, en); } }));
+    if(a0 >= a1){ a0 = 8; a1 = 20; } a0 = Math.floor(a0); a1 = Math.ceil(a1);
+    const legendRows = Math.ceil(people.length / 3), footH = H * 0.07 + legendRows * H * 0.034;
+    const dayW = W * 0.11, tx0 = mX + dayW, tx1 = W - mX, tw = tx1 - tx0, X = h=> tx0 + (h - a0) / (a1 - a0) * tw;
+    const axH = H * 0.02; ctx.font = F(800, W * 0.0115); ctx.fillStyle = T.dim; ctx.textAlign = "center";
+    for(let h = a0; h <= a1; h++){ ctx.fillText(String(h), Math.min(Math.max(X(h), tx0 + W * 0.008), tx1 - W * 0.008), y + axH * 0.7); } ctx.textAlign = "left";
+    y += axH;
+    const lanes = days.map(dy=> Math.max(1, dy.list.length));
+    const availH = H - y - footH - H * 0.01, unit = availH / lanes.reduce((a, b)=> a + b + 0.35, 0);
+    const gridTop = y;
+    days.forEach((dy, i)=>{
+      const rh = unit * (lanes[i] + 0.35), we = dy.c > 4;
+      ctx.fillStyle = dy.hol ? T.hol : we ? T.we : (i % 2 ? T.rowAlt : T.row); ctx.fillRect(mX, y, W - 2 * mX, rh);
+      ctx.fillStyle = T.line; ctx.fillRect(mX, y + rh - Math.max(1, W * 0.0005), W - 2 * mX, Math.max(1, W * 0.0005));
+      /* nap */
+      const dn = ["H", "K", "Sze", "Cs", "P", "Szo", "V"][dy.c];
+      const dfz = Math.min(unit * 0.72, W * 0.02); ctx.font = F(900, dfz); ctx.fillStyle = dy.hol ? T.holTx : we ? T.acc : T.ink; ctx.fillText(String(dy.d) + ".", mX + W * 0.012, y + rh * 0.5 + dfz * 0.36);
+      const wfz = Math.min(unit * 0.52, W * 0.0135); ctx.font = F(800, wfz); ctx.fillStyle = we ? T.acc : T.dim; ctx.fillText(dn, mX + W * 0.058, y + rh * 0.5 + wfz * 0.36);
+      if(dy.hol){ ctx.font = F(900, Math.min(rh * 0.42, W * 0.016)); ctx.fillStyle = T.holTx; ctx.textAlign = "center"; ls(`${W * 0.002}px`);
+        ctx.fillText(fpHolLbl(dy.hn) + (dy.hn && fpHolLbl(dy.hn) === "ÜNNEP" ? " · " + dy.hn : ""), tx0 + tw / 2, y + rh * 0.5 + Math.min(rh * 0.42, W * 0.016) * 0.36); ls("0px"); ctx.textAlign = "left"; }
+      else if(!dy.list.length){ ctx.font = F(700, Math.min(rh * 0.38, W * 0.013)); ctx.fillStyle = dy.closed ? T.faint : T.empty; ctx.textAlign = "center"; ctx.fillText(dy.closed ? "zárva" : "nincs beosztva", tx0 + tw / 2, y + rh * 0.5 + Math.min(rh * 0.38, W * 0.013) * 0.36); ctx.textAlign = "left"; }
+      else dy.list.forEach((e, k)=>{ const p = String(e.tm || "").split(/[–-]/); let s = hm(p[0]), en = hm(p[1]); if(s == null) s = a0; if(en == null) en = a1;
+        const by = y + unit * 0.175 + k * unit, bhh = unit * 0.86, bx = X(s), bw = Math.max(W * 0.03, X(en) - bx), hx = e.pp.hex, r = bhh * 0.28;
+        roundRectPath(ctx, bx, by, bw, bhh, r); ctx.fillStyle = LT ? mix(hx, 0.2) : mix(hx, 0.3); ctx.fill(); ctx.lineWidth = W * 0.0009; ctx.strokeStyle = mix(hx, 0.85); ctx.stroke();
+        ctx.save(); roundRectPath(ctx, bx, by, bw, bhh, r); ctx.clip(); ctx.fillStyle = hx; ctx.fillRect(bx, by, W * 0.006, bhh); ctx.restore();
+        const fz = Math.min(bhh * 0.6, W * 0.016); ctx.font = F(800, fz); ctx.fillStyle = T.ink;
+        const tm = (e.part === "am" ? "DE " : e.part === "pm" ? "DU " : "") + (e.tm || ""), room = bw - W * 0.02;
+        ctx.font = F(700, fz * 0.9); const tmW = ctx.measureText(tm).width; ctx.font = F(800, fz);
+        const nm = fit(e.pp.name, Math.max(0, room - tmW - W * 0.012));
+        ctx.fillText(nm, bx + W * 0.013, by + bhh * 0.5 + fz * 0.36);
+        ctx.font = F(700, fz * 0.9); ctx.fillStyle = T.dim; ctx.textAlign = "right"; if(tmW < room) ctx.fillText(tm, bx + bw - W * 0.008, by + bhh * 0.5 + fz * 0.33); ctx.textAlign = "left"; });
+      y += rh; });
+    /* órák függőleges vonalai */
+    ctx.fillStyle = LT ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.06)"; for(let h = a0; h <= a1; h++) ctx.fillRect(X(h), gridTop, Math.max(1, W * 0.0004), y - gridTop);
+    ctx.lineWidth = W * 0.0008; ctx.strokeStyle = T.line; roundRectPath(ctx, mX, gridTop, W - 2 * mX, y - gridTop, W * 0.004); ctx.stroke();
+    y += H * 0.014;
+    /* dolgozók */
+    const gap = W * 0.01, colL = (W - mX * 2 - gap * 2) / 3, chH = H * 0.028;
+    people.forEach((pp, i)=>{ const lx = mX + (i % 3) * (colL + gap), ly = y + Math.floor(i / 3) * (chH + H * 0.006);
+      roundRectPath(ctx, lx, ly, colL, chH, chH / 2); ctx.fillStyle = mix(pp.hex, LT ? 0.1 : 0.18); ctx.fill(); ctx.lineWidth = W * 0.0008; ctx.strokeStyle = mix(pp.hex, LT ? 0.6 : 0.45); ctx.stroke();
+      const cr = chH * 0.36, ccx = lx + chH * 0.5, ccy = ly + chH / 2; ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2); ctx.fillStyle = pp.hex; ctx.fill();
+      const ini = String(pp.name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w=> w[0]).join("").toUpperCase();
+      ctx.font = F(900, cr * 0.85); ctx.fillStyle = textOn(pp.hex); ctx.textAlign = "center"; ctx.fillText(ini, ccx, ccy + cr * 0.32); ctx.textAlign = "left";
+      ctx.font = F(800, W * 0.013); ctx.fillStyle = T.ink; ctx.fillText(fit(pp.name, colL - chH * 1.1 - W * 0.07), lx + chH * 1.0, ly + chH * 0.64);
+      ctx.font = F(900, W * 0.0125); ctx.fillStyle = LT ? mix(pp.hex, 1) : mix(pp.hex, 0.8, [255,255,255]); ctx.textAlign = "right"; ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, lx + colL - chH * 0.45, ly + chH * 0.64); ctx.textAlign = "left"; });
+    y += legendRows * (chH + H * 0.006) + H * 0.012;
+    const fy = Math.min(y + H * 0.004, H - H * 0.03);
+    { const co = M.co != null ? M.co : (typeof companyLine === "function" ? companyLine() : ""), kt = keltFor(M.loc);
+      ctx.font = F(800, W * 0.0118); ctx.fillStyle = T.ink; ctx.textAlign = "right"; ctx.fillText(kt, W - mX, fy); const kw = ctx.measureText(kt).width;
+      ctx.textAlign = "left"; if(co){ ctx.fillText(fit("Munkáltató: " + co, W - 2 * mX - kw - W * 0.03), mX, fy); } }
+    ctx.font = F(600, W * 0.0105); ctx.fillStyle = T.faint;
+    ctx.fillText(`DE = délelőtt · DU = délután${fpBrkMin() ? " · " + fpBrkNote() : ""} · A beosztás előzetes tervezés, a tényleges munkarend eltérhet.`, mX, fy + H * 0.016);
+    return canvas;
+  }
+  window.__fpMonthList = drawMonthList;
   async function drawMonthGridOld(M){
     const { people, counts, days, rows } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
