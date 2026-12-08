@@ -76086,16 +76086,70 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-h{ font-size:11px !important; margin:0 0 4px !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-empty{ padding:6px 8px !important; font-size:11px !important; min-height:0 !important; }
 html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-empty small{ display:none !important; }
+
+/* ===== BEOSZTÁS v2 elrendezés (html.fp-cal2): 1. sor hónap + fülek · 2. sor gombok + dolgozók · alatta a teljes szélességű naptár ===== */
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #tabs#tabs.cal2-in{ margin:0 0 0 auto !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel{ grid-template-columns:auto minmax(0,1fr) !important; grid-template-rows:none !important; grid-auto-rows:auto !important; column-gap:10px !important; align-items:start !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #prevBannerWrap{ grid-column:1 / -1 !important; grid-row:1 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > .month-row{ grid-column:1 / -1 !important; grid-row:2 !important; flex-wrap:nowrap !important; gap:12px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > .month-row #monthPickerWrap, html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > .month-row #shopInfo{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap{ grid-column:1 !important; grid-row:3 !important; margin:0 0 8px !important; flex-wrap:nowrap !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap .act b{ white-space:nowrap !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap #clearBtn, html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap .act.danger{ margin-left:0 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary::before{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary{ grid-column:2 !important; grid-row:3 !important; display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important; align-items:stretch !important; justify-content:flex-end !important; gap:6px !important; overflow-x:auto !important; overflow-y:hidden !important; height:auto !important; max-height:none !important; margin:0 0 8px !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; min-width:0 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card{ flex:0 1 auto !important; min-width:0 !important; display:flex !important; align-items:center !important; gap:8px !important; padding:5px 8px !important; margin:0 !important; border-radius:12px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .who{ margin:0 !important; min-width:0 !important; gap:6px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-sub{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-nm{ font-size:12px !important; white-space:nowrap !important; max-width:110px !important; overflow:hidden !important; text-overflow:ellipsis !important; display:block !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-ph, html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .op-av{ width:26px !important; height:26px !important; min-width:26px !important; font-size:10px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-body{ display:flex !important; align-items:center !important; gap:6px !important; margin:0 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums{ padding:1px 6px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums .val{ font-size:15px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-goal{ display:flex !important; align-items:center !important; gap:4px !important; flex:0 0 auto !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-goal{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card{ flex-direction:row !important; flex-wrap:nowrap !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .nums{ display:flex !important; flex-direction:row !important; align-items:baseline !important; gap:3px !important; width:auto !important; height:auto !important; }
+
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-body .nums .of{ font-size:9.5px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-h > span{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-h::before{ content:"🙋 Kérések"; font-weight:800; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs{ flex:0 0 auto !important; display:flex !important; align-items:center !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-empty{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-reqs .rq-h{ margin:0 !important; gap:6px !important; white-space:nowrap !important; font-size:10.5px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > .cal-head{ grid-column:1 / -1 !important; grid-row:4 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #calGrid{ grid-column:1 / -1 !important; grid-row:5 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #legend{ grid-column:1 / -1 !important; grid-row:6 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #calPersonBar{ grid-column:1 / -1 !important; }
+/* napok: teljes név + idő */
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell{ padding:6px 7px !important; gap:4px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-num{ font-size:13px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge:not(.split):not(.multi){ padding:4px 8px !important; border-radius:8px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .nmL{ font-size:12.5px !important; font-weight:800 !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge .half-time{ font-size:11px !important; font-weight:700 !important; white-space:nowrap !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow){ padding:3px 8px !important; border-radius:7px !important; margin:0 0 3px !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #calGrid#calGrid#calGrid#calGrid.fp-fit .day-cell .badge :is(.half,.mrow) .nmL{ font-size:12px !important; }
+@media (max-width:1299px){
+  html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary{ grid-column:1 / -1 !important; grid-row:4 !important; justify-content:flex-start !important; }
+  html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > .cal-head{ grid-row:5 !important; }
+  html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #calGrid{ grid-row:6 !important; }
+  html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel > #legend{ grid-row:7 !important; }
+  html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #actionsWrap#actionsWrap{ grid-column:1 / -1 !important; }
+}
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card .sum-id{ display:none !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary .sum-card{ padding:4px 8px 4px 5px !important; flex:0 0 auto !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #monthLabel{ white-space:nowrap !important; }
 </style>
 <script id="compactJs">
 (function(){
   var H = document.documentElement;
   /* PRÓBA-előnézet: ?elonezet=1 → kompakt elrendezés + a próba-újdonságok (újra lejátszva); ?elonezet=0 → vissza */
   try{ var qp = /[?&]elonezet=([01])/.exec(location.search);
-    if(qp){ if(qp[1] === "1"){ localStorage.setItem("fp_proba", "1"); localStorage.setItem("fp_compact", "1"); var sn = JSON.parse(localStorage.getItem("fp_ui_news_seen") || "[]").filter(function(id){ return !/-2026-12-08$/.test(id); }); localStorage.setItem("fp_ui_news_seen", JSON.stringify(sn)); }
-      else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); }
+    if(qp){ if(qp[1] === "1"){ localStorage.setItem("fp_proba", "1"); localStorage.setItem("fp_compact", "1"); localStorage.setItem("fp_cal2", "1"); var sn = JSON.parse(localStorage.getItem("fp_ui_news_seen") || "[]").filter(function(id){ return !/-2026-12-08$/.test(id); }); localStorage.setItem("fp_ui_news_seen", JSON.stringify(sn)); }
+      else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); localStorage.removeItem("fp_cal2"); }
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
   try{ if(localStorage.getItem("fp_compact") !== "0") H.classList.add("fp-compact"); }catch(e){ H.classList.add("fp-compact"); }
+  /* BEOSZTÁS v2 — PRÓBA: csak ?proba=elonezet / fp_cal2=1 mellett */ try{ if(localStorage.getItem("fp_cal2") === "1" || window.FP_DEMO === "pv") H.classList.add("fp-cal2"); }catch(e){}
   /* előnézet szalag (csak Martin gépén, ha ?elonezet=1-gyel nyitotta) */
   try{ if(localStorage.getItem("fp_proba") === "1"){ var mk = function(){ if(document.getElementById("fpPvBar")) return; var d = document.createElement("a"); d.id = "fpPvBar"; d.href = window.FP_DEMO === "pv" ? location.pathname : location.pathname + "?elonezet=0"; d.textContent = window.FP_DEMO === "pv" ? "PRÓBA-ELŐNÉZET (kitalált bolt) · kilépés ✕" : "PRÓBA-ELŐNÉZET · kilépés ✕"; d.style.cssText = "position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147482000;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1204;font:800 12px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 8px 20px rgba(0,0,0,.4)"; document.body.appendChild(d); }; if(document.body) mk(); else addEventListener("DOMContentLoaded", mk); } }catch(e){}
   function fit(){
@@ -76112,6 +76166,13 @@ html.fp-compact.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #summary
   addEventListener("resize", function(){ requestAnimationFrame(fit); });
   setInterval(fit, 1200); setTimeout(fit, 300); setTimeout(fit, 700);
   window.fpCompactFit = fit;
+  /* BEOSZTÁS v2: a fülsor (Beosztás tervező / Előző hónap / dolgozók) a hónap-sor jobb oldalára kerül */
+  function tabsMove(){ var t = document.getElementById("tabs"), mr = document.querySelector("#mainPanel .month-row"); if(!t || !mr) return;
+    var on = H.classList.contains("fp-cal2") && H.classList.contains("ui-uj") && !H.classList.contains("m-app") && innerWidth >= 1300;
+    if(on && t.parentElement !== mr){ if(!t.__home) t.__home = { p:t.parentElement, n:t.nextSibling }; mr.appendChild(t); t.classList.add("cal2-in"); }
+    else if(!on && t.__home && t.parentElement === mr){ t.__home.p.insertBefore(t, t.__home.n); t.classList.remove("cal2-in"); }
+  }
+  setInterval(tabsMove, 1000); setTimeout(tabsMove, 200); addEventListener("resize", tabsMove);
   /* Tudástár: a megnyitott fejezet kiemelése a bal listában */
   setInterval(function(){ if(!H.classList.contains("fp-compact")) return; var c = document.querySelector("#ttBody .tt-sec.cur"); var id = c ? c.id.replace(/^tt-/, "") : ""; document.querySelectorAll("#tt-ov .tt-oc").forEach(function(b){ var on = b.dataset.go === id; if(b.classList.contains("on") !== on) b.classList.toggle("on", on); }); }, 500);
 })();
