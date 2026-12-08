@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-000739";</script>
+<script>window.FP_BUILD="20261209-003832";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -67436,10 +67436,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       let list = []; if(pa && pa.kind !== "unnep") list = dayPeople(pa).filter(x=> counts[x.id] !== undefined).sort((p1, p2)=> order[p1.part] - order[p2.part]);
       list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += it.part === "full" ? 1 : .5; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
       days.push({ d, c, r:Math.floor((start + d - 1) / 7), hol:!!(pa && pa.kind === "unnep"), hn:pa && pa.kind === "unnep" ? holName(key, a) : "", closed:!dt, list }); }
-    if(window.__fpUseList === 3) return drawMonthCal({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
-    if(window.__fpUseList === 2) return drawMonthTable({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
-    if(window.__fpUseList) return drawMonthList({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
-    return drawMonthGrid({ y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() });
+    /* 2026-12-08 (Martin): a Tervezett beosztás táblázatos (dolgozónként oszlop); próba: __fpUseList = 1 idővonal / 3 naptáras / "grid" régi rács */
+    const MM = { y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() };
+    if(window.__fpUseList === 3) return drawMonthCal(MM);
+    if(window.__fpUseList === 1) return drawMonthList(MM);
+    if(window.__fpUseList === "grid") return drawMonthGrid(MM);
+    return drawMonthTable(MM);
   }
   /* a havi rács rajzolása (a bolt saját beosztása és az admin „minden bolt” letöltése is ezt használja) */
   /* 2026-11-08: új havi beosztás-lap (sötét és világos sablon) — tiszta rács, színkódos névkártyák, pöttyös háttér; a világos tintatakarékos */
@@ -67995,7 +67997,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     return pages;
   }
   /* az admin konzol innen kéri a boltokéval azonos stílusú PDF-et */
-  window.fpAdmPdf = { month:M=> drawMonthGrid(M), day:D=> drawDayGrid(D), page:(cv, q)=> canvasPage(cv, q), build:(pages, w, h)=> buildMultiImagePdf(pages, w || 595.28, h || 841.89), theme:()=> pdfTheme(), setTheme:v=> pdfThemeSet(v) };
+  window.fpAdmPdf = { month:M=> drawMonthTable(M), day:D=> drawDayGrid(D), page:(cv, q)=> canvasPage(cv, q), build:(pages, w, h)=> buildMultiImagePdf(pages, w || 595.28, h || 841.89), theme:()=> pdfTheme(), setTheme:v=> pdfThemeSet(v) };
   /* 📄 általános kimutatás PDF (A4 fekvő, nyomtatóbarát fehér): fejléc + összegző kártyák + táblázatok, oldaltöréssel */
   async function drawReportPdf(R){
     const land = R.land !== false, W = land ? 2339 : 1654, H = land ? 1654 : 2339, mX = 96, mT = 84, mB = 96, FONT = "Manrope,'Inter',Arial,sans-serif"; try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
@@ -68094,6 +68096,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   function fpDlLbl(key){ const [y, m, d] = key.split("-").map(Number); return `${HU_MONTHS[m - 1].toLowerCase().slice(0, 3)}. ${d}. ${HU_WEEKDAYS[dowOfKey(key)].toLowerCase()}`; }
 
   async function fpPrintSchedule(){
+    /* 2026-12-08: a nyomtatás is a táblázatos Tervezett beosztás (ugyanaz, mint a PDF) */
+    if(window.__fpUseList !== "grid"){ let ids = employees().map(p=> p.id); subIdsInMonth().forEach(id=>{ if(!ids.includes(id)) ids.push(id); }); ids = ids.filter(id=> personById(id));
+      if(!ids.length){ toast("Előbb adj hozzá dolgozót a jobb felső ⚙️ gombbal."); return; }
+      return fpPrintCanvases([await drawTeamScheduleCanvas(ids)], `Tervezett beosztás — ${state.year}. ${HU_MONTHS[state.month - 1].toLowerCase()}`); }
     const y = state.year, m = state.month, se = state.settings || {};
     const start = firstWeekdayMon0(y, m), total = daysInMonth(y, m), rows = Math.ceil((start + total) / 7);
     const order = { full:0, am:1, pm:2 }, DL = fpDeadlinesIn(y, m), dls = fpDeadlines(y, m);
