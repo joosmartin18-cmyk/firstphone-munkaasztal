@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-004640";</script>
+<script>window.FP_BUILD="20261209-005422";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -33229,7 +33229,6 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         <label class="efo-f"><span>Mikortól dolgozik?</span><input id="efo-from" type="date"></label>
         <label class="efo-f"><span>Meddig? <em>nem kötelező</em></span><input id="efo-to" type="date"></label>
         <div class="efo-hint" id="efoHint"></div>
-        <label class="efo-chk"><input type="checkbox" id="efo-bw" checked> 🖨️ Fekete-fehér nyomtatás <em>(tintatakarékos — kikapcsolva színes FirstPhone változat)</em></label>
         <label class="efo-chk"><input type="checkbox" id="efo-info" checked> 📄 2. oldal: tájékoztató (idénymunka, alkalmi munka, létszámkeret) + aláírások</label>
         <label class="efo-chk"><input type="checkbox" id="efo-save" checked> 💾 Az adatok megjegyzése ezen a gépen <em>(nem kerül a felhőbe)</em></label>
       </div>
@@ -69029,7 +69028,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     if(document.getElementById("efo-save").checked){ const st = efoStore(); st.cn = d.cn; st.ca = d.ca; st.ct = d.ct; st.last = d.n; st.people = st.people || {};
       st.people[efoKey(d.n)] = { n:d.n, bp:d.bp, bd:d.bd, m:d.m, a:d.a, taj:d.taj, tax:d.tax, from:d.from, to:d.to }; try{ localStorage.setItem(EFO_KEY, JSON.stringify(st)); }catch(e){} }
     animHide(efoModal);
-    efoBW = document.getElementById("efo-bw").checked; try{ localStorage.setItem("fp_efo_bw", efoBW ? "1" : "0"); }catch(e){}
+    efoBW = true;
     try{
       toast("Jelenléti ív készítése…");
       const pages = [await canvasPage(await drawEfoCanvas(d))];
