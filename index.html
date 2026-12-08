@@ -68637,6 +68637,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   window.fpAttCanvas = (id, o)=> drawAttendanceCanvas(id, o);
   async function drawAttendanceCanvas(personKey, opt){
     const BLANK = !!(opt && opt.blank);
+    const V2 = !!window.__fpAttV2; /* próba (2026-12-08): új kinézet a Tervezett beosztás stílusában */
     const W = 4200, H = 5940; // A4 arány, nyomtatóbarát
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
@@ -68656,24 +68657,28 @@ if(window.parent && window.parent !== window) document.documentElement.classList
 
     // ---- Fejléc: logó + cím, alatta vastag elválasztó sáv ----
     let logo = null;
-    try{ logo = await loadImage(await getLogoDataUrl("black")); }catch(e){}
+    try{ logo = await loadImage(await getLogoDataUrl(V2 ? "color" : "black", V2 ? (state.settings.location || "") : undefined)); }catch(e){}
     const logoH = H*0.056;
     if(logo){
       const logoW = logoH * (logo.width/logo.height);
       ctx.drawImage(logo, marginX, y, logoW, logoH);
     }
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    if(V2){ ctx.font = `900 ${Math.round(W*0.05)}px Manrope, Arial, sans-serif`; ctx.fillStyle = BLACK; ctx.fillText("Jelenléti ív", W-marginX, y+logoH*0.62);
+      const mt = `${state.year}. ${HU_MONTHS[state.month-1].toLowerCase()}`; ctx.font = `900 ${Math.round(W*0.022)}px Manrope, Arial, sans-serif`; const mw = ctx.measureText(mt).width, ph = W*0.036, px = W-marginX-mw-W*0.036, py = y+logoH*0.82;
+      roundRectPath(ctx, px, py, mw+W*0.036, ph, ph/2); ctx.fillStyle = "#FBAC01"; ctx.fill(); ctx.fillStyle = "#111111"; ctx.fillText(mt, W-marginX-W*0.018, py+ph*0.7); }
+    else {
     ctx.font = `800 ${Math.round(W*0.030)}px Manrope, Arial, sans-serif`;
     ctx.fillStyle = BLACK;
     ctx.fillText("JELENLÉTI ÍV", W-marginX, y+logoH*0.5);
     ctx.font = `700 ${Math.round(W*0.0155)}px Manrope, Arial, sans-serif`;
     ctx.fillStyle = GREY;
-    ctx.fillText(`${HU_MONTHS[state.month-1].toUpperCase()} ${state.year}`, W-marginX, y+logoH*0.5+H*0.027);
+    ctx.fillText(`${HU_MONTHS[state.month-1].toUpperCase()} ${state.year}`, W-marginX, y+logoH*0.5+H*0.027); }
     ctx.textAlign = "left";
 
-    y += logoH + H*0.026;
-    ctx.fillStyle = BLACK;
-    ctx.fillRect(marginX, y, W-marginX*2, H*0.0055);
+    y += logoH + H*(V2 ? 0.04 : 0.026);
+    ctx.fillStyle = V2 ? "#FBAC01" : BLACK;
+    ctx.fillRect(marginX, y, W-marginX*2, H*(V2 ? 0.004 : 0.0055));
     y += H*0.036;
 
     // ---- Info blokk: cég, munkahely, dolgozó, beosztás, időszak — két oszlopban ----
@@ -68701,9 +68706,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     yRight = infoRow(marginX+colGap, yRight, "Munkáltató", state.settings.company || "—", false);
 
     y = Math.max(yLeft, yRight) + H*0.012;
-    ctx.strokeStyle = LIGHTGREY; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(marginX,y); ctx.lineTo(W-marginX,y); ctx.stroke();
-    y += H*0.03;
+    if(!V2){ ctx.strokeStyle = LIGHTGREY; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(marginX,y); ctx.lineTo(W-marginX,y); ctx.stroke(); }
+    y += H*(V2 ? 0.012 : 0.03);
 
     // ---- Táblázat: üres, kézzel kitöltendő jelenléti ív ----
     const total = daysInMonth(state.year, state.month);
@@ -68725,11 +68730,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
 
     const headerRowH = H*0.030;
     ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
-    ctx.fillStyle = "#ffffff";
+    if(V2){ roundRectPath(ctx, marginX, y, tableW, headerRowH, W*0.008); ctx.fillStyle = "#111111"; ctx.fill(); ctx.fillRect(marginX, y + headerRowH/2, tableW, headerRowH/2); }
+    else { ctx.fillStyle = "#ffffff";
     ctx.fillRect(marginX, y, tableW, headerRowH);
-    ctx.fillStyle = BLACK; ctx.fillRect(marginX, y, tableW, 5); ctx.fillRect(marginX, y + headerRowH - 5, tableW, 5);
-    ctx.fillStyle = BLACK;
-    cols.forEach((c,i)=>{
+    ctx.fillStyle = BLACK; ctx.fillRect(marginX, y, tableW, 5); ctx.fillRect(marginX, y + headerRowH - 5, tableW, 5); }
+    cols.forEach((c,i)=>{ ctx.fillStyle = V2 ? (i === 0 || c.key.startsWith("kez") ? "#FBAC01" : "#ffffff") : BLACK;
       ctx.textAlign = c.align;
       const tx = c.align==="center" ? colX[i]+tableW*c.w/2 : colX[i]+W*0.008;
       ctx.fillText(c.label.toUpperCase(), tx, y+headerRowH*0.66);
@@ -68782,7 +68787,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         const a0 = tm(info.start), b0 = tm(info.end); if(a0 !== null && b0 !== null && b0 > a0){ workedMin += b0 - a0 - fpBrk(a0, b0); if(fpBrk(a0, b0)) attBrkDays++; } }
 
       // finom, halvány csíkozás minden második munkanapi soron — modern, de nyomtatva is nyugodt
-      if(!isHoliday && !isVacation && d%2===0){ ctx.fillStyle = "#fbfbfb"; ctx.fillRect(marginX, rowY, tableW, rowH); }
+      if(V2 && !isHoliday && !isVacation){ ctx.fillStyle = isWeekendDay ? "#fff1c9" : (d%2===0 ? "#f1f0ec" : "#ffffff"); ctx.fillRect(marginX, rowY, tableW, rowH); if(!isWeekendDay){ ctx.fillStyle = "#f6f5f1"; ctx.fillRect(marginX, rowY, tableW*cols[0].w, rowH); } }
+      else if(!isHoliday && !isVacation && d%2===0){ ctx.fillStyle = "#fbfbfb"; ctx.fillRect(marginX, rowY, tableW, rowH); }
       // kiemelt háttér: ünnep (sötétszürke) / szabadság (szürke)
       if(isHoliday){ ctx.fillStyle = HOLIDAY_BG; ctx.fillRect(marginX, rowY, tableW, rowH); }
       else if(isVacation){ ctx.fillStyle = VACATION_BG; ctx.fillRect(marginX, rowY, tableW, rowH); }
@@ -68792,9 +68798,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const wdStr = HU_WD_SHORT[dow];
 
       ctx.font = `700 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
-      ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : (isWeekendDay ? GREY : BLACK);
+      ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : (isWeekendDay ? (V2 ? "#a86f00" : GREY) : BLACK);
       ctx.textAlign = "left";
-      ctx.fillText(`${dateStr} ${wdStr}`, colX[0]+W*0.008, rowY+rowH*0.64);
+      if(V2){ ctx.font = `900 ${Math.round(W*0.0155)}px Manrope, Arial, sans-serif`; ctx.textAlign = "right"; ctx.fillText(String(d), colX[0]+W*0.034, rowY+rowH*0.66); ctx.textAlign = "left";
+        ctx.font = `700 ${Math.round(W*0.0118)}px Manrope, Arial, sans-serif`; ctx.fillText(wdStr, colX[0]+W*0.042, rowY+rowH*0.64); }
+      else ctx.fillText(`${dateStr} ${wdStr}`, colX[0]+W*0.008, rowY+rowH*0.64);
 
       if(isHoliday || isVacation){
         ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
@@ -68805,12 +68813,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       }
 
       // erős, jól látható vízszintes vonal minden nap alatt — papíron is tisztán elválik a napok
-      ctx.strokeStyle = "#333333"; ctx.lineWidth = 2;
+      ctx.strokeStyle = V2 ? "#9d9a90" : "#333333"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(marginX, rowY+rowH); ctx.lineTo(marginX+tableW, rowY+rowH); ctx.stroke();
 
       // nem dolgozik (és nincs külön felirat/kiemelés): minden adat-cella külön-külön átlósan áthúzva
       if(notWorking && !isHoliday && !isVacation){
-        ctx.strokeStyle = "#3a3a3a"; ctx.lineWidth = 2;
+        ctx.strokeStyle = V2 ? "#8a8a8a" : "#3a3a3a"; ctx.lineWidth = 2;
         const pad = rowH*0.16;
         for(let ci=1; ci<=6; ci++){
           const cLeft = colX[ci] + W*0.004;
@@ -68832,8 +68840,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       ctx.beginPath(); ctx.moveTo(cx, y-headerRowH); ctx.lineTo(cx, y+total*rowH); ctx.stroke();
     });
     // erősebb elválasztó minden 7. napnál, heti tájékozódáshoz
-    ctx.strokeStyle = "#111111"; ctx.lineWidth = 3.2;
-    for(let d=7; d<total; d+=7){
+    ctx.strokeStyle = "#111111"; ctx.lineWidth = V2 ? 9 : 3.2;
+    for(let d=(V2 ? 1 : 7); d<total; d+=(V2 ? 1 : 7)){
+      if(V2 && (startOffset + d - 1) % 7 !== 6) continue; /* V2: vastag vonal minden vasárnap után */
       const lineY = y + d*rowH;
       ctx.beginPath(); ctx.moveTo(marginX, lineY); ctx.lineTo(marginX+tableW, lineY); ctx.stroke();
     }
