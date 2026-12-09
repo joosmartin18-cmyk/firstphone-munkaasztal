@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-202107";</script>
+<script>window.FP_BUILD="20261209-231828";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -71691,14 +71691,15 @@ html.ui-uj body #ltPage#ltPage #ltHist{ margin-top:16px !important; }
 (function(){
   var H = document.documentElement, K = "fp_ax_nav2";
   var ICO = '<svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="64" x2="216" y2="64"/><line x1="40" y1="128" x2="216" y2="128"/><line x1="40" y1="192" x2="216" y2="192"/></svg>';
-  function get(){ try{ return localStorage.getItem(K) || "pin"; }catch(e){ return "pin"; } }
-  function setm(m){ H.classList.toggle("axr-rail", m !== "pin"); try{ localStorage.setItem(K, m); }catch(e){}
+  /* Martin, 2026-12-09: az admin menü is úgy működjön, mint a bolti — alapból ikonsáv, rámutatva nyílik, választás után becsukódik */
+  function get(){ try{ return localStorage.getItem("fp_ax_nav3") || "rail"; }catch(e){ return "rail"; } }
+  function setm(m){ H.classList.toggle("axr-rail", m !== "pin"); try{ localStorage.setItem("fp_ax_nav3", m); }catch(e){}
     var b = document.querySelector("#fcAdmin .ui-pinbtn"); if(b){ b.setAttribute("aria-pressed", m === "pin" ? "true" : "false"); b.title = m === "pin" ? "Menü összecsukása" : "Menü rögzítése (mindig nyitva)"; } }
   setm(get());
   function tick(){
     var an = document.querySelector("#fcAdmin .ax-nav"); if(!an) return;
     var app = document.querySelector("#fcAdmin .ax-app"); if(app && an.parentNode !== app) app.appendChild(an);
-    if(!an.querySelector(".ui-navtop")){ var tp = document.createElement("div"); tp.className = "ui-navtop"; tp.innerHTML = '<button type="button" class="ui-pinbtn" aria-label="Menü rögzítése">' + ICO + '</button><b>Admin</b>'; an.insertBefore(tp, an.firstChild);
+    if(!an.querySelector(".ui-navtop")){ var tp = document.createElement("div"); tp.className = "ui-navtop"; tp.innerHTML = '<button type="button" class="ui-pinbtn" aria-label="Menü rögzítése"><span class="axhb"><i></i><i></i><i></i></span></button><b>Admin</b>'; an.insertBefore(tp, an.firstChild);
       tp.querySelector("button").addEventListener("click", function(e){ e.stopPropagation(); setm(H.classList.contains("axr-rail") ? "pin" : "rail"); }); setm(get()); }
     var a2 = an.querySelector(".ui-navtop");
     /* hivatalos FirstPhone logó + „Admin” (Martin kérése) */
@@ -74927,6 +74928,33 @@ html.old-rsplit:not(.ui-uj) #tdTabs{display:none !important}
   setInterval(sync, 800);
 })();
 </script>
+<style id="axRailCss">
+/* Admin oldalsáv = bolti oldalsáv (Martin, 2026-12-09): ikonsáv, rámutatva kinyílik tömör háttérrel, választás után becsukódik */
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav{ background:#15120e !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin.th-light .ax-nav{ background:#f7f3ea !important; }
+html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav{ width:64px !important; box-shadow:none !important; }
+html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-t{ opacity:0 !important; }
+html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-grp{ font-size:0 !important; padding:8px 6px !important; }
+html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop b, html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop .ui-adlogo{ display:none !important; }
+html.axr-rail.axr-shut:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav > button em{ position:absolute !important; top:5px !important; right:8px !important; min-width:8px !important; width:8px !important; height:8px !important; padding:0 !important; font-size:0 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin .ui-pinbtn{ width:40px !important; height:40px !important; display:grid !important; place-items:center !important; border-radius:12px !important; flex:none !important; }
+html body #fcAdmin#fcAdmin#fcAdmin .ui-pinbtn .axhb{ display:flex; flex-direction:column; gap:4px; width:18px; }
+html body #fcAdmin#fcAdmin#fcAdmin .ui-pinbtn .axhb i{ display:block; height:2px; border-radius:2px; background:currentColor; }
+</style>
+<script id="axRailJs">
+(function(){
+  var H = document.documentElement;
+  function nav(){ return document.querySelector("#fcAdmin .ax-nav"); }
+  document.addEventListener("click", function(e){
+    if(!e.isTrusted) return; var an = nav(); if(!an || !an.contains(e.target) || H.classList.contains("m-app")) return;
+    var b = e.target.closest && e.target.closest("button[data-nav]"); if(!b) return;
+    if(!H.classList.contains("axr-rail")){ var pb = an.querySelector(".ui-pinbtn"); if(pb) pb.click(); }
+    setTimeout(function(){ try{ if(document.activeElement && an.contains(document.activeElement)) document.activeElement.blur(); }catch(x){} H.classList.add("axr-shut"); }, 30);
+  }, true);
+  document.addEventListener("mousemove", function(e){ if(!H.classList.contains("axr-shut")) return; var an = nav(); if(!an) return; var r = an.getBoundingClientRect(); if(e.clientX > r.left + 64 + 6) H.classList.remove("axr-shut"); }, { passive:true });
+  document.addEventListener("mouseleave", function(){ H.classList.remove("axr-shut"); });
+})();
+</script>
 <style id="adLogoCss">
 /* admin bal felső sarok: hivatalos FirstPhone logó + „Admin” */
 html body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop .ui-adlogo{height:20px;width:auto;max-width:118px;object-fit:contain;flex:0 1 auto;min-width:0;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
@@ -76374,8 +76402,10 @@ html.ui-uj.ui-rail.ui-navshut #pageSwitch .ui-grp{ font-size:0 !important; paddi
   var H = document.documentElement;
   document.addEventListener("click", function(e){
     var ps = document.getElementById("pageSwitch"); if(!ps || !ps.contains(e.target)) return;
-    if(!H.classList.contains("ui-rail") || H.classList.contains("m-app")) return;
+    if(H.classList.contains("m-app")) return;
     var b = e.target.closest && e.target.closest(".ps-btn"); if(!b) return;
+    /* Martin (2026-12-09): a ☰ gombbal kinyitott (rögzített) menü is csukódjon be választás után */
+    if(!H.classList.contains("ui-rail")){ var pb = ps.querySelector(".ui-pinbtn"); if(!pb || !H.classList.contains("ui-pin")) return; pb.click(); }
     setTimeout(function(){ try{ if(document.activeElement && ps.contains(document.activeElement)) document.activeElement.blur(); }catch(x){} H.classList.add("ui-navshut"); }, 30);
   }, true);
   /* újra nyílhat, ha az egér elhagyta a menü sávját (pozíció alapján — a menü buboréksúgói a sávon kívül vannak a DOM-ban) */
@@ -76719,6 +76749,30 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-tl{ --cc
 @media (prefers-reduced-motion:reduce){ html:not(.fp-anim-full) html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mq button{ animation:none !important; } }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mu-r{ font-size:14px !important; padding:8px 11px !important; }
 }
+</style>
+<style id="maTl3Css">
+/* Kezdőlap „Ma a boltban” v3 (Martin, 2026-12-09: a kis kártya üresnek tűnt) — dolgozónként teljes szélességű sor: nagy monogram, név, idő, alatta a nap sávja (nyitástól zárásig) a műszakkal és az eltelt résszel; ki van bent: az óra-kártyán */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows{ grid-template-columns:minmax(0,1fr) !important; gap:8px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row{ position:relative !important; column-gap:12px !important; row-gap:10px !important; padding:11px 14px 12px 16px !important; border-radius:16px !important; background:linear-gradient(90deg, color-mix(in srgb, var(--c) 16%, transparent), rgba(255,255,255,.03) 65%) !important; border:1px solid color-mix(in srgb, var(--c) 32%, rgba(255,255,255,.08)) !important; overflow:hidden !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row::before{ content:""; position:absolute; left:0; top:10px; bottom:10px; width:4px; border-radius:0 4px 4px 0; background:var(--c); }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-av{ width:40px !important; height:40px !important; font-size:13.5px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-who > span{ font-size:17px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-who small{ font-size:13px !important; color:rgba(255,255,255,.72) !important; margin-top:3px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-track{ height:8px !important; border-radius:5px !important; background:rgba(255,255,255,.08) !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-track > i{ border-radius:5px !important; background:color-mix(in srgb, var(--c) 40%, transparent) !important; overflow:hidden !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row .mt-track > i > u{ display:block !important; position:absolute !important; left:0; top:0; bottom:0; border-radius:5px; background:var(--c) !important; text-decoration:none !important; }
+/* egy ember: nagy sor + összesítő; kettő vagy több: két oszlop, tömörebb sorok, összesítő nélkül */
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)){ grid-template-columns:repeat(2, minmax(0,1fr)) !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-row{ padding:9px 11px 10px 13px !important; row-gap:8px !important; column-gap:9px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-row .mt-av{ width:34px !important; height:34px !important; font-size:12px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-row .mt-who > span{ font-size:15px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-row .mt-who small{ font-size:12px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row{ padding:11px 16px 12px 18px !important; row-gap:9px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-av{ width:44px !important; height:44px !important; font-size:15px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-who > span{ font-size:21px !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt2-tom{ padding-top:7px !important; }
+@media (max-width:1200px), (max-height:780px){ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row{ padding:9px 14px 10px 16px !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-av{ width:38px !important; height:38px !important; font-size:13px !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-who > span{ font-size:18px !important; } }
+@media (min-height:900px) and (min-width:1500px){ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt2-sum{ display:flex !important; flex-wrap:wrap; gap:6px; margin:0 0 10px !important; } }
 </style>
 <script id="compactJs">
 (function(){

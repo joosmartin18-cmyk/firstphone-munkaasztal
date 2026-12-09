@@ -85,6 +85,7 @@ const FAKE = `(function(){
   }, [NAV, TH, process.env.EV || '']);
   await p.waitForTimeout(+process.env.T || 600);
   if(process.env.HOVER){ try{ await p.hover(process.env.HOVER); await p.waitForTimeout(500); }catch(e){ console.log('hover hiba', e.message); } }
+  if (process.env.PWJS) console.log('pw:', await eval('(async()=>{' + process.env.PWJS + '})()'));
   await p.screenshot({ path: process.env.O || '/tmp/adm.png', fullPage: !!process.env.FULL });
   console.log(r, 'hibák:', errs.slice(0, 5)); await b.close();
 })();

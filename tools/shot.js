@@ -51,6 +51,8 @@ const { chromium } = require('playwright');
     if (ev) o.ev = await eval(ev);
     return JSON.stringify(o);
   }, [process.env.PAGE || '', process.env.EV || '', process.env.KEEPNEWS || '']);
+  // PWJS='await p.mouse.click(30,180); ...' — valódi egérrel próbál (p = oldal)
+  if (process.env.PWJS) console.log('pw:', await eval('(async()=>{' + process.env.PWJS + '})()'));
   await p.waitForTimeout(+process.env.T || 500);
   await p.screenshot({ path: process.env.O || '/tmp/shot.png', fullPage: !!process.env.FULLP });
   console.log(r, 'hibák:', errs.slice(0, 5)); await b.close();
