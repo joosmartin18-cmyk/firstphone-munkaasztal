@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-233123";</script>
+<script>window.FP_BUILD="20261209-234616";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -30284,7 +30284,13 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
       const sv = (x, k)=> k === "name" ? nameOf(x) : k === "ks" ? (x.ks && x.ks.diff != null ? Math.abs(x.ks.diff) : -1) : k === "lt" ? (x.lt && x.lt.at || "") : k === "msg" ? (x.msg ? 1 : 0) : k === "nseen" ? (x.nseen ? x.nseen.at : 0) : k === "tix" ? openOf(x.uid) : k === "look" ? lookOf(x).t : (x[k] == null ? -1 : x[k]);
       const sMatch = x=>{ const f = sq.value.trim().toLowerCase(); if(f && !(nameOf(x) + " " + x.email + " " + (x.addr || "")).toLowerCase().includes(f)) return false;
         return sFilt === "today" ? x.ms >= day0() : sFilt === "stale" ? isStale(x) : sFilt === "ks" ? !!(x.ks && x.ks.diff) : sFilt === "pkg" ? (x.wait || 0) > 0 : true; };
-      const ksH = x=> !x.ks ? `<small>—</small>` : x.ks.diff == null ? `<span class="ax-b">nincs jelentés</span>` : x.ks.diff === 0 ? `<span class="ax-b g">✓ egyezik</span>` : x.ks.diff < 0 ? `<span class="ax-b r">hiány ${fmtFt(x.ks.diff)}</span>` : `<span class="ax-b o">többlet ${fmtFt(x.ks.diff)}</span>`;
+      /* a bolt válasza: van-e félrerakott pénz (széf, hátul) — settings.ksBack (Martin, 2026-12-09) */
+      const kbC = window.__kbC || (window.__kbC = new Map());
+      const kbOf = x=>{ const r = (x.raw || {}).firstphone_beosztas_tervezo_v2 || ""; const c = kbC.get(x.uid); if(c && c.r === r) return c.v; let v; try{ v = ((JSON.parse(r || "null") || {}).settings || {}).ksBack; }catch(e){} kbC.set(x.uid, { r, v }); return v; };
+      window.__kbOf = kbOf;
+      const kbH = x=>{ const v = kbOf(x); return `<small class="ax-kb ${v === true ? "y" : v === false ? "n" : "q"}" title="Van-e félrerakott pénz (széf, hátul)?">${v === true ? "van hátul pénz" : v === false ? "nincs hátul pénz" : "hátul pénz: nem válaszolt"}</small>`; };
+      const ksH0 = x=> !x.ks ? `<small>—</small>` : x.ks.diff == null ? `<span class="ax-b">nincs jelentés</span>` : x.ks.diff === 0 ? `<span class="ax-b g">✓ egyezik</span>` : x.ks.diff < 0 ? `<span class="ax-b r">hiány ${fmtFt(x.ks.diff)}</span>` : `<span class="ax-b o">többlet ${fmtFt(x.ks.diff)}</span>`;
+      const ksH = x=> ksH0(x) + kbH(x);
       function drawShopsIfOn(){ if(paneOn("shops")) drawShops(); }
       function drawShops(){
         const L = list.filter(sMatch).sort((a, c)=>{ const A = sv(a, sortK), C = sv(c, sortK); const r = typeof A === "string" ? A.localeCompare(C, "hu") : A - C; return sortUp ? r : -r; });
@@ -30330,10 +30336,10 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
               return card("✅", "#d6589a", "Teendők", O.length ? `<ul class="ax-dl">${O.slice(0, 8).map(t=>{ const P = E.find(e=> e.id === t.who), lt = t.due && t.due < tk, nt = Array.isArray(t.notes) && t.notes.length ? t.notes[t.notes.length - 1].x : "";
                 return `<li><span>${lt ? "⚠️ " : ""}${esc(String(t.text).slice(0, 70))}${nt ? ` <small>💬 ${esc(nt.slice(0, 40))}</small>` : ""}</span><small>${P ? esc(P.name.split(/\s+/)[0]) : "👥 közös"}${t.due ? " · " + esc(t.due.slice(5).replace("-", ".")) + "." : ""}</small></li>`; }).join("")}${O.length > 8 ? `<li class="more">… és még ${O.length - 8}</li>` : ""}</ul>` : empty("nincs nyitott teendő"), O.length ? `<span class="ax-dcnt${late.length ? " hot" : ""}">${O.length} nyitott${late.length ? ` · ${late.length} lejárt` : ""}</span>` : ""); })()}
             <div class="ax-dgrid">
-              ${card("💰", "#e2bf55", "Kassza", !x.ks ? empty("nincs adat") : (()=>{ const d = x.ks.rep ? x.ks.diff : null, k = d == null ? "none" : d === 0 ? "ok" : d < 0 ? "minus" : "plus";
+              ${card("💰", "#e2bf55", "Kassza", (!x.ks ? empty("nincs adat") : (()=>{ const d = x.ks.rep ? x.ks.diff : null, k = d == null ? "none" : d === 0 ? "ok" : d < 0 ? "minus" : "plus";
                 const T = d == null ? "Nincs kasszajelentés" : d === 0 ? "Egyezik a kassza" : d < 0 ? `Hiány: ${fmtFt(d).replace("−", "")}` : `Többlet: ${fmtFt(d).replace("+", "")}`;
                 const S = d == null ? "A bolt még nem írta be a jelentés összegét — csak a megszámolt pénz látszik." : d === 0 ? "A megszámolt pénz pontosan annyi, amennyi a jelentés szerint kell." : d < 0 ? "Kevesebb pénz van, mint amennyinek lennie kell." : "Több pénz van, mint amennyinek lennie kell.";
-                return `<div class="ax-ksr ${k}"><i>${d == null ? "🧾" : d === 0 ? "✓" : d < 0 ? "−" : "+"}</i><span><b>${T}</b><small>${S}</small></span></div><div class="ax-dks"><div><small>Megszámolva</small><b>${ft(x.ks.cnt)}</b></div>${x.ks.rep ? `<div><small>Jelentés szerint</small><b>${ft(x.ks.rep)}</b></div><div class="ax-ksd ${k}"><small>Eltérés</small><b>${d === 0 ? "0 Ft" : fmtFt(d)}</b></div>` : ""}</div>`; })(),
+                return `<div class="ax-ksr ${k}"><i>${d == null ? "🧾" : d === 0 ? "✓" : d < 0 ? "−" : "+"}</i><span><b>${T}</b><small>${S}</small></span></div><div class="ax-dks"><div><small>Megszámolva</small><b>${ft(x.ks.cnt)}</b></div>${x.ks.rep ? `<div><small>Jelentés szerint</small><b>${ft(x.ks.rep)}</b></div><div class="ax-ksd ${k}"><small>Eltérés</small><b>${d === 0 ? "0 Ft" : fmtFt(d)}</b></div>` : ""}</div>`; })()) + (window.__kbOf ? (v=> `<div class="ax-kbl ${v === true ? "y" : v === false ? "n" : "q"}"><b>Pénz hátul (széf):</b> ${v === true ? "van — a hátul lévő pénzt is számolják" : v === false ? "nincs — csak a kasszában lévő pénzt számolják" : "a bolt még nem válaszolt (a Kassza számoló megnyitásakor kérdezi)"}</div>`)(window.__kbOf(x)) : ""),
                 x.ks && x.ks.rep ? `<span class="ax-dst ${ksOk ? "ok" : x.ks.diff < 0 ? "bad" : "warn"}">${ksOk ? "✓ egyezik" : x.ks.diff < 0 ? "▼ hiány" : "▲ többlet"}</span>` : "")}
               ${card("📋", "#30b37a", "Utolsó leltár", x.lt && x.lt.at ? `<div class="ax-dks"><div><small>${x.lt.type === "P" ? "Pénteki" : x.lt.type === "H" ? "Hétfői" : "Leltár"}</small><b>${esc(String(x.lt.at).slice(0, 10).replace(/-/g, "."))}.</b></div><div><small>Tétel</small><b>${esc(x.lt.n)}</b></div></div>` : empty("nincs adat"))}
             </div>
@@ -74935,6 +74941,14 @@ html.old-rsplit:not(.ui-uj) #tdTabs{display:none !important}
   setInterval(sync, 800);
 })();
 </script>
+<style id="axKbCss">
+html body #fcAdmin#fcAdmin#fcAdmin .ax-kb{ display:block !important; margin-top:3px !important; font-size:11px !important; font-weight:700 !important; white-space:nowrap; }
+html body #fcAdmin#fcAdmin#fcAdmin .ax-kb.y{ color:#4ade80 !important; } html body #fcAdmin#fcAdmin#fcAdmin .ax-kb.n{ color:#93c5fd !important; } html body #fcAdmin#fcAdmin#fcAdmin .ax-kb.q{ color:rgba(160,150,135,.9) !important; }
+html body #fcAdmin#fcAdmin#fcAdmin .ax-kbl{ display:block !important; margin-top:10px !important; padding:8px 11px !important; border-radius:10px !important; font-size:12.5px !important; line-height:1.4 !important; background:rgba(127,127,127,.10) !important; border-left:3px solid rgba(160,150,135,.6) !important; }
+html body #fcAdmin#fcAdmin#fcAdmin .ax-kbl.y{ border-left-color:#22c55e !important; } html body #fcAdmin#fcAdmin#fcAdmin .ax-kbl.n{ border-left-color:#60a5fa !important; }
+html body #adDet#adDet#adDet .ax-kbl{ display:block !important; margin-top:10px !important; padding:8px 11px !important; border-radius:10px !important; font-size:12.5px !important; line-height:1.4 !important; background:rgba(127,127,127,.10) !important; border-left:3px solid rgba(160,150,135,.6) !important; }
+html body #adDet#adDet#adDet .ax-kbl.y{ border-left-color:#22c55e !important; } html body #adDet#adDet#adDet .ax-kbl.n{ border-left-color:#60a5fa !important; }
+</style>
 <style id="axRailCss">
 /* Admin oldalsáv = bolti oldalsáv (Martin, 2026-12-09): ikonsáv, rámutatva kinyílik tömör háttérrel, választás után becsukódik */
 html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav{ background:#15120e !important; }
