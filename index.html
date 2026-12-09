@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-232631";</script>
+<script>window.FP_BUILD="20261209-233123";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -61226,6 +61226,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     Object.keys(state.ratings || {}).forEach(k=>{ if(k.indexOf(pre) === 0 && state.ratings[k][pid]) v.push(+state.ratings[k][pid].s || 0); });
     return v.length ? (v.reduce((a, b)=> a + b, 0) / v.length).toFixed(1).replace(".", ",") + (v.length > 1 ? ` <small>(${v.length})</small>` : "") : "–";
   }
+  /* Kezdőlap „Ma a boltban” sorához (Martin, 2026-12-09: a csillag a számlálóból a kezdőlapra) */
+  window.fpRateInfo = function(pid){ try{ if(!rateOn()) return null; const pre = `${state.year}-${pad2(state.month)}-`, v = [];
+    Object.keys(state.ratings || {}).forEach(k=>{ if(k.indexOf(pre) === 0 && state.ratings[k][pid]) v.push(+state.ratings[k][pid].s || 0); });
+    return { n:v.length, avg: v.length ? v.reduce((a, b)=> a + b, 0) / v.length : 0 }; }catch(e){ return null; } };
   function ratePeople(key){
     const L = dayPeople(parseAssign(effAssign(key))).map(x=> personById(x.id)).filter(Boolean);
     return L.length ? L : employees().slice();
@@ -61502,7 +61506,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const gst = !tg ? `<span class="sg-st">${fmt(Math.round(dn * 2) / 2)} nap beosztva</span>` : diff === 0 ? `<span class="sg-st ok">✓ Megvan a cél</span>` : diff < 0 ? `<span class="sg-st left">még ${fmt(-diff)} nap</span>` : `<span class="sg-st over">+${fmt(diff)} nap a célon felül</span>`;
       card.classList.toggle("goal-ok", !!tg && diff === 0); card.classList.toggle("goal-over", !!tg && diff > 0);
       card.innerHTML = `
-        <div class="who"><button type="button" class="sum-ph" data-ph="${p.id}" title="Profilkép feltöltése / módosítása">${avHtml(p)}<i>📷</i></button><span class="sum-id"><span class="sum-nm">${esc(p.name)}</span><small class="sum-sub">${stt.full ? `<b>${stt.full}</b> egész` : ""}${stt.full && stt.half ? " · " : ""}${stt.half ? `<b>${stt.half}</b> fél nap` : ""}${!stt.full && !stt.half ? "még nincs beosztva" : ""}${stt.min ? ` · <b>${Math.round(stt.min / 6) / 10 === Math.round(stt.min / 60) ? Math.round(stt.min / 60) : fmt(Math.round(stt.min / 6) / 10)}</b> óra` : ""}</small></span>${rateOn() ? `<button type="button" class="sum-rate" data-rate="1" title="Műszak értékelések ebben a hónapban — kattints az értékeléshez">⭐ ${rateAvg(p.id)}</button>` : ""}</div>
+        <div class="who"><button type="button" class="sum-ph" data-ph="${p.id}" title="Profilkép feltöltése / módosítása">${avHtml(p)}<i>📷</i></button><span class="sum-id"><span class="sum-nm">${esc(p.name)}</span><small class="sum-sub">${stt.full ? `<b>${stt.full}</b> egész` : ""}${stt.full && stt.half ? " · " : ""}${stt.half ? `<b>${stt.half}</b> fél nap` : ""}${!stt.full && !stt.half ? "még nincs beosztva" : ""}${stt.min ? ` · <b>${Math.round(stt.min / 6) / 10 === Math.round(stt.min / 60) ? Math.round(stt.min / 60) : fmt(Math.round(stt.min / 6) / 10)}</b> óra` : ""}</small></span>${false ? `<button type="button" class="sum-rate" data-rate="1" title="Műszak értékelések ebben a hónapban — kattints az értékeléshez">⭐ ${rateAvg(p.id)}</button>` : ""}</div>
         <div class="sum-body">
           <div class="nums"><span class="val">${fmt(Math.round(dn * 2) / 2)}</span><span class="of">nap</span></div>
           <div class="sum-goal">
@@ -66764,7 +66768,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const fnm = n=>{ const p = String(n || "").trim().split(/\s+/); return p[1] || p[0]; };
     const elap = z=> z.s == null || z.e == null || z.e <= z.s ? 0 : Math.max(0, Math.min(100, (nowM - z.s) / (z.e - z.s) * 100));
     const bars = ppl.length ? ppl.map((x, i)=>{ const z = span(x), inn = att.find(q=> (x.e.id && q.id === x.e.id) || q.name === x.e.name);
-      return `<div class="mt-row" style="--c:${esc(x.e.hex || "#9B9B9B")};--i:${i}"><span class="mt-who"><b class="mt-av">${ini(x.e.name)}</b><span>${esc(fnm(x.e.name))}${inn ? `<small class="ma-ok">bent ${esc(inn.t || "")}</small>` : `<small>${esc(x.p.start)}–${esc(x.p.end)}</small>`}</span></span>
+      return `<div class="mt-row" style="--c:${esc(x.e.hex || "#9B9B9B")};--i:${i}"><span class="mt-who"><b class="mt-av">${ini(x.e.name)}</b><span>${esc(fnm(x.e.name))}${inn ? `<small class="ma-ok">bent ${esc(inn.t || "")}</small>` : `<small>${esc(x.p.start)}–${esc(x.p.end)}</small>`}</span></span>${(()=>{ const R = window.fpRateInfo && x.e.id ? window.fpRateInfo(x.e.id) : null; if(!R) return ""; const pc = Math.round(R.avg / 5 * 100);
+          return `<button type="button" class="mt-rt" data-rt-open="1" title="Műszak-értékelések ebben a hónapban — kattints az értékeléshez"><span class="mt-rt-s" style="--rp:${R.n ? pc : 0}%"><i>★★★★★</i><i>★★★★★</i></span><span class="mt-rt-t">${R.n ? `<b>${R.avg.toFixed(1).replace(".", ",")}</b><small>${R.n} értékelés</small>` : `<small>még nincs értékelés</small>`}</span></button>`; })()}
         <span class="mt-track"><i style="left:${pos(z.s)}%;width:${Math.max(2, pos(z.e) - pos(z.s))}%"><u style="width:${elap(z)}%"></u><em>${x.p.part === "am" ? "Délelőtt" : x.p.part === "pm" ? "Délután" : "Egész nap"}</em><s>${esc(x.p.start)}–${esc(x.p.end)}</s></i></span></div>`; }).join("")
       : `<p class="ma-empty ma-warn">${dt ? "Mára nincs senki beosztva." : "Ma zárva vagyunk."}</p>`;
     const nowLine = dt && nowM >= tlA && nowM <= tlB ? `<b class="mt-now" style="left:${pos(nowM)}%"><span>${hm(nowM)}</span></b>` : "";
@@ -76805,7 +76810,22 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-t
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt2-tom{ padding-top:7px !important; }
 @media (max-width:1200px), (max-height:780px){ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row{ padding:9px 14px 10px 16px !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-av{ width:38px !important; height:38px !important; font-size:13px !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:not(:has(> .mt-row:nth-of-type(2))) .mt-row .mt-who > span{ font-size:18px !important; } }
 @media (min-height:900px) and (min-width:1500px){ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt2-sum{ display:flex !important; flex-wrap:wrap; gap:6px; margin:0 0 10px !important; } }
+/* műszak-értékelés a dolgozó sorában (csak ahol be van kapcsolva) */
+#maPage .mt-row .mt-rt{ grid-column:3; grid-row:1; justify-self:end; display:inline-flex; align-items:center; gap:8px; padding:5px 10px 5px 9px; border-radius:12px; border:1px solid rgba(251,172,1,.32); background:rgba(251,172,1,.08); color:#fff; cursor:pointer; font:inherit; line-height:1; }
+#maPage .mt-row .mt-rt:hover{ background:rgba(251,172,1,.16); }
+#maPage .mt-rt-s{ position:relative; display:inline-block; font-size:13px; letter-spacing:1px; line-height:1; }
+#maPage .mt-rt-s i{ font-style:normal; display:block; white-space:nowrap; }
+#maPage .mt-rt-s i:first-child{ color:rgba(255,255,255,.18); }
+#maPage .mt-rt-s i:last-child{ position:absolute; left:0; top:0; width:var(--rp,0%); overflow:hidden; color:#FBAC01; }
+#maPage .mt-rt-t{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+#maPage .mt-rt-t b{ font-size:15px; font-weight:900; color:#FBAC01; }
+#maPage .mt-rt-t small{ font-size:10.5px; font-weight:700; color:rgba(255,255,255,.6); white-space:nowrap; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-row{ grid-template-columns:auto minmax(0,1fr) auto !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-rt-t small{ display:none !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-rt-s{ display:none !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-rt{ padding:4px 8px !important; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-rt-t b::before{ content:'★ '; } html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage#maPage .mb-tl .mt-rows:has(> .mt-row:nth-of-type(2)) .mt-rt-t b{ font-size:14px !important; }
+html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-t small, html.m-app #maPage .mt-rt-s{ display:none; } html.m-app #maPage .mt-rt-t b::before{ content:'★ '; }
 </style>
+<script>document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-rt-open]"); if(!b) return; e.preventDefault(); e.stopPropagation(); if(window.fpRateOpen) window.fpRateOpen("manual"); }, true);</script>
 <script id="compactJs">
 (function(){
   var H = document.documentElement;
