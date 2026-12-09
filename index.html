@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-005422";</script>
+<script>window.FP_BUILD="20261209-010306";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -72544,7 +72544,7 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     if(window.fpDia){ try{
       var Es = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
       window.fpDia({ cls:"hsd-news", ic:"✨", title:L.length > 1 ? L.length + " újdonság a Munkaasztalon" : L[0].t, label:"Újdonságok", sub:"Ami új a Munkaasztalon — magától lapoz, bármikor megállíthatod", unit:"újdonság", steps:0, cover:L.length > 1, numbered:false, endT:"Ennyi az újdonság!", endX:"Jó munkát! Minden részletet a ❓ súgókban is megtalálsz.",
-        slides:L.map(function(n){ return { tag:n.tag || "Újdonság", ic:"", tocIc:"🆕", h:n.t, p:n.x, dev:"Újdonság", nx:(window.fpNewsX && (PV || window.FP_DEMO === "pv")) ? window.fpNewsX(n) : null, news:newsAnim(n) || NEWS_ANIM.spark, items:n.p.map(function(t){ var mm = /^(\S+)\s+([\s\S]+)$/.exec(t), e = mm && !/[A-Za-z\u00C0-\u017F0-9]/.test(mm[1]); return { ti:1, n:e ? mm[1] : "✨", html:Es(e ? mm[2] : t) }; }) }; }),
+        slides:L.map(function(n){ return { tag:n.tag || "Újdonság", ic:"", tocIc:"🆕", h:n.t, p:n.x, dev:"Újdonság", nx:window.fpNewsX ? window.fpNewsX(n) : null, news:newsAnim(n) || NEWS_ANIM.spark, items:n.p.map(function(t){ var mm = /^(\S+)\s+([\s\S]+)$/.exec(t), e = mm && !/[A-Za-z\u00C0-\u017F0-9]/.test(mm[1]); return { ti:1, n:e ? mm[1] : "✨", html:Es(e ? mm[2] : t) }; }) }; }),
         onClose:function(at, of){ var S2 = seen(); L.forEach(function(x){ if(S2.indexOf(x.id) < 0) S2.push(x.id); }); try{ localStorage.setItem(K, JSON.stringify(S2)); }catch(e){}
           /* az admin lássa, végignézte-e (szinkronizált kulcs) — próba-előnézetben nem */
           if(window.FP_DEMO || (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })()) return;
@@ -76628,7 +76628,7 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mu-r{ font-
       else { localStorage.removeItem("fp_proba"); localStorage.removeItem("fp_compact"); localStorage.removeItem("fp_cal2"); }
       history.replaceState(null, "", location.pathname + location.hash); } }catch(e){}
   try{ if(localStorage.getItem("fp_compact") !== "0") H.classList.add("fp-compact"); }catch(e){ H.classList.add("fp-compact"); }
-  /* KEZDŐLAP v2 — PRÓBA: csak az előnézetben (fp_proba / ?proba=elonezet) vagy fp_ma2=1 */ try{ if(localStorage.getItem("fp_ma2") === "1" || localStorage.getItem("fp_proba") === "1" || window.FP_DEMO === "pv") H.classList.add("fp-ma2"); }catch(e){}
+  /* KEZDŐLAP v2 — 2026-12-09 óta mindenkinek (fp_ma2="0" kikapcsolja) */ try{ if(localStorage.getItem("fp_ma2") !== "0") H.classList.add("fp-ma2"); }catch(e){ H.classList.add("fp-ma2"); }
   /* Kezdőlap v2: gyors gombokon betekintő adat */
   function maQa(){ if(!H.classList.contains("fp-ma2")) return; var p = document.getElementById("maPage"); if(!p || !p.offsetParent) return;
     function tx(sel){ var e = p.querySelector(sel); return e ? (e.textContent || "").trim() : ""; }
