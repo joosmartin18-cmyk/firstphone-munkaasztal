@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-165145";</script>
+<script>window.FP_BUILD="20261209-171913";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -71186,7 +71186,8 @@ html.fp-lite .sb-ico, html.fp-lite #calGrid .day-cell.today .day-num::after{ ani
 html.fp-lite .mb-live::before, html.fp-lite #ltHero::before, html.fp-lite #ltNow::before, html.fp-lite .preview-outer.pv-stage::before{ background:linear-gradient(135deg, rgba(251,172,1,.5), transparent 45%) !important; inset:0 !important; }
 html.fp-lite .mb-c:hover, html.fp-lite .lt-card:hover, html.fp-lite .ks-card:hover, html.fp-lite .mw-d:hover, html.fp-lite #calGrid .day-cell:hover{ transform:none !important; }
 /* az Újdonságok kis animációi könnyített módban is mennek (kicsik, nem lassítanak) */
-html.fp-lite :is(.ui-news-anim, #_na) *, html.fp-lite :is(.ui-news-anim, #_na) *::before, html.fp-lite :is(.ui-news-anim, #_na) *::after{ animation-iteration-count:infinite !important; }
+/* az újdonság-jelenetek (.nx-sc) egyszer futnak — végtelenre állítva vibráltak (Martin, 2026-12-09) */
+html.fp-lite :is(.ui-news-anim, #_na) *:not(.nx-sc, .nx-sc *), html.fp-lite :is(.ui-news-anim, #_na) *:not(.nx-sc, .nx-sc *)::before, html.fp-lite :is(.ui-news-anim, #_na) *:not(.nx-sc, .nx-sc *)::after{ animation-iteration-count:infinite !important; }
 </style>
 <style id="calClearCss">
 /* ===== PRÓBA 33: Beosztás naptár — jól látható (élénk dolgozói színek, műszak a nap száma alatt, jól elváló napok) ===== */
