@@ -36,6 +36,8 @@ const { chromium } = require('playwright');
     localStorage.setItem('firstphone_cloud_off', '1');
     { const NS = ['uj-kinezet-2026-11', 'uj-kinezet-2026-11-09', 'frissites-2026-11-15', 'tudastar-diak-2026-11-15', 'cetli-szallitas-2026-11-16', 'cetli-tobb-egyben-2026-11-16', 'zen-hangok-2026-11-16', 'teendok-uj-2026-11-16', 'sugo-diak-2026-11-16', 'dolgozoi-kedvezmeny-2026-11-19', 'leltar-ket-export-2026-11-20']; localStorage.setItem('fp_ui_news_seen', JSON.stringify(NS.slice(0, NS.length - (+news || 0)))); }
   }, [LOC, LK === 'none' ? '' : LK, process.env.LAY || '', process.env.EMP2 || '', process.env.SCH || '', process.env.TODO || '', process.env.NEWS || '', process.env.ORD || '', process.env.SX || '', process.env.SK || '', process.env.FRESH || '', process.env.GUIDE || '']);
+  // SCHX='{"2026-12-04":{"type":"split","am":"a","pm":"b"}}': a beosztás egyes napjainak felülírása
+  if (process.env.SCHX) await ctx.addInitScript(x => { if (sessionStorage.sx) return; sessionStorage.sx = 1; const k = 'firstphone_beosztas_tervezo_v2', s = JSON.parse(localStorage.getItem(k)); Object.assign(s.schedule, JSON.parse(x)); localStorage.setItem(k, JSON.stringify(s)); }, process.env.SCHX);
   if (process.env.NOW && ctx.clock) await ctx.clock.install({ time: new Date(process.env.NOW) });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   if(process.env.PROBA) await ctx.addInitScript(() => { try{ localStorage.setItem('fp_proba', '1'); }catch(e){} });
