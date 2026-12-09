@@ -61671,6 +61671,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   window.FP_LOCK_APPS = LOCK_APPS;
   window.fpAppLocked = k=>{ try{ return appLockIn(state.settings, k); }catch(e){ return false; } };
   window.fpCetliLocked = ()=> window.fpAppLocked("cetli");
+  /* Kassza: van-e félrerakott pénz (széf, hátul)? — settings.ksBack: true / false / undefined (még nem kérdeztük) */
+  window.fpKsBack = (v)=>{ try{ const s = state.settings; if(v !== undefined){ s.ksBack = !!v; s.ksBackAt = Date.now(); saveState(); } return s.ksBack; }catch(e){ return undefined; } };
   window.fpAppReq = (k, set)=>{ try{ const s = state.settings; if(set){ s.appReq = Object.assign({}, s.appReq, { [k]:Date.now() }); if(k === "cetli") s.cetliReq = Date.now(); saveState(); } return +((s.appReq || {})[k] || (k === "cetli" ? s.cetliReq : 0)) || 0; }catch(e){ return 0; } };
   window.fpCetliReq = set=> window.fpAppReq("cetli", set);
   window.__fpCetliLockTest = on=>{ state.settings.cetliLock = on ? Date.now() : undefined; saveState(); try{ fpApplyFeats(); }catch(e){} document.querySelectorAll("#pageSwitch .ps-btn[data-page]").forEach(b=> b.classList.toggle("ps-off", !modOn(b.dataset.page))); };
@@ -77275,6 +77277,84 @@ html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-
       if(!rb.__home){ rb.__home = rb.parentElement; rb.__next = rb.nextSibling; } w.appendChild(rb); }
     else if(rb.__home && rb.parentElement !== rb.__home){ rb.__home.insertBefore(rb, rb.__next && rb.__next.parentNode === rb.__home ? rb.__next : null); }
   }, 800);
+})();
+</script>
+<style id="ksBackCss">
+/* Kassza: hátul pénz nélküli boltok (Martin, 2026-12-09) — html.ks-noback; egyszeri kérdés: .ksq-back */
+html.ks-noback body #ksPage #ksBlkBack, html.ks-noback body #ksPage .ks-plus{ display:none !important; }
+html.ks-noback body #ksPage .ksh-l small, html.ks-noback body #ksPage #ksHero .ui-ksbar{ display:none !important; }
+/* új kinézet: a „Pénz hátul” és a külön „A kasszában” csempe helyett egy nagy „A kasszában” összeg */
+html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage .ks-side{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) !important; grid-template-areas:"sum fld res" !important; }
+html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage #ksBlkDrawer{ display:none !important; }
+html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k{ font-size:0 !important; }
+html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k::before{ content:"💰 A kasszában"; font-size:13px; }
+html.ks-noback.ui-uj:not(.m-app) body #ksPage #ksHero #ksAll{ font-size:44px !important; }
+body #ksPage #ksHero .ks-nb-mini{ display:none; }
+html.ks-noback.ui-uj body #ksPage #ksHero .ks-nb-mini{ display:block; margin-left:auto; align-self:center; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); font-size:12.5px; font-weight:700; color:rgba(244,239,230,.75); white-space:nowrap; }
+.ksq-back{ position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; padding:16px; background:rgba(6,5,3,.72); animation:ksqIn .25s ease both; }
+@keyframes ksqIn{ from{ opacity:0; } to{ opacity:1; } }
+.ksq-box{ width:min(560px, 100%); border-radius:24px; padding:26px 24px 20px; background:#17140f; border:1px solid rgba(251,172,1,.28); box-shadow:0 30px 80px rgba(0,0,0,.6); color:#f4efe6; font-family:inherit; text-align:center; animation:ksqUp .35s cubic-bezier(.22,1,.36,1) both; }
+@keyframes ksqUp{ from{ transform:translateY(14px) scale(.98); opacity:0; } to{ transform:none; opacity:1; } }
+.ksq-pill{ display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(251,172,1,.14); color:#FBAC01; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.ksq-box h2{ margin:12px 0 6px; font-size:23px; line-height:1.2; font-weight:900; color:#fff; }
+.ksq-box p{ margin:0 auto 18px; max-width:430px; font-size:14px; line-height:1.45; color:rgba(244,239,230,.72); }
+.ksq-opts{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.ksq-o{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 12px 16px; border-radius:18px; border:1.5px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#fff; font:inherit; cursor:pointer; transition:transform .15s, border-color .15s, background .15s; }
+.ksq-o:hover{ transform:translateY(-2px); border-color:#FBAC01; background:rgba(251,172,1,.10); }
+.ksq-o svg{ width:56px; height:56px; }
+.ksq-o b{ font-size:16px; font-weight:900; }
+.ksq-o > span:last-child{ display:flex; flex-direction:column; align-items:center; gap:4px; }
+.ksq-o small{ font-size:12.5px; line-height:1.35; color:rgba(244,239,230,.65); }
+.ksq-later{ margin-top:14px; background:none; border:0; color:rgba(244,239,230,.55); font:inherit; font-size:13px; font-weight:700; cursor:pointer; text-decoration:underline; }
+.ksq-box .ks-ico svg *{ }
+@media (max-width:480px){ .ksq-opts{ grid-template-columns:1fr; } .ksq-o{ flex-direction:row; text-align:left; } .ksq-o svg{ width:44px; height:44px; flex:none; } .ksq-o > span:last-child{ align-items:flex-start; } }
+/* Kassza oldalon a beállítás módosítása */
+.ks-bk-set{ display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 16px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:rgba(244,239,230,.8); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.ks-bk-set:hover{ border-color:#FBAC01; color:#fff; }
+html:not(.ui-uj) .ks-bk-set{ height:auto; padding:6px 12px; color:var(--text-dim, #aaa); border-color:var(--border, #444); background:transparent; }
+@media (prefers-reduced-motion:reduce){ html:not(.fp-anim-full) .ksq-back, html:not(.fp-anim-full) .ksq-box{ animation:none !important; } }
+</style>
+<script id="ksBackJs">
+(function(){
+  var H = document.documentElement;
+  function val(){ return window.fpKsBack ? window.fpKsBack() : undefined; }
+  function busy(){ return !!document.querySelector("#fcLogin, #fcAdmin, .ksq-back, .rt-back, .hsd-back, .ui-newsback, .fun-back, #shiftModal[style*='flex'], .fpx-back") || (function(){ var b = document.getElementById("fpBoot"); return b && getComputedStyle(b).display !== "none" && b.offsetParent !== null; })() || H.classList.contains("fp-setup") || (window.FP_CLOUD && window.FP_CLOUD.admin); }
+  function apply(){
+    var no = val() === false; if(H.classList.contains("ks-noback") !== no) H.classList.toggle("ks-noback", no);
+    var bk = document.getElementById("ksBack");
+    if(no && bk && bk.value){ bk.value = ""; try{ bk.dispatchEvent(new Event("input", { bubbles:true })); }catch(e){} }
+    /* kis gomb a Kassza alján: módosítás */
+    var wrap = document.querySelector("#ksPage .ks-reset-wrap") || (document.getElementById("ksReset") || {}).parentNode;
+    if(wrap && !document.getElementById("ksBkSet")){ var b = document.createElement("button"); b.type = "button"; b.id = "ksBkSet"; b.className = "ks-bk-set"; b.addEventListener("click", function(){ ask(true); }); wrap.appendChild(b); }
+    var ps = document.getElementById("pageSub"); if(ps && document.body.classList.contains("page-kassza")){ var w = no ? "Címletek · kasszajelentés" : "Címletek · pénz hátul · kasszajelentés"; if(/pénz hátul|Címletek · kasszajelentés/.test(ps.textContent) && ps.textContent !== w) ps.textContent = w; }
+    var hero = document.getElementById("ksHero"), mini = document.getElementById("ksMini");
+    if(hero && mini){ var nm = hero.querySelector(".ks-nb-mini"); if(!nm){ nm = document.createElement("div"); nm.className = "ks-nb-mini"; hero.appendChild(nm); } if(nm.textContent !== mini.textContent) nm.textContent = mini.textContent; }
+    var s = document.getElementById("ksBkSet"); if(s){ var t = val() === false ? "🔒 Nincs hátul pénz · módosítás" : val() === true ? "🔒 Van hátul pénz · módosítás" : "🔒 Van hátul pénz?"; if(s.textContent !== t) s.textContent = t; }
+  }
+  function ico(cls){ var i = document.querySelector("#ksPage .ks-ico." + cls + " svg"); return i ? i.outerHTML : ""; }
+  function ask(manual){
+    if(document.querySelector(".ksq-back")) return;
+    var d = document.createElement("div"); d.className = "ksq-back";
+    d.innerHTML = '<div class="ksq-box" role="dialog" aria-label="Kassza beállítás"><span class="ksq-pill">Kassza számoló</span>'
+      + '<h2>Van nálatok félrerakott pénz?</h2><p>Például a <b>széfben</b> vagy <b>hátul</b>, ami nincs a kasszagépben. Ehhez igazítjuk a Kassza számolót — később bármikor átállíthatod.</p>'
+      + '<div class="ksq-opts"><button type="button" class="ksq-o" data-v="1"><span class="ks-ico safe">' + ico("safe") + '</span><span><b>Igen, van</b><small>A hátul lévő pénzt is beírjuk, és hozzáadódik.</small></span></button>'
+      + '<button type="button" class="ksq-o" data-v="0"><span class="ks-ico till">' + ico("till") + '</span><span><b>Nincs</b><small>Minden pénz a kasszában van — csak azt számoljuk.</small></span></button></div>'
+      + '<button type="button" class="ksq-later">' + (manual ? "Mégse" : "Később") + '</button></div>';
+    document.body.appendChild(d);
+    d.addEventListener("click", function(e){
+      var o = e.target.closest(".ksq-o");
+      if(o){ if(window.fpKsBack) window.fpKsBack(o.getAttribute("data-v") === "1"); try{ window.fpSound && window.fpSound("ok"); }catch(x){} d.remove(); apply(); return; }
+      if(e.target.closest(".ksq-later") || e.target === d){ if(!manual) try{ sessionStorage.setItem("fp_ksq_later", "1"); }catch(x){} d.remove(); }
+    });
+  }
+  window.fpKsAsk = ask;
+  var t0 = Date.now();
+  setInterval(function(){ try{ apply();
+    if(val() !== undefined || Date.now() - t0 < 5000 || busy()) return;
+    try{ if(sessionStorage.getItem("fp_ksq_later")) return; }catch(e){}
+    var st = null; try{ st = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); }catch(e){}
+    if(!st || !st.settings || !st.settings.location) return;
+    ask(false); }catch(e){} }, 1500);
 })();
 </script>
 </body>
