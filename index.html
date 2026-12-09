@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-234616";</script>
+<script>window.FP_BUILD="20261209-235335";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -77303,8 +77303,25 @@ html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage #ksBlkDra
 html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k{ font-size:0 !important; }
 html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k::before{ content:"💰 A kasszában"; font-size:13px; }
 html.ks-noback.ui-uj:not(.m-app) body #ksPage #ksHero #ksAll{ font-size:44px !important; }
-body #ksPage #ksHero .ks-nb-mini{ display:none; }
-html.ks-noback.ui-uj body #ksPage #ksHero .ks-nb-mini{ display:block; margin-left:auto; align-self:center; padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); font-size:12.5px; font-weight:700; color:rgba(244,239,230,.75); white-space:nowrap; }
+body #ksPage #ksHero .ks-nb-ic, body #ksPage #ksHero .ks-nb-cnt{ display:none; }
+/* hátul pénz nélkül: „A kasszában” kártya — ikon · felirat + nagy összeg · bankjegy / érme csempék */
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero{ display:grid !important; grid-template-columns:auto minmax(0,1fr) auto !important; grid-template-areas:"ic l cn" "ic v cn" !important; align-items:center !important; column-gap:16px !important; row-gap:2px !important; padding:14px 16px !important; background:radial-gradient(circle at 12% 50%, rgba(251,172,1,.16), transparent 55%), rgba(255,255,255,.035) !important; border:1px solid rgba(251,172,1,.28) !important; border-radius:18px !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero::after{ display:none !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ksh-l{ grid-area:l !important; align-self:end !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero #ksAll{ grid-area:v !important; align-self:start !important; font-size:40px !important; line-height:1.05 !important; letter-spacing:-.02em !important; color:#fff !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ksh-st, html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ui-ksbar, html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-mini{ display:none !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-ic{ grid-area:ic; display:grid !important; place-items:center; width:62px; height:62px; border-radius:18px; background:rgba(251,172,1,.14); border:1px solid rgba(251,172,1,.35); }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-ic svg{ width:42px; height:42px; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-cnt{ grid-area:cn; display:flex !important; flex-direction:column; gap:6px; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-cnt span{ display:flex; align-items:baseline; gap:6px; min-width:104px; padding:6px 12px; border-radius:12px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.08); }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-cnt b{ font-size:17px; font-weight:900; color:#FBAC01; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-cnt small{ font-size:12px; font-weight:700; color:rgba(244,239,230,.7); }
+
+html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage .ks-fld{ position:relative !important; overflow:visible !important; }
+html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage #ksRes{ position:relative !important; overflow:visible !important; }
+html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-ic .till{ display:grid; place-items:center; } html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-ic .tl-coin{ opacity:1; }
+@media (max-width:1250px){ html.ks-noback.ui-uj body #ksPage#ksPage#ksPage #ksHero .ks-nb-cnt{ display:none !important; } }
+html.ks-noback.m-app body #ksPage #ksHero .ks-nb-ic, html.ks-noback.m-app body #ksPage #ksHero .ks-nb-cnt{ display:none !important; }
 .ksq-back{ position:fixed; inset:0; z-index:2147483000; display:grid; place-items:center; padding:16px; overflow:auto; background:radial-gradient(ellipse 70% 55% at 50% 38%, rgba(251,172,1,.16), transparent 70%), rgba(5,4,2,.86); animation:ksqF .3s ease both; }
 @keyframes ksqF{ from{ opacity:0; } to{ opacity:1; } }
 .ksq-box{ position:relative; width:min(660px, 100%); padding:30px 26px 22px; border-radius:28px; background:linear-gradient(180deg, #1d1912, #131009); border:1px solid rgba(251,172,1,.30); box-shadow:0 0 0 6px rgba(251,172,1,.05), 0 40px 90px rgba(0,0,0,.65); color:#f4efe6; font-family:inherit; text-align:center; overflow:hidden; animation:ksqUp .5s cubic-bezier(.22,1,.36,1) both; }
@@ -77386,7 +77403,11 @@ html:not(.ui-uj) .ks-bk-set{ height:auto; padding:6px 12px; color:var(--text-dim
     if(wrap && !document.getElementById("ksBkSet")){ var b = document.createElement("button"); b.type = "button"; b.id = "ksBkSet"; b.className = "ks-bk-set"; b.addEventListener("click", function(){ ask(true); }); wrap.appendChild(b); }
     var ps = document.getElementById("pageSub"); if(ps && document.body.classList.contains("page-kassza")){ var w = no ? "Címletek · kasszajelentés" : "Címletek · pénz hátul · kasszajelentés"; if(/pénz hátul|Címletek · kasszajelentés/.test(ps.textContent) && ps.textContent !== w) ps.textContent = w; }
     var hero = document.getElementById("ksHero"), mini = document.getElementById("ksMini");
-    if(hero && mini){ var nm = hero.querySelector(".ks-nb-mini"); if(!nm){ nm = document.createElement("div"); nm.className = "ks-nb-mini"; hero.appendChild(nm); } if(nm.textContent !== mini.textContent) nm.textContent = mini.textContent; }
+    if(hero && mini){
+      if(!hero.querySelector(".ks-nb-ic")){ var ic = document.createElement("div"); ic.className = "ks-nb-ic"; var sv = document.querySelector("#ksBlkDrawer .ks-ico svg"); ic.innerHTML = sv ? '<span class="till">' + sv.outerHTML + '</span>' : ""; hero.insertBefore(ic, hero.firstChild); }
+      var nm = hero.querySelector(".ks-nb-cnt"); if(!nm){ nm = document.createElement("div"); nm.className = "ks-nb-cnt"; hero.appendChild(nm); }
+      var mm = /(\d+)\D+(\d+)/.exec(mini.textContent || "") || [0, 0, 0], key = mm[1] + "|" + mm[2];
+      if(nm.getAttribute("data-k") !== key){ nm.setAttribute("data-k", key); nm.innerHTML = '<span><b>' + mm[1] + '</b><small>bankjegy</small></span><span><b>' + mm[2] + '</b><small>érme</small></span>'; } }
     var s = document.getElementById("ksBkSet"); if(s){ var t = val() === false ? "🔒 Nincs hátul pénz · módosítás" : val() === true ? "🔒 Van hátul pénz · módosítás" : "🔒 Van hátul pénz?"; if(s.textContent !== t) s.textContent = t; }
   }
   function ico(cls){ var i = document.querySelector("#ksPage .ks-ico." + cls + " svg"); return i ? i.outerHTML : ""; }
