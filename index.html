@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-010855";</script>
+<script>window.FP_BUILD="20261209-011446";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -68771,6 +68771,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const szabadsagDays = new Set(exVac ? [] : shuffled.slice(0, Math.min(2, shuffled.length)));
 
     let workedMin = 0, attBrkDays = 0;
+    const attMerged = new Set();
     for(let d=1; d<=total; d++){
       const dow = (startOffset + d - 1) % 7;
       const key = dateKey(state.year, state.month, d);
@@ -68804,6 +68805,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       else ctx.fillText(`${dateStr} ${wdStr}`, colX[0]+W*0.008, rowY+rowH*0.64);
 
       if(isHoliday || isVacation){
+        attMerged.add(d); /* a felirat sorában az adat-cellák összevonva: a függőleges vonalak nem futnak át rajta */
         ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
         ctx.fillStyle = isHoliday ? HOLIDAY_TEXT : VACATION_TEXT;
         ctx.textAlign = "center";
@@ -68835,8 +68837,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     ctx.strokeRect(marginX, y - headerRowH, tableW, headerRowH + total*rowH);
     // oszlopelválasztók
     ctx.strokeStyle = "#333333"; ctx.lineWidth = 2;
-    colX.slice(1).forEach(cx=>{
-      ctx.beginPath(); ctx.moveTo(cx, y-headerRowH); ctx.lineTo(cx, y+total*rowH); ctx.stroke();
+    colX.slice(1).forEach((cx, ci)=>{
+      const inner = ci >= 1 && ci <= 5; /* colX[2]..colX[6]: az összevont (ünnep / szabadság / zárva) sorokban kimarad */
+      ctx.beginPath(); ctx.moveTo(cx, y-headerRowH);
+      if(inner){ for(let d=1; d<=total; d++){ const t = y + (d-1)*rowH; if(attMerged.has(d)){ ctx.lineTo(cx, t); ctx.moveTo(cx, t + rowH); } } }
+      ctx.lineTo(cx, y+total*rowH); ctx.stroke();
     });
     // erősebb elválasztó minden 7. napnál, heti tájékozódáshoz
     ctx.strokeStyle = "#111111"; ctx.lineWidth = V2 ? 9 : 3.2;
@@ -69109,6 +69114,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const total = daysInMonth(state.year, state.month), start = firstWeekdayMon0(state.year, state.month), WD = ["H","K","Sze","Cs","P","Szo","V"];
     const sumH = H * 0.034, sigH = H * 0.07, rH = (H - y - sumH - sigH - H * 0.045) / total;
     const fr = d.from || "", to = d.to || "";
+    const efMerged = new Set();
     for(let dd = 1; dd <= total; dd++){
       const key = ymdOf(state.year, state.month, dd), dow = (start + dd - 1) % 7, ry = y + (dd - 1) * rH;
       const off = (fr && key < fr) || (to && key > to), hol = fpIsHolKey(key), we = dow > 4;
@@ -69120,7 +69126,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if((window.__fpAttV2 !== 0)){ ctx.font = F(900, W * 0.0145); ctx.textAlign = "right"; ctx.fillText(String(dd), cx[0] + W * 0.034, ry + rH * 0.7); ctx.textAlign = "left";
         ctx.font = F(we ? 900 : 600, W * 0.0112); ctx.fillStyle = off ? FAINT : INK; ctx.fillText(we ? WD[dow].toUpperCase() : WD[dow], cx[0] + W * 0.042, ry + rH * 0.68); }
       else { ctx.fillText(`${dd}.`, cx[0] + W * 0.008, ry + rH * 0.66); ctx.font = F(700, W * 0.0104); ctx.fillStyle = off ? FAINT : hol ? EK("#c0392b") : we ? EK("#1f8fa3") : DIM; ctx.fillText(WD[dow], cx[0] + W * 0.044, ry + rH * 0.66); }
-      if(hol && !off){ const hn = holName(key, state.schedule[key]) || ""; ctx.font = F(900, W * 0.0118); ctx.fillStyle = EK("#c0392b"); ctx.textAlign = "center"; ctx.fillText(fpHolLbl(hn) !== "ÜNNEP" ? fpHolLbl(hn) : "ÜNNEP" + (hn ? " — " + hn : ""), (cx[1] + cx[7]) / 2, ry + rH * 0.66); ctx.textAlign = "left"; }
+      if(hol && !off){ efMerged.add(dd); const hn = holName(key, state.schedule[key]) || ""; ctx.font = F(900, W * 0.0118); ctx.fillStyle = EK("#c0392b"); ctx.textAlign = "center"; ctx.fillText(fpHolLbl(hn) !== "ÜNNEP" ? fpHolLbl(hn) : "ÜNNEP" + (hn ? " — " + hn : ""), (cx[1] + cx[7]) / 2, ry + rH * 0.66); ctx.textAlign = "left"; }
       if(off){ ctx.strokeStyle = "#8a8a96"; ctx.lineWidth = 2.4; const pd = rH * 0.18;
         for(let ci = 1; ci <= 8; ci++){ ctx.beginPath(); ctx.moveTo(cx[ci] + W * 0.005, ry + rH - pd); ctx.lineTo(cx[ci + 1] - W * 0.005, ry + pd); ctx.stroke(); }
         if(dd === 1 || (fr && key === ymdOf(state.year, state.month, Math.max(1, +fr.slice(8) - 1)) && fr.startsWith(key.slice(0, 8)))){}
@@ -69132,7 +69138,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     }
     /* heti elválasztók, oszlopok, keret */
     ctx.strokeStyle = LINE; ctx.lineWidth = 2;
-    for(let i = 1; i < cols.length; i++){ ctx.beginPath(); ctx.moveTo(cx[i], y - hh); ctx.lineTo(cx[i], y + total * rH + (i >= 7 ? sumH : 0)); ctx.stroke(); }
+    for(let i = 1; i < cols.length; i++){ ctx.beginPath(); ctx.moveTo(cx[i], y - hh); if(i >= 2 && i <= 6) for(let dd = 1; dd <= total; dd++){ if(efMerged.has(dd)){ ctx.lineTo(cx[i], y + (dd - 1) * rH); ctx.moveTo(cx[i], y + dd * rH); } } ctx.lineTo(cx[i], y + total * rH + (i >= 7 ? sumH : 0)); ctx.stroke(); }
     ctx.lineWidth = (window.__fpAttV2 !== 0) ? 9 : 3; ctx.strokeStyle = (window.__fpAttV2 !== 0) ? "#111111" : LINE; for(let dd = 1; dd < total; dd++){ if((start + dd - 1) % 7 === 6){ ctx.beginPath(); ctx.moveTo(mX, y + dd * rH); ctx.lineTo(mX + tw, y + dd * rH); ctx.stroke(); } }
     const sy = y + total * rH; ctx.fillStyle = EK("#fff8e6"); ctx.fillRect(mX, sy, tw, sumH);
     ctx.font = F(900, W * 0.0128); ctx.fillStyle = INK; ctx.textAlign = "right"; ctx.fillText("ÖSSZESEN LEDOLGOZOTT ÓRÁK:", cx[7] - W * 0.012, sy + sumH * 0.64); ctx.textAlign = "left";
