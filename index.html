@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-011446";</script>
+<script>window.FP_BUILD="20261209-105238";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -60425,8 +60425,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       sync();
       opt.appendChild(tog); opt.appendChild(box);
     }
-    /* 🙋 kérések erre a napra (a dolgozó kéri: nem tud jönni / csak DE / DU / szabadság / dolgozna) */
-    if(emps.length){
+    /* 🙋 kérések erre a napra (a dolgozó kéri: nem tud jönni / csak DE / DU / szabadság / dolgozna) — egyszemélyes boltnál nincs (Martin, 2026-12-09) */
+    if(emps.length && !(((state.settings && state.settings.employees) || []).filter(e=> e && e.name).length === 1)){
       const RQ = reqsOf(key);
       const rtog = document.createElement("button");
       rtog.className = "opt-btn rq-tog" + (RQ.length ? " cur" : "");
@@ -61498,6 +61498,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     });
     /* 🙋 a hónap kérései (gépen beírt + telefonról küldött), a dolgozók alatt */
     try{
+      if((((state.settings && state.settings.employees) || []).filter(e=> e && e.name).length === 1)) throw 0; /* egyszemélyes boltnál nincs kérés-funkció */
       const pre = `${state.year}-${pad2(state.month)}-`, keys = new Set();
       Object.keys(state.reqs || {}).forEach(k=>{ if(k.startsWith(pre)) keys.add(k); }); Object.keys(telReqs || {}).forEach(k=>{ if(k.startsWith(pre)) keys.add(k); });
       const WD = ["H","K","Sze","Cs","P","Szo","V"], items = [];
@@ -66863,7 +66864,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     try{ const on = k=> k === "rendeles" ? (modOn("teendo") && (!window.fpFtOn || fpFtOn("rend"))) : k === "ma" || modOn(k);
       el.querySelectorAll("[data-ma-go]").forEach(b=>{ if(!on(b.dataset.maGo)){ const box = b.closest(".mq > button, .mb-st > button, .mp-mini > button, .mk-r, .mw-d") || b; if(box.matches(".ma-lk")) box.hidden = true; else if(box.matches(".mw-d")) box.removeAttribute("data-ma-go"); else box.remove(); } });
       if(!modOn("leltar")) el.querySelectorAll(".mw-ev, .mu-r").forEach(e=>{ if(/leltár/i.test(e.getAttribute("title") || e.textContent)) e.remove(); });
-      [["csomag", ".mb-pk"], ["beosztas", ".mb-tl"], ["beosztas", ".mb-week"], ["beosztas", ".mb-rq"]].forEach(([k, s])=>{ if(!modOn(k)){ const c = el.querySelector(s); if(c) c.remove(); } });
+      [["csomag", ".mb-pk"], ["beosztas", ".mb-tl"], ["beosztas", ".mb-week"], ["beosztas", ".mb-rq"]].forEach(([k, s])=>{ if(!modOn(k) || (s === ".mb-rq" && (((state.settings && state.settings.employees) || []).filter(e=> e && e.name).length === 1))){ const c = el.querySelector(s); if(c) c.remove(); } });
+      { const g = el.querySelector(".mb-grid") || el; g.classList.toggle("ma-norq", !el.querySelector(".mb-rq")); }
     }catch(e){}
     if(!quiet){
       const red = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -76595,6 +76597,7 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mp-mini{ di
 /* Gyors indítás = felső, színes „betekintő” gombsor (Martin: látványos, minden infó látszódjon) */
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid{ grid-template-rows:auto minmax(0,1.55fr) minmax(0,.75fr) minmax(0,.8fr) minmax(0,.8fr) !important;
   grid-template-areas:"qa qa qa" "live tl week" "live tasks week" "pk tasks up" "pk tasks rq" !important; }
+html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid.ma-norq{ grid-template-areas:"qa qa qa" "live tl week" "live tasks week" "pk tasks up" "pk tasks up" !important; }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-grid > .mb-c.mb-qa{ padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; overflow:visible !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa::before, html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa::after{ display:none !important; }
 html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mb-qa > .ma-ch{ display:none !important; }
