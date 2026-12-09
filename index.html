@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-235335";</script>
+<script>window.FP_BUILD="20261209-235852";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -77298,7 +77298,7 @@ html.fp-compact.fp-compact.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage .ks-
 html.ks-noback body #ksPage #ksBlkBack, html.ks-noback body #ksPage .ks-plus{ display:none !important; }
 html.ks-noback body #ksPage .ksh-l small, html.ks-noback body #ksPage #ksHero .ui-ksbar{ display:none !important; }
 /* új kinézet: a „Pénz hátul” és a külön „A kasszában” csempe helyett egy nagy „A kasszában” összeg */
-html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage .ks-side{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) !important; grid-template-areas:"sum fld res" !important; }
+html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage .ks-side{ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) !important; grid-template-areas:"sum fld res" !important; width:100% !important; max-width:none !important; align-self:stretch !important; box-sizing:border-box !important; }
 html.ks-noback.fp-compact.ui-uj:not(.m-app) body #ksPage#ksPage#ksPage #ksBlkDrawer{ display:none !important; }
 html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k{ font-size:0 !important; }
 html.ks-noback.ui-uj body #ksPage #ksHero .ksh-k::before{ content:"💰 A kasszában"; font-size:13px; }
