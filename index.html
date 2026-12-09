@@ -3016,6 +3016,11 @@
   .day-cell{position:relative;}
   @media (max-width:640px){ .td-item{flex-wrap:wrap;} .td-tx{flex-basis:calc(100% - 40px);} .td-checks{order:3;width:100%;justify-content:flex-start;} .td-head{align-items:flex-start;} }
   .badge-sub{display:block;margin-top:3px;padding:2px 5px;border-radius:6px;font-size:9px;font-weight:800;line-height:1.25;background:rgba(154,163,181,.18);color:var(--text);border:1px dashed rgba(154,163,181,.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* helyettes a tervezőben: teljes név + melyik boltból jött, két sorban (Martin, 2026-12-09) */
+  html body .badge-sub.bs2{white-space:normal;overflow:visible;text-overflow:clip;font-size:11px;padding:3px 6px;line-height:1.25;}
+  html body .badge-sub.bs2 b{display:block;font-weight:800;overflow-wrap:anywhere;}
+  html body .badge-sub.bs2 small{display:block;font-size:10px;font-weight:600;opacity:.85;overflow-wrap:anywhere;}
+  html.m-app body .badge-sub.bs2{font-size:7.5px;padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} html.m-app body .badge-sub.bs2 b{overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis;} html.m-app body .badge-sub.bs2 small{display:none;}
   .badge-away{display:block;margin-top:3px;padding:2px 5px;border-radius:6px;font-size:9px;font-weight:800;line-height:1.25;background:color-mix(in srgb,#5b95ff 16%,transparent);color:var(--text);border:1px dashed color-mix(in srgb,#5b95ff 70%,transparent);overflow:hidden;white-space:normal;word-break:break-word;}
   .badge-away.clash{background:color-mix(in srgb,#e2585a 16%,transparent);border-color:color-mix(in srgb,#e2585a 70%,transparent);}
   .badge.away{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-top:4px;padding:6px 6px;border-radius:10px;text-align:center;line-height:1.15;color:#fff;background:repeating-linear-gradient(135deg,#3f6fd8 0 8px,#4a7be6 8px 16px);border:2px dashed rgba(255,255,255,.55);box-shadow:0 4px 12px rgba(63,111,216,.3);}
@@ -25490,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-164001";</script>
+<script>window.FP_BUILD="20261209-165145";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -31159,7 +31164,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         shops.forEach(x=>{ const st = stOf(x); keys.forEach(kk=>{ const sd = schDay(st, kk);
           if(sd.hol) rows.push([nameOf(x), kk, HU_D[sd.dow], "", "ünnep", "", ""]);
           else if(!sd.closed && !sd.people.length) rows.push([nameOf(x), kk, HU_D[sd.dow], "", "NINCS BEOSZTVA", fromM(sd.open), fromM(sd.close)]);
-          sd.people.forEach(pp=> rows.push([nameOf(x), kk, HU_D[sd.dow], pp.name + (pp.sub ? " (helyettes)" : ""), PART_T[pp.part], fromM(pp.from), fromM(pp.to)])); }); });
+          sd.people.forEach(pp=> rows.push([nameOf(x), kk, HU_D[sd.dow], pp.name, PART_T[pp.part], fromM(pp.from), fromM(pp.to)])); }); });
         const H = rows.shift(), R2 = rows.map(r=>{ const d = String(r[1]).split("-"), a = [r[0], d.length === 3 ? { v:Math.round((Date.UTC(+d[0], +d[1] - 1, +d[2]) - Date.UTC(1899, 11, 30)) / 864e5), nf:"yyyy.mm.dd." } : r[1]].concat(r.slice(2)); if(r[4] === "NINCS BEOSZTVA") a._k = "r"; else if(r[4] === "ünnep") a._k = "dim"; return a; });
         xlDl(`FirstPhone_beosztas_${kind === "day" ? scDay : scYm}.xlsx`, fpXlsxSimple({ name:"Beosztás", title:"FirstPhone · Beosztás — " + (kind === "day" ? scDay.replace(/-/g, ".") + "." : scYm.replace("-", ". ") + "."), sub:shops.length + " bolt   ·   Készült: " + new Date().toLocaleString("hu-HU") + "   ·   Az oszlopfejlécen a ▾ nyíllal szűrhetsz (pl. boltra, dolgozóra, „NINCS BEOSZTVA”).", head:[{ t:H[0], k:"b", w:24 }, { t:H[1], w:12, al:"c" }, { t:H[2], w:11 }, { t:H[3], w:24 }, { t:H[4], w:18 }, { t:H[5], w:8, al:"c" }, { t:H[6], w:8, al:"c" }], rows:R2, total:{ label:"Összesen", cnt:3, cntCol:0, unit:"sor" } }), "Beosztás"); }
       function xlDl(name, blob, what){ try{ if(window.fpSave) window.fpSave(blob, name); else docSave(blob, name); toast2("✓ Excel letöltve: " + name); try{ logAdd("⬇", what + " (Excel)"); }catch(e){} }catch(e){ toast2("Hiba a letöltésnél: " + (e && e.message || e)); } }
@@ -60320,8 +60325,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if((activeTab === "planner" || activeTab === "prev") && dt && !(pa && pa.kind === "unnep")){
         if(subsOf(key).length && badgeWrap.classList.contains("empty")) badgeWrap.style.display = "none";
         subsOf(key).forEach(x=>{
-          const ch = document.createElement("div"); ch.className = "badge-sub";
-          ch.textContent = `🔁 ${x.name}${x.from ? " · " + fromShort(x.from) : ""}${x.part === "am" ? " · DE" : x.part === "pm" ? " · DU" : ""}`;
+          const ch = document.createElement("div"); ch.className = "badge-sub bs2";
+          ch.innerHTML = `<b>🔁 ${esc(x.name)}${x.part === "am" ? " · DE" : x.part === "pm" ? " · DU" : ""}</b>${x.from ? `<small>🏬 ${esc(fromLong(x.from))}</small>` : ""}`;
           ch.title = `Helyettesítő: ${x.name}${x.from ? " (" + fromLong(x.from) + ")" : ""} — ${x.part === "full" ? `egész nap (${dt.open}–${dt.close})` : x.part === "am" ? `délelőtt (${dt.open}–${dt.mid})` : `délután (${dt.mid}–${dt.close})`}${x.forId && personById(x.forId) ? ` · ${personById(x.forId).name} helyett` : ""}`;
           cell.appendChild(ch);
         });
@@ -67426,8 +67431,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
 
   /* havi beosztás (mindenki egy lapon): a Munkaasztal sötét, modern stílusában — a napokban teljes névvel és idővel, jól olvasható méretben */
   async function drawTeamScheduleCanvas(ids, kind){
-    /* helyettesítőnél a név mellett a bolt is (pl. Szabó Kinga · KAPV) — a rácsban és a listában is */
-    const pById = id=>{ const p = personById(id); return p && p.sub && p.from ? Object.assign({}, p, { name:p.name + " · " + fromShort(p.from) }) : p; };
+    const pById = id=> personById(id);   /* nyomtatványon a helyettesnél csak a név (Martin, 2026-12-09) */
     const people = ids.map(id=> pById(id)).filter(Boolean);
     const tShort = t=> String(t || "").replace(/^0(\d)/, "$1");
     /* --- a hónap napjai: előbb kiszámoljuk, mi kerül egy-egy napba --- */
@@ -67535,7 +67539,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     /* --- dolgozók: monogram-kör, név, napok --- */
     ctx.font = F(900, W * 0.0125); ls(`${W * 0.0012}px`); ctx.fillStyle = T.dim; ctx.fillText("DOLGOZÓK", mX, y + H * 0.014); ls("0px");
     ctx.textAlign = "right"; ctx.font = F(700, W * 0.0115);
-    ctx.fillText(`${people.filter(p=> !p.sub).length} dolgozó${people.some(p=> p.sub) ? ` + ${people.filter(p=> p.sub).length} helyettesítő` : ""}`, W - mX, y + H * 0.014); ctx.textAlign = "left";
+    ctx.fillText(`${people.length} dolgozó`, W - mX, y + H * 0.014); ctx.textAlign = "left";
     y += H * 0.024; const colL = (W - mX * 2 - gap * 2) / 3, chH = H * 0.028;
     people.forEach((pp, i)=>{ const lx = mX + (i % 3) * (colL + gap), ly = y + Math.floor(i / 3) * (chH + H * 0.006);
       roundRectPath(ctx, lx, ly, colL, chH, chH / 2); ctx.fillStyle = LT ? "#ffffff" : T.cell; ctx.fill(); ctx.lineWidth = W * 0.0008; ctx.strokeStyle = mix(pp.hex, LT ? 0.55 : 0.35); ctx.stroke();
@@ -67964,18 +67968,18 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     /* --- dolgozók: színkód, teljes név, napok száma --- */
     ctx.font = F(800, W * 0.0145); ctx.fillStyle = GOLD; ctx.fillText("Dolgozók", mX, y + H * 0.018);
     ctx.font = F(600, W * 0.0115); ctx.fillStyle = DIM; ctx.textAlign = "right";
-    ctx.fillText(`${people.filter(p=> !p.sub).length} dolgozó${people.some(p=> p.sub) ? ` + ${people.filter(p=> p.sub).length} helyettesítő` : ""}`, W - mX, y + H * 0.018); ctx.textAlign = "left";
+    ctx.fillText(`${people.length} dolgozó`, W - mX, y + H * 0.018); ctx.textAlign = "left";
     y += H * 0.028; const colL = (W - mX * 2 - gap * 2) / 3, chipH = H * 0.026;
     people.forEach((pp, i)=>{ const lx = mX + (i % 3) * (colL + gap), ly = y + Math.floor(i / 3) * (chipH + H * 0.005);
       roundRectPath(ctx, lx, ly, colL, chipH, chipH * 0.3); ctx.fillStyle = LT ? "#ffffff" : tint(pp.hex, 0.2); ctx.fill(); ctx.lineWidth = LT ? 2.5 : 2; ctx.strokeStyle = LT ? "#9a9a9a" : tint(pp.hex, 0.5); ctx.stroke();
       roundRectPath(ctx, lx, ly, chipH * 0.28, chipH, chipH * 0.14); ctx.fillStyle = pp.hex; ctx.fill();
-      const nm = pp.sub ? `${pp.name} (helyettesítő)` : pp.name; ctx.font = F(800, W * 0.0135); let t = nm; const maxW = colL - chipH * 0.6 - W * 0.07; while(ctx.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + "…";
+      const nm = pp.name; ctx.font = F(800, W * 0.0135); let t = nm; const maxW = colL - chipH * 0.6 - W * 0.07; while(ctx.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2) + "…";
       ctx.fillStyle = INK; ctx.fillText(t, lx + chipH * 0.55, ly + chipH * 0.66);
       ctx.font = F(800, W * 0.0125); ctx.fillStyle = LT ? deep(pp.hex) : pp.hex; ctx.textAlign = "right"; ctx.fillText(`${String(counts[pp.id]).replace(".", ",")} nap`, lx + colL - chipH * 0.35, ly + chipH * 0.66); ctx.textAlign = "left"; });
     y += legendRows * (chipH + H * 0.005) + H * 0.016;
     ctx.font = F(500, W * 0.0105); ctx.fillStyle = FAINT;
     const fy = Math.min(y, H - H * 0.015), nowD = new Date();
-    ctx.fillText(`DE = délelőtt · DU = délután · HELY. = helyettesítő · ${fpBrkMin() ? fpBrkNote() : "A beosztás előzetes tervezés, a tényleges munkarend eltérhet."}`, mX, fy);
+    ctx.fillText(`DE = délelőtt · DU = délután · ${fpBrkMin() ? fpBrkNote() : "A beosztás előzetes tervezés, a tényleges munkarend eltérhet."}`, mX, fy);
     ctx.textAlign = "right"; ctx.fillText(`FirstPhone Munkaasztal · ${nowD.getFullYear()}. ${pad2(nowD.getMonth() + 1)}. ${pad2(nowD.getDate())}.`, W - mX, fy); ctx.textAlign = "left";
     return canvas;
   }
@@ -68052,7 +68056,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       sh.lanes.forEach(({ p, i })=>{ const bx = X(p.from) + 2 * SC, bw = Math.max(W * 0.02, X(p.to) - X(p.from) - 4 * SC), by = y + rp + i * (laneH + lg), hx = p.hex;
         roundRectPath(ctx, bx, by, bw, laneH, laneH * 0.22); ctx.fillStyle = tint(hx, p.sub ? 0.16 : LT ? 0.24 : 0.28); ctx.fill(); ctx.lineWidth = 2 * SC; ctx.strokeStyle = tint(hx, LT ? 0.55 : 0.6); ctx.stroke();
         roundRectPath(ctx, bx, by, laneH * 0.16, laneH, laneH * 0.08); ctx.fillStyle = hx; ctx.fill();
-        const pad = laneH * 0.36, inner = bw - pad * 1.6, tm = `${p.part === "am" ? "DE " : p.part === "pm" ? "DU " : ""}${hm(p.from)}–${hm(p.to)}${p.sub ? " · helyettes" : ""}`;
+        const pad = laneH * 0.36, inner = bw - pad * 1.6, tm = `${p.part === "am" ? "DE " : p.part === "pm" ? "DU " : ""}${hm(p.from)}–${hm(p.to)}`;
         ctx.font = F(700, laneH * 0.36); const tmW = ctx.measureText(tm).width;
         let nm = p.name, ns = laneH * 0.44; ctx.font = F(800, ns); const room = inner - tmW - laneH * 0.4;
         const fitN = r=>{ let t = p.name; ctx.font = F(800, ns); while(ctx.measureText(t).width > r && t.length > 2) t = t.slice(0, -2).trimEnd() + "…"; return t; };
@@ -68190,7 +68194,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         const L = dayPeople(pa).sort((p1, p2)=> order[p1.part] - order[p2.part]).map(it=>{ const pp = personById(it.id); if(!pp) return ""; const part = personPart(it.id, a, key);
           if(counts[it.id] !== undefined) counts[it.id] += it.part === "full" ? 1 : .5;
           const tag = it.part === "am" ? "DE" : it.part === "pm" ? "DU" : "";
-          return `<div class="p${pp.sub ? " sub" : ""}"><b>${esc(pp.name)}</b>${pp.sub && pp.from ? `<em class="fr">🏬 ${esc(fromLong(pp.from))}</em>` : ""}<span>${tag ? `<i>${tag}</i>` : ""}${part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : ""}</span></div>`; }).join("");
+          return `<div class="p${pp.sub ? " sub" : ""}"><b>${esc(pp.name)}</b><span>${tag ? `<i>${tag}</i>` : ""}${part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : ""}</span></div>`; }).join("");
         body = L || `<div class="emp">—</div>`;
       } else body = `<div class="emp">—</div>`;
       const marks = (DL[key] || []).map(x=> `<div class="dl"><i class="e">${x.ic}</i> ${esc(x.t)}</div>`).join("");
@@ -68203,7 +68207,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     let logo = ""; try{ logo = await getLogoDataUrl("color"); }catch(e){}
     const shop = ["FirstPhone " + (se.location || ""), se.placeDetail || "", se.address || ""].filter(Boolean).join(" · ");
     const sum = people.map(p=> `<span><b>${esc(p.name)}</b> ${String(counts[p.id] || 0).replace(".", ",")} nap</span>`).join("")
-      + subIdsInMonth(y, m).map(id=>{ const sp = personById(id); return `<span>🔁 <b>${esc(sp.name)}</b>${sp.from ? ` (${esc(fromLong(sp.from))})` : ""} helyettesítő · ${subDaysCount(id)} nap</span>`; }).join("");
+      + subIdsInMonth(y, m).map(id=>{ const sp = personById(id); return `<span><b>${esc(sp.name)}</b> · ${subDaysCount(id)} nap</span>`; }).join("");
     const now = new Date();
     const css = `@page{size:A4 landscape;margin:9mm}
       *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -68770,8 +68774,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       return yy + infoLineH;
     }
     yLeft = infoRow(marginX, yLeft, "Munkavállaló", p.name, true);
-    yLeft = infoRow(marginX, yLeft, "Beosztás", p.sub ? "Helyettesítő" : "Bolti dolgozó", false);
-    if(p.sub && p.from) yLeft = infoRow(marginX, yLeft, "Melyik boltból jött", fromLong(p.from), true);
+    yLeft = infoRow(marginX, yLeft, "Beosztás", "Bolti dolgozó", false);
     yLeft = infoRow(marginX, yLeft, "Időszak", `${HU_MONTHS[state.month-1]} ${state.year}`, false);
     yRight = infoRow(marginX+colGap, yRight, "Munkahely", workplaceName(), false);
     yRight = infoRow(marginX+colGap, yRight, "Cím", state.settings.address || "—", false);
