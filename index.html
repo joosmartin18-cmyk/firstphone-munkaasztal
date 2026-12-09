@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-171913";</script>
+<script>window.FP_BUILD="20261209-172525";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -72617,7 +72617,13 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     var h = 0; for(var i = 0; i < n.id.length; i++) h = (h * 31 + n.id.charCodeAt(i)) >>> 0; return NEWS_ANIM[NEWS_GEN[h % NEWS_GEN.length]]; }
   var K = "fp_ui_news_seen";
   function seen(){ try{ return JSON.parse(localStorage.getItem(K) || "[]"); }catch(e){ return []; } }
+  /* egyszeri újraküldés egy boltnak (Martin, 2026-12-09: Kaposvár — a 12-08-i újdonságok még egyszer, gépenként egyszer) */
+  var RESEND = [{ key:"kap-20261209", shop:/kaposv/i, ids:/-2026-12-08$/ }];
+  function resend(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"), loc = (s && s.settings && s.settings.location) || "";
+    RESEND.forEach(function(r){ var fk = "fp_news_resend_" + r.key; if(!r.shop.test(loc) || localStorage.getItem(fk)) return;
+      localStorage.setItem(K, JSON.stringify(seen().filter(function(id){ return !r.ids.test(id); }))); localStorage.setItem(fk, "1"); }); }catch(e){} }
   function show(){
+    if(!window.FP_DEMO) resend();
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
