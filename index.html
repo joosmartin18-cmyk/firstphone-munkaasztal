@@ -77388,14 +77388,16 @@ html:not(.ui-uj) .ks-bk-set{ height:auto; padding:6px 12px; color:var(--text-dim
     d.addEventListener("click", function(e){
       var o = e.target.closest(".ksq-o");
       if(o){ if(window.fpKsBack) window.fpKsBack(o.getAttribute("data-v") === "1"); try{ window.fpSound && window.fpSound("ok"); }catch(x){} apply(); o.classList.add("pick"); var bx = d.querySelector(".ksq-box"); setTimeout(function(){ bx.classList.add("out"); d.style.transition = "opacity .3s"; d.style.opacity = "0"; }, 350); setTimeout(function(){ d.remove(); }, 700); return; }
-      if(e.target.closest(".ksq-later") || e.target === d){ if(!manual) try{ sessionStorage.setItem("fp_ksq_later", "1"); }catch(x){} d.remove(); }
+      if(e.target.closest(".ksq-later") || e.target === d){ if(!manual) later = true; d.remove(); }
     });
   }
   window.fpKsAsk = ask;
-  var t0 = Date.now();
+  /* „Később” → a következő belépéskor a Kasszába újra kérdez */
+  var later = false, wasK = false;
   setInterval(function(){ try{ apply();
-    if(val() !== undefined || Date.now() - t0 < 5000 || busy()) return;
-    try{ if(sessionStorage.getItem("fp_ksq_later")) return; }catch(e){}
+    var onK = document.body.classList.contains("page-kassza"); if(onK && !wasK) later = false; wasK = onK; if(later) return;
+    /* Martin: csak akkor kérdezzen, amikor a Kassza számolóba lép */
+    if(val() !== undefined || !document.body.classList.contains("page-kassza") || busy()) return;
     var st = null; try{ st = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); }catch(e){}
     if(!st || !st.settings || !st.settings.location) return;
     ask(false); }catch(e){} }, 1500);
