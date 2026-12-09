@@ -25490,7 +25490,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261209-160208";</script>
+<script>window.FP_BUILD="20261209-164001";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -67854,7 +67854,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       /* dolgozók: teljes név vastagon, alatta az idő; fél napnál DE / DU */
       const nE = dy.list.length, slot = Math.min(avail / nE, H * 0.05), room = cw - pad * 3;
       dy.list.forEach((e, k)=>{ const sy = by0 + k * slot, tag = e.part === "am" ? "DE · " : e.part === "pm" ? "DU · " : "", tm = tag + (e.tm || "egész nap");
-        let f1 = Math.min(slot * 0.36, H * 0.019); ctx.font = F(800, f1); const nm = String(e.pp.name || "");
+        let f1 = Math.min(slot * 0.36, H * 0.019); ctx.font = F(800, f1); const nm = String(e.pp.name || "").split(" · ")[0];
         while(f1 > H * 0.011 && ctx.measureText(nm).width > room){ f1 *= 0.95; ctx.font = F(800, f1); }
         ctx.fillStyle = INK; ctx.fillRect(x + pad * 1.4, sy + slot * 0.1, H * 0.003, slot * 0.78);
         ctx.fillText(fit(nm, room), x + pad * 2.4, sy + slot * 0.1 + f1 * 0.95);
@@ -67867,7 +67867,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     y = top + rows * rh + H * 0.02;
     /* lábléc: dolgozók napjai · határidők · munkáltató + kelt */
     { let x = mX; ctx.font = F(800, H * 0.018); ctx.fillStyle = INK; const t0 = "Napok: "; ctx.fillText(t0, x, y + H * 0.012); x += ctx.measureText(t0).width;
-      people.forEach((pp, i)=>{ const t = `${pp.name} ${String(counts[pp.id]).replace(".", ",")} nap`; ctx.font = F(800, H * 0.018); ctx.fillStyle = INK; if(x + ctx.measureText(t).width > W - mX) return; ctx.fillText(t, x, y + H * 0.012); x += ctx.measureText(t).width;
+      people.forEach((pp, i)=>{ const t = `${String(pp.name || "").split(" · ")[0]} ${String(counts[pp.id]).replace(".", ",")} nap`; ctx.font = F(800, H * 0.018); ctx.fillStyle = INK; if(x + ctx.measureText(t).width > W - mX) return; ctx.fillText(t, x, y + H * 0.012); x += ctx.measureText(t).width;
         if(i < people.length - 1){ ctx.fillStyle = FAINT; ctx.fillText("   ·   ", x, y + H * 0.012); x += ctx.measureText("   ·   ").width; } }); }
     try{ const DL = (window.fpDeadlines ? fpDeadlines(M.y, M.m) : []).filter(x=> x && x.key && x.key.startsWith(pre));
       if(DL.length){ ctx.font = F(700, H * 0.0165); ctx.fillStyle = INK; ctx.fillText(fit("Határidők: " + DL.map(x=> `${HU_MONTHS[M.m - 1].slice(0, 3).toLowerCase()}. ${+x.key.slice(8)}. — ${x.t}`).join("   ·   "), W - 2 * mX), mX, y + H * 0.04); } }catch(e){}
