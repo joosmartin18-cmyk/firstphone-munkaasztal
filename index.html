@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-124929";</script>
+<script>window.FP_BUILD="20261210-134432";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -31191,9 +31191,19 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         return false;
       }
       /* --- ⬇ beosztás letöltése: PDF a boltokéval azonos FirstPhone stílusban (havi: boltonként 1 oldal; napi: minden bolt idővonalon) --- */
+      /* a bolt dolgozói közül ki helyettesített MÁSIK boltban (Martin, 2026-12-11) → Map "YYYY-MM-DD|dolgozóId" → { part, from, to, shop } */
+      function admAway(x){ const fold = t=> String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+        const se = (stOf(x) || {}).settings || {}, sid = String(se.storeId || ""), E = (se.employees || []).filter(e=> e.name), R = new Map(); if(!E.length) return R;
+        const mine = f=>{ if(!f) return false; if(f.s && sid) return f.s === sid; const l = fold(f.l); return !!l && (fold(se.location) === l || fold((se.location || "") + " " + (se.placeDetail || "")) === l || fold(shortN(x)) === l); };
+        (list || []).forEach(xs=>{ if(xs.uid === x.uid) return; const st = stOf(xs), SB = (st && st.subs) || {};
+          Object.keys(SB).forEach(k=>{ const arr = Array.isArray(SB[k]) ? SB[k] : []; arr.forEach(sb=>{ if(!sb || !sb.name || !mine(sb.from)) return; const e = E.find(e2=> fold(e2.name) === fold(sb.name)); if(!e) return;
+            const sd = schDay(st, k); if(sd.closed || sd.hol) return; const pp = sd.people.find(p=> p.sub && p.id === "sub:" + sb.name); if(!pp) return;
+            R.set(k + "|" + e.id, { part:pp.part, from:pp.from, to:pp.to, shop:shortN(xs) }); }); }); });
+        return R; }
       function schCsv(shops, kind){ const [Y, Mo] = scYm.split("-").map(Number), nD = new Date(Y, Mo, 0).getDate(), rows = [["Bolt","Dátum","Nap","Dolgozó","Beosztás","Tól","Ig"]];
         const keys = kind === "day" ? [scDay] : Array.from({ length:nD }, (_, i)=> `${Y}-${p2(Mo)}-${p2(i + 1)}`);
-        shops.forEach(x=>{ const st = stOf(x); keys.forEach(kk=>{ const sd = schDay(st, kk);
+        shops.forEach(x=>{ const st = stOf(x), AW = admAway(x), EE = ((st.settings || {}).employees || []); keys.forEach(kk=>{ const sd = schDay(st, kk);
+          EE.forEach(e=>{ const a = AW.get(kk + "|" + e.id); if(a) rows.push([nameOf(x), kk, HU_D[sd.dow], e.name, "Helyettesítés: " + a.shop + (a.part === "full" ? "" : " (" + PART_T[a.part] + ")"), fromM(a.from), fromM(a.to)]); });
           if(sd.hol) rows.push([nameOf(x), kk, HU_D[sd.dow], "", "ünnep", "", ""]);
           else if(!sd.closed && !sd.people.length) rows.push([nameOf(x), kk, HU_D[sd.dow], "", "NINCS BEOSZTVA", fromM(sd.open), fromM(sd.close)]);
           sd.people.forEach(pp=> rows.push([nameOf(x), kk, HU_D[sd.dow], pp.name, PART_T[pp.part], fromM(pp.from), fromM(pp.to)])); }); });
@@ -31206,9 +31216,11 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
       function pdMonthData(x, Y, Mo, sc){
         const st = stOf(x), se = st.settings || {}, nD = new Date(Y, Mo, 0).getDate(), start = (new Date(Y, Mo - 1, 1).getDay() + 6) % 7, rows = Math.ceil((start + nD) / 7), order = { full:0, am:1, pm:2 };
         const tS = v=> String(v || "").replace(/^0(\d)/, "$1"), people = (se.employees || []).filter(e=> e.name).map(e=> ({ id:e.id, name:e.name, hex:e.hex || "#7b8cff" })), counts = {}, days = [];
-        people.forEach(p=> counts[p.id] = 0);
+        people.forEach(p=> counts[p.id] = 0); const AW = admAway(x);
         for(let d = 1; d <= nD; d++){ const sd = schDay(st, `${Y}-${p2(Mo)}-${p2(d)}`);
           const L2 = sd.hol || sd.closed ? [] : sd.people.slice().sort((p1, p3)=> order[p1.part] - order[p3.part]).map(pp=>{ let P2 = people.find(e=> e.id === pp.id); if(!P2){ P2 = { id:pp.id, name:pp.name, hex:pp.hex, sub:!!pp.sub }; people.push(P2); counts[P2.id] = 0; } counts[P2.id] += pp.part === "full" ? 1 : .5; return { pp:P2, part:pp.part, tm:`${tS(fromM(pp.from))}–${tS(fromM(pp.to))}` }; });
+          people.forEach(p=>{ if(p.sub || L2.some(z=> z.pp.id === p.id)) return; const a = AW.get(`${Y}-${p2(Mo)}-${p2(d)}|${p.id}`); if(!a) return; const t0 = `${tS(fromM(a.from))}–${tS(fromM(a.to))}`;
+            L2.push({ pp:p, part:a.part, tm:`Helyettesítés: ${a.shop} · ${t0}`, tm0:t0, away:a.shop }); counts[p.id] += a.part === "full" ? 1 : .5; });
           days.push({ d, c:sd.dow, r:Math.floor((start + d - 1) / 7), hol:!!sd.hol, hn:sd.hn || "", closed:!!sd.closed, list:L2 }); }
         const AB = ["H","K","Sze","Cs","P","Szo","V"], H2 = se.hours || [], sg = i=>{ const h = H2[i]; return !h || h.closed ? "zárva" : `${tS(h.open)}–${tS(h.close)}`; }, hp = []; if(H2.length){ let i = 0; while(i < 7){ let j = i; while(j + 1 < 7 && sg(j + 1) === sg(i)) j++; hp.push(`${AB[i]}${j > i ? "–" + AB[j] : ""}: ${sg(i)}`); i = j + 1; } }
         return { y:Y, m:Mo, people, counts, days, start, total:nD, rows, hours:hp.join(" · ") || "—", place:nameOf(x) + (se.placeDetail && !/tesco/i.test(nameOf(x)) ? ` (${se.placeDetail})` : ""), address:se.address || "", loc:se.location || x.loc || "", co:[se.company || "Milo Technologies Kft.", se.company ? se.companyAddress : "1063 Budapest, Szinyei Merse utca 10. 2.", se.company ? (se.taxNumber ? "Adószám: " + se.taxNumber : "") : "Adószám: 28845924-2-42"].filter(Boolean).join(" · "), sc };
@@ -59863,6 +59875,8 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     if(C && C.on && C.target && C.target !== awayTarget && !awayBusy){ awayLoad(); return []; }
     if(!p || isSubId(p.id)) return []; return awayRaw.filter(x=>{ const w = awayWho(x.n); return w && w.id === p.id; }); }
   const awayFor = (p, key)=> awayOf(p).filter(x=> x.d === key);
+  window.fpAwayFor = awayFor;
+  window.__fpAwaySet = R=>{ awayRaw = Array.isArray(R) ? R : []; };  /* csak próbához */
   (function awayBoot(n){ const C = window.FP_CLOUD; if(!C || !C.enabled) return;
     if(!C.on){ if(n < 40) setTimeout(()=> awayBoot(n + 1), 1500); return; }
     awayLoad(); awaySync(); setInterval(()=>{ if(document.visibilityState === "visible") awayLoad(); }, 10 * 60 * 1000); })(0);
@@ -67714,6 +67728,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     for(let d = 1; d <= total; d++){ const c = (start + d - 1) % 7, key = dateKey(state.year, state.month, d), a = effAssign(key), pa = parseAssign(a), dt = dayTimesK(key);
       let list = []; if(pa && pa.kind !== "unnep") list = dayPeople(pa).filter(x=> counts[x.id] !== undefined).sort((p1, p2)=> order[p1.part] - order[p2.part]);
       list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += it.part === "full" ? 1 : .5; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
+      /* más boltban helyettesít (Martin, 2026-12-11): a saját nyomtatványon is látszik és beleszámít */
+      people.forEach(pp=>{ if(!pp || isSubId(pp.id) || list.some(z=> z.pp === pp)) return; let A = []; try{ A = window.fpAwayFor ? fpAwayFor(pp, key) : []; }catch(e){}
+        A.slice(0, 1).forEach(x=>{ const t0 = x.ts && x.te ? `${tShort(x.ts)}–${tShort(x.te)}` : ""; list.push({ pp, part:x.p || "full", tm:`Helyettesítés: ${x.at}${t0 ? " · " + t0 : ""}`, tm0:t0, away:x.at }); counts[pp.id] += (x.p || "full") === "full" ? 1 : .5; }); });
       days.push({ d, c, r:Math.floor((start + d - 1) / 7), hol:!!(pa && pa.kind === "unnep"), hn:pa && pa.kind === "unnep" ? holName(key, a) : "", closed:!dt, list }); }
     /* 2026-12-08 (Martin): a Tervezett beosztás táblázatos (dolgozónként oszlop); próba: __fpUseList = 1 idővonal / 3 naptáras / "grid" régi rács */
     const MM = { y:state.year, m:state.month, people, counts, days, start, total, rows, hours:hoursSummary(), place:workplaceName(), address:state.settings.address || "", loc:state.settings.location || "", co:companyLine() };
@@ -67986,7 +68003,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         ctx.save(); roundRectPath(ctx, px, py, pw, ph, r); ctx.clip(); ctx.fillStyle = pp.hex; ctx.fillRect(px, py, W * 0.006, ph); ctx.restore();
         const tag = e.part === "am" ? "DE" : e.part === "pm" ? "DU" : "", f3 = Math.min(ph * 0.62, W * 0.0155);
         const tm = e.tm || "egész nap", sh = tm.replace(/:00/g, ""), room = pw - W * 0.016;
-        const cand = [(tag ? tag + " · " : "") + tm, (tag ? tag + " " : "") + sh, sh]; let txt = cand[2], fs = f3;
+        const cand = e.away ? [`Helyettesítés: ${e.away} · ${(tag ? tag + " " : "") + (e.tm0 || "")}`, `Helyettesítés: ${e.away}`, `${e.away}`] : [(tag ? tag + " · " : "") + tm, (tag ? tag + " " : "") + sh, sh]; let txt = cand[2], fs = f3;
         ctx.font = F(800, fs); const ok = cand.find(c=> ctx.measureText(c).width <= room);
         if(ok) txt = ok; else { while(fs > f3 * 0.7 && ctx.measureText(txt).width > room){ fs *= 0.94; ctx.font = F(800, fs); } }
         ctx.fillStyle = T.ink; ctx.textAlign = "center";
@@ -69101,6 +69118,10 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       let s = seed % 2147483647; if(s<=0) s += 2147483646;
       return function(){ s = (s*16807) % 2147483647; return (s-1)/2147483646; };
     }
+    /* más boltban helyettesít (Martin, 2026-12-11): az ív Megjegyzés rovatában látszik, és beleszámít a ledolgozottba */
+    const attP = (BLANK || isSubId(personKey)) ? null : personById(personKey);
+    const attAw = k=>{ if(!attP) return null; try{ return (window.fpAwayFor ? fpAwayFor(attP, k) : [])[0] || null; }catch(e){ return null; } };
+    let awayDays = 0;
     const offWeekdays = [];
     for(let d=1; d<=total; d++){
       const dow = (startOffset + d - 1) % 7; // 0=H..6=V
@@ -69109,7 +69130,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       if(!dayTimesK(key)) continue; // zárva tartó nap nem lehet szabadság
       const a = effAssign(key);
       const info = assignmentForPerson(personKey, a, key);
-      if(!info && !isSubId(personKey)) offWeekdays.push(d); // nem dolgozik, nem ünnep
+      if(!info && !isSubId(personKey) && !attAw(key)) offWeekdays.push(d); // nem dolgozik, nem ünnep, nem helyettesít máshol
     }
     const rnd = seededRandom(state.year*10000 + state.month*100 + idSeed(personKey));
     const shuffled = offWeekdays.slice();
@@ -69129,8 +69150,11 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       const isWeekendDay = dow===5 || dow===6;
       const exS = !BLANK && !!(a && a.type === "unnep" && a.sz), exZ = !!(a && a.type === "unnep" && a.zr);
       const isHoliday = !!(info && info.isHoliday) && !exS;
-      const isVacation = exS || (!BLANK && !info && szabadsagDays.has(d));
-      const notWorking = !info || isHoliday;
+      const aw = (!BLANK && !info && !exS) ? attAw(key) : null;
+      const isVacation = exS || (!BLANK && !info && !aw && szabadsagDays.has(d));
+      const notWorking = (!info && !aw) || isHoliday;
+      if(aw){ const tm = t=>{ const m = String(t||"").match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; };
+        const a0 = tm(aw.ts), b0 = tm(aw.te); if(a0 !== null && b0 !== null && b0 > a0){ workedMin += b0 - a0 - fpBrk(a0, b0); if(fpBrk(a0, b0)) attBrkDays++; } awayDays += (aw.p || "full") === "full" ? 1 : .5; }
       if(info && !isHoliday){ const tm = t=>{ const m = String(t||"").match(/(\d{1,2})[:.](\d{2})/); return m ? (+m[1])*60 + (+m[2]) : null; };
         const a0 = tm(info.start), b0 = tm(info.end); if(a0 !== null && b0 !== null && b0 > a0){ workedMin += b0 - a0 - fpBrk(a0, b0); if(fpBrk(a0, b0)) attBrkDays++; } }
 
@@ -69152,6 +69176,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         ctx.font = `${isWeekendDay ? 900 : 600} ${Math.round(W*0.0118)}px Manrope, Arial, sans-serif`; ctx.fillText(isWeekendDay ? wdStr.toUpperCase() : wdStr, colX[0]+W*0.042, rowY+rowH*0.64); }
       else ctx.fillText(`${dateStr} ${wdStr}`, colX[0]+W*0.008, rowY+rowH*0.64);
 
+      if(aw){ const nx = colX[7] + W*0.006, nw = tableW*cols[7].w - W*0.012; ctx.font = `800 ${Math.round(W*0.0098)}px Manrope, Arial, sans-serif`; ctx.fillStyle = BLACK; ctx.textAlign = "left";
+        const s1 = "Helyettesítés: " + aw.at; ctx.fillText(s1, nx, rowY+rowH*(aw.ts ? 0.45 : 0.64), nw);
+        if(aw.ts){ ctx.font = `600 ${Math.round(W*0.0088)}px Manrope, Arial, sans-serif`; ctx.fillText(`${String(aw.ts).replace(/^0(\d)/, "$1")}–${String(aw.te).replace(/^0(\d)/, "$1")}${(aw.p || "full") === "am" ? " (DE)" : (aw.p || "full") === "pm" ? " (DU)" : ""}`, nx, rowY+rowH*0.82, nw); } }
       if(isHoliday || isVacation){
         attMerged.add(d); /* a felirat sorában az adat-cellák összevonva: a függőleges vonalak nem futnak át rajta */
         ctx.font = `800 ${Math.round(W*0.0135)}px Manrope, Arial, sans-serif`;
@@ -69238,7 +69265,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     // ---- Ledolgozott napok összesítése (a jelmagyarázat sorának jobb oldalán) ----
     // ugyanaz a számítás, mint a tervező összesítő kártyáján (DE/DU megosztott nap = 0.5)
     const workedDays = isSubId(personKey) ? (()=>{ const pre = `${state.year}-${pad2(state.month)}-`, nm = personKey.slice(4); let n = 0;
-      Object.keys(state.subs || {}).forEach(k=>{ if(k.indexOf(pre) !== 0 || !dayTimesK(k) || (state.schedule[k] && state.schedule[k].type === "unnep")) return; subsOf(k).forEach(x=>{ if(x.name === nm) n += x.part === "full" ? 1 : 0.5; }); }); return n; })() : (computeCounts()[personKey] || 0);
+      Object.keys(state.subs || {}).forEach(k=>{ if(k.indexOf(pre) !== 0 || !dayTimesK(k) || (state.schedule[k] && state.schedule[k].type === "unnep")) return; subsOf(k).forEach(x=>{ if(x.name === nm) n += x.part === "full" ? 1 : 0.5; }); }); return n; })() : (computeCounts()[personKey] || 0) + awayDays;
     const sumLabel = "LEDOLGOZOTT: ";
     const wh = Math.floor(workedMin/60), wm = workedMin % 60;
     const sumValue = `${String(workedDays).replace(".", ",")} nap · ${wh}${wm ? ":" + pad2(wm) : ""} óra`;
@@ -77125,7 +77152,7 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
       cetli:["", "új cetli írása", 0],
       selejt:[sx || "0", "selejt ma", 0],
       kassza:["", ks && ks !== "—" ? ks : "nincs számolva", !(ks && ks !== "—")],
-      leltar:["", up ? (((up.querySelector("em") || {}).textContent || "").trim() ? up.querySelector("em").textContent.trim() + " múlva" : "közeleg") : "nincs közelgő", !!up],
+      leltar:["", up ? (function(t){ return !t ? "közeleg" : /^\d+\s*nap$/.test(t) ? t + " múlva" : t; })(((up.querySelector("em") || {}).textContent || "").trim()) : "nincs közelgő", !!up],
       rendeles:[rend.length ? String(rend.length) : "", rend.length ? (rend.some(function(r){ return r.classList.contains("late"); }) ? "leadás lejárt!" : "teendő") : "rendelések", rend.some(function(r){ return r.classList.contains("late"); })] };
     p.querySelectorAll(".mq button[data-ma-go]").forEach(function(b){ var d = D[b.getAttribute("data-ma-go")]; if(!d) return;
       var i = b.querySelector(".mq2-i"); if(!i){ i = document.createElement("em"); i.className = "mq2-i"; b.appendChild(i); }
