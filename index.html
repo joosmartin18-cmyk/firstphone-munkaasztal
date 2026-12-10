@@ -3717,7 +3717,8 @@
   .ks-big b{font-family:'Poppins',sans-serif;font-size:44px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;}
   .ks-big span{font-family:'Poppins',sans-serif;font-size:18px;font-weight:800;color:var(--text-dim);}
   .ks-mini{position:relative;font-size:12px;color:var(--text-dim);margin:6px 0 14px;}
-  .ks-when{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;margin:2px 0 8px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--text-dim);background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.22);}
+  .ks-when .ks-wd,.ks-when .ks-wby{white-space:nowrap;} .ks-when .ks-wby{overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:700;}
+  .ks-when{white-space:normal;flex-wrap:wrap;row-gap:1px !important;column-gap:8px !important;max-width:100%;box-sizing:border-box;line-height:1.35;border-radius:12px !important;display:inline-flex;align-items:center;gap:5px;margin:2px 0 8px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;color:var(--text-dim);background:rgba(127,127,127,.12);border:1px solid rgba(127,127,127,.22);}
   .ks-when b{font-weight:800;color:var(--text);} .ks-when.old{color:#b45309;background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);} .ks-when.old b{color:#b45309;}
   html.ui-uj .ks-when.old, html.ui-uj .ks-when.old b{color:#fbbf24 !important;} html.ui-uj .ks-when{color:var(--udim, #bbb) !important;}
   .ks-fld{position:relative;display:block;margin-top:2px;}
@@ -25495,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-085716";</script>
+<script>window.FP_BUILD="20261210-091000";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -27822,6 +27823,8 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
     .v2 .ch-m{max-width:76%;gap:0;flex-direction:row;align-items:flex-end;}
     .v2 .ch-m.me{flex-direction:row-reverse;}
     .v2 .ch-m .ch-col{display:flex;flex-direction:column;min-width:0;}
+    /* Bonyhád hibajegy (2026-12-10): a kép/fájl buborék ne lógjon rá a ↩ ☺ 🗑 gombokra — a buborék a hasábhoz zsugorodik, a gombok nem */
+    .v2 .ch-m .ch-act{flex:none;position:relative;z-index:2;} .v2 .ch-m .ch-col > .ch-bb{max-width:100%;box-sizing:border-box;} .v2 .ch-m .ch-col > .ch-bb.ch-img img{max-width:100%;height:auto;}
     .v2 .ch-m.me .ch-col{align-items:flex-end;} .v2 .ch-m.them .ch-col{align-items:flex-start;}
     .v2 .ch-m .ch-av{flex:0 0 28px;height:28px;border-radius:50%;margin-right:7px;display:grid;place-items:center;font:800 10px 'Poppins',sans-serif;color:#fff;background:var(--av,#555);visibility:hidden;}
     .v2 .ch-m.last .ch-av{visibility:visible;}
@@ -64778,7 +64781,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   const ksFt = n=> (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
   const ksNum = s=> { const d = String(s == null ? "" : s).replace(/[^\d]/g, ""); return d ? parseInt(d, 10) : 0; };
   const ksGrp = n=> n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
-  function ksSave(){ ks.at = Date.now(); try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); }
+  function ksSave(){ ks.at = Date.now(); try{ const w = window.fpWhoName && fpWhoName(); if(w) ks.by = w; }catch(e){} try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); }
   /* 📅 mikor rögzítették / módosították utoljára a kassza összegét (Győr ötlete, 2026-12-08) — ha nem ma, figyelmeztet */
   function ksWhen(){
     const el = document.getElementById("ksWhen"); if(!el) return;
@@ -64788,8 +64791,9 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes()), same = (a, b)=> a.toDateString() === b.toDateString();
     el.hidden = false; el.classList.toggle("old", !same(d, t));
     const ds = `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.`;
-    el.innerHTML = same(d, t) ? `📅 <b>Ma</b> · ${hm}` : same(d, y) ? `⚠️ <b>Tegnapi</b> · ${hm}` : `⚠️ <b>${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.</b> · ${hm}`;
-    el.title = same(d, t) ? `Ma ${hm}-kor rögzítve / módosítva` : `Figyelem: ez nem a mai összeg — utoljára ${ds} ${hm}-kor módosították`;
+    const by = ks.by ? `<span class="ks-wby">👤 ${String(ks.by).replace(/[&<>"]/g, '')}</span>` : "";
+    el.innerHTML = '<span class="ks-wd">' + (same(d, t) ? `📅 <b>Ma</b> · ${hm}` : same(d, y) ? `⚠️ <b>Tegnapi</b> · ${hm}` : `⚠️ <b>${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.</b> · ${hm}`) + '</span>' + by;
+    el.title = (ks.by ? `Számolta: ${ks.by} — ` : "") + (same(d, t) ? `Ma ${hm}-kor rögzítve / módosítva` : `Figyelem: ez nem a mai összeg — utoljára ${ds} ${hm}-kor módosították`);
   }
   /* rajzolt (nem élethű) bankjegy: a valódi címlet fő színével, portré-ovál, guilloche-vonalak, értékszám */
   function ksNoteSVG(d){

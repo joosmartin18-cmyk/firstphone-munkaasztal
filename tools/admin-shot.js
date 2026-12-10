@@ -23,6 +23,7 @@ const FAKE = `(function(){
   var chat={u0:[{from:"s",name:"Teszt Elek · Minta A",text:"Szia! Megjött a heti áru, mindent bevételeztünk.",ms:now-3600e3},{from:"a",name:"Admin",text:"Köszönöm, szuper!",ms:now-3000e3},{from:"a",name:"Admin",text:"",del:true,ms:now-2950e3},{from:"a",name:"Admin",text:"bocsi, véletlen 🤣",ms:now-2900e3,re:{id:String(now-3000e3)+"_1",nm:"magadnak",tx:"😴 matrica"}},{from:"s",name:"Teszt Elek · Minta A",text:"A kassza ma 1000 Ft-tal több, holnap átnézem.",ms:now-600e3}],
     u1:[{from:"s",name:"Próba Anna · Minta B",text:"A nyomtató nem húzza be a papírt a cetlinél.",ms:now-7200e3,type:"bug",cat:"nyomtatas",page:"cetli",st:"new",prio:"hi"}],
     u2:[{from:"s",name:"Minta Béla · Minta C",text:"A leltár exportnál üres sor jelenik meg a végén.",ms:now-86400e3,type:"bug",cat:"hiba",page:"leltar",st:"wip"}]};
+  if(window.__CHIMG){ var IMG="data:image/svg+xml;base64,"+btoa('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420"><rect width="1200" height="420" fill="#334"/><rect x="100" y="100" width="1000" height="220" fill="#fb0"/></svg>'); chat.u0.push({from:"a",name:"Admin",text:"🖼️ Kép",att:{k:"img",d:IMG,n:"kep.png",s:2000,t:"image/png"},ms:now-60e3}); chat.u0.push({from:"s",name:"Teszt Elek · Minta A",text:"🖼️ Kép",att:{k:"img",d:IMG,n:"kep.png",s:2000,t:"image/png"},ms:now-30e3}); }
   function dsnap(path,data){ return {exists:!!data,id:path.split("/").pop(),data:function(){return data},get:function(k){return data&&data[k]},ref:mk(path)}; }
   function qsnap(docs){ return {docs:docs,empty:!docs.length,size:docs.length,forEach:function(f){docs.forEach(f)},docChanges:function(){return docs.map(function(d){return {type:"added",doc:d}})},metadata:{}}; }
   function read(path,grp){
@@ -61,6 +62,7 @@ const FAKE = `(function(){
   const ctx = await b.newContext({ viewport: { width: W, height: H }, isMobile: W < 500, hasTouch: W < 500 });
   await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   await ctx.route(/firebasejs|npm\/firebase/, r => r.fulfill({ contentType: 'application/javascript', body: /app-compat/.test(r.request().url()) ? FAKE : '' }));
+  if (process.env.CHIMG) await ctx.addInitScript(() => { window.__CHIMG = 1; });   // CHIMG=1: képes chat-üzenetek
   if (process.env.NOUSER) await ctx.addInitScript(() => { window.__nouser = 1; });   // NOUSER=1: belépő oldal
   if (process.env.SHOPUSER) await ctx.addInitScript(v => { window.__shopuser = v; }, process.env.SHOPUSER);
   await ctx.route(/\/api\//, r => r.fulfill({ contentType: 'application/json', body: process.env.SHOPUSER ? '{"ok":true}' : '{}' }));
