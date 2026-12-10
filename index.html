@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-093835";</script>
+<script>window.FP_BUILD="20261210-102218";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -30293,7 +30293,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
       window.__kbOf = kbOf;
       const kbH = x=>{ const v = kbOf(x); return `<small class="ax-kb ${v === true ? "y" : v === false ? "n" : "q"}" title="Van-e félrerakott pénz (széf, hátul)?">${v === true ? "van hátul pénz" : v === false ? "nincs hátul pénz" : "hátul pénz: nem válaszolt"}</small>`; };
       const ksH0 = x=> !x.ks ? `<small>—</small>` : x.ks.diff == null ? `<span class="ax-b">nincs jelentés</span>` : x.ks.diff === 0 ? `<span class="ax-b g">✓ egyezik</span>` : x.ks.diff < 0 ? `<span class="ax-b r">hiány ${fmtFt(x.ks.diff)}</span>` : `<span class="ax-b o">többlet ${fmtFt(x.ks.diff)}</span>`;
-      const ksWho = x=>{ if(!x.ks || !x.ks.at) return ""; const d = new Date(x.ks.at), t = new Date(), p = n=> String(n).padStart(2, "0"); const hm = p(d.getHours()) + ":" + p(d.getMinutes()); const ds = d.toDateString() === t.toDateString() ? "ma " + hm : p(d.getMonth() + 1) + "." + p(d.getDate()) + ". " + hm; return `<small class="ax-kwho${d.toDateString() === t.toDateString() ? "" : " old"}" title="Utoljára számolva">${ds}${x.ks.by ? " · " + esc(x.ks.by) : ""}</small>`; };
+      const ksWho = x=>{ if(!x.ks || !x.ks.at) return ""; const d = new Date(x.ks.at), t = new Date(), p = n=> String(n).padStart(2, "0"); const hm = p(d.getHours()) + ":" + p(d.getMinutes()); const ds = d.toDateString() === t.toDateString() ? "ma " + hm : p(d.getMonth() + 1) + "." + p(d.getDate()) + ". " + hm; return `<small class="ax-kwho${d.toDateString() === t.toDateString() ? "" : " old"}" title="Utoljára számolva">${ds}${x.ks.by ? " · " + esc(x.ks.by) : ` · <span style="opacity:.6">ki? nincs megadva</span>`}</small>`; };
       window.__ksWho = ksWho;
       const ksH = x=> ksH0(x) + ksWho(x) + kbH(x);
       function drawShopsIfOn(){ if(paneOn("shops")) drawShops(); }
@@ -30344,7 +30344,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
               ${card("💰", "#e2bf55", "Kassza", (!x.ks ? empty("nincs adat") : (()=>{ const d = x.ks.rep ? x.ks.diff : null, k = d == null ? "none" : d === 0 ? "ok" : d < 0 ? "minus" : "plus";
                 const T = d == null ? "Nincs kasszajelentés" : d === 0 ? "Egyezik a kassza" : d < 0 ? `Hiány: ${fmtFt(d).replace("−", "")}` : `Többlet: ${fmtFt(d).replace("+", "")}`;
                 const S = d == null ? "A bolt még nem írta be a jelentés összegét — csak a megszámolt pénz látszik." : d === 0 ? "A megszámolt pénz pontosan annyi, amennyi a jelentés szerint kell." : d < 0 ? "Kevesebb pénz van, mint amennyinek lennie kell." : "Több pénz van, mint amennyinek lennie kell.";
-                return `<div class="ax-ksr ${k}"><i>${d == null ? "🧾" : d === 0 ? "✓" : d < 0 ? "−" : "+"}</i><span><b>${T}</b><small>${S}</small></span></div>${x.ks.at ? `<div class="ax-kwho2">Utoljára számolta: <b>${x.ks.by ? esc(x.ks.by) : "—"}</b> · ${(d=> (d.toDateString() === new Date().toDateString() ? "ma" : d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0") + ".") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"))(new Date(x.ks.at))}</div>` : ""}<div class="ax-dks"><div><small>Megszámolva</small><b>${ft(x.ks.cnt)}</b></div>${x.ks.rep ? `<div><small>Jelentés szerint</small><b>${ft(x.ks.rep)}</b></div><div class="ax-ksd ${k}"><small>Eltérés</small><b>${d === 0 ? "0 Ft" : fmtFt(d)}</b></div>` : ""}</div>`; })()) + (window.__kbOf ? (v=> `<div class="ax-kbl ${v === true ? "y" : v === false ? "n" : "q"}"><b>Pénz hátul (széf):</b> ${v === true ? "van — a hátul lévő pénzt is számolják" : v === false ? "nincs — csak a kasszában lévő pénzt számolják" : "a bolt még nem válaszolt (a Kassza számoló megnyitásakor kérdezi)"}</div>`)(window.__kbOf(x)) : ""),
+                return `<div class="ax-ksr ${k}"><i>${d == null ? "🧾" : d === 0 ? "✓" : d < 0 ? "−" : "+"}</i><span><b>${T}</b><small>${S}</small></span></div>${x.ks.at ? `<div class="ax-kwho2">Utoljára számolta: <b>${x.ks.by ? esc(x.ks.by) : "nincs megadva"}</b> · ${(d=> (d.toDateString() === new Date().toDateString() ? "ma" : d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0") + ".") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"))(new Date(x.ks.at))}</div>` : ""}<div class="ax-dks"><div><small>Megszámolva</small><b>${ft(x.ks.cnt)}</b></div>${x.ks.rep ? `<div><small>Jelentés szerint</small><b>${ft(x.ks.rep)}</b></div><div class="ax-ksd ${k}"><small>Eltérés</small><b>${d === 0 ? "0 Ft" : fmtFt(d)}</b></div>` : ""}</div>`; })()) + (window.__kbOf ? (v=> `<div class="ax-kbl ${v === true ? "y" : v === false ? "n" : "q"}"><b>Pénz hátul (széf):</b> ${v === true ? "van — a hátul lévő pénzt is számolják" : v === false ? "nincs — csak a kasszában lévő pénzt számolják" : "a bolt még nem válaszolt (a Kassza számoló megnyitásakor kérdezi)"}</div>`)(window.__kbOf(x)) : ""),
                 x.ks && x.ks.rep ? `<span class="ax-dst ${ksOk ? "ok" : x.ks.diff < 0 ? "bad" : "warn"}">${ksOk ? "✓ egyezik" : x.ks.diff < 0 ? "▼ hiány" : "▲ többlet"}</span>` : "")}
               ${card("📋", "#30b37a", "Utolsó leltár", x.lt && x.lt.at ? `<div class="ax-dks"><div><small>${x.lt.type === "P" ? "Pénteki" : x.lt.type === "H" ? "Hétfői" : "Leltár"}</small><b>${esc(String(x.lt.at).slice(0, 10).replace(/-/g, "."))}.</b></div><div><small>Tétel</small><b>${esc(x.lt.n)}</b></div></div>` : empty("nincs adat"))}
             </div>
@@ -64784,7 +64784,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
   const ksFt = n=> (n < 0 ? "−" : "") + Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Ft";
   const ksNum = s=> { const d = String(s == null ? "" : s).replace(/[^\d]/g, ""); return d ? parseInt(d, 10) : 0; };
   const ksGrp = n=> n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ") : "";
-  function ksSave(){ ks.at = Date.now(); try{ const w = window.fpWhoName && fpWhoName(); if(w) ks.by = w; }catch(e){} try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); }
+  function ksSave(){ const pd = ks.at ? new Date(ks.at).toDateString() : ""; ks.at = Date.now(); if(pd !== new Date().toDateString() || !ks.by){ try{ const w = window.fpWhoName && fpWhoName(); ks.by = w || ""; }catch(e){} } try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); }
   /* 📅 mikor rögzítették / módosították utoljára a kassza összegét (Győr ötlete, 2026-12-08) — ha nem ma, figyelmeztet */
   function ksWhen(){
     const el = document.getElementById("ksWhen"); if(!el) return;
@@ -64796,10 +64796,12 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     const hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes()), same = (a, b)=> a.toDateString() === b.toDateString();
     el.hidden = false; el.classList.toggle("old", !same(d, t));
     const ds = `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.`;
-    const by = ks.by ? `<span class="ks-wby">👤 ${String(ks.by).replace(/[&<>"]/g, '')}</span>` : "";
+    const by = `<button type="button" class="ks-wby${ks.by ? "" : " need"}" data-ksby="1" title="Ki számolta? — kattints a választáshoz">👤 ${ks.by ? String(ks.by).replace(/[&<>"]/g, '') : "Ki számolta? ▾"}</button>`;
     el.innerHTML = '<span class="ks-wd">' + (same(d, t) ? `📅 <b>Ma</b> · ${hm}` : same(d, y) ? `⚠️ <b>Tegnapi</b> · ${hm}` : `⚠️ <b>${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}.</b> · ${hm}`) + '</span>' + by;
     el.title = (ks.by ? `Számolta: ${ks.by} — ` : "") + (same(d, t) ? `Ma ${hm}-kor rögzítve / módosítva` : `Figyelem: ez nem a mai összeg — utoljára ${ds} ${hm}-kor módosították`);
   }
+  window.fpKsBy = n=>{ ks.by = String(n || "").trim(); if(!ks.at) ks.at = Date.now(); try{ localStorage.setItem(KS_KEY, JSON.stringify(ks)); }catch(e){} ksWhen(); };
+  window.fpKsGetBy = ()=> ks.by || "";
   /* rajzolt (nem élethű) bankjegy: a valódi címlet fő színével, portré-ovál, guilloche-vonalak, értékszám */
   function ksNoteSVG(d){
     const v = d.v >= 1000 ? (d.v/1000) + "000".slice(0, 0) : String(d.v);
@@ -77716,5 +77718,48 @@ html.ui-uj body #cs3 .c3-sin input{flex:1;min-width:0;height:42px;background:non
   addEventListener("resize", function(){ if(document.getElementById("cs3") && TAB === "main") fitBig(); });
 })();
 </script>
+<script id="ksWhoJs">
+/* Kassza: ki számolta — választó (Martin, 2026-12-11) */
+(function(){
+  function names(){ try{ var st = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null") || {}; var E = ((st.settings || {}).employees || []).filter(function(e){ return e && e.name; });
+    var d = new Date(), k = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), a = (st.schedule || {})[k], ids = [];
+    if(a && a.type !== "unnep"){ ids = a.type === "split" ? [a.am, a.pm] : a.type === "multi" ? [].concat(a.full || [], a.am || [], a.pm || []) : [a.type]; }
+    var out = E.map(function(e){ return { n:e.name, c:e.color || "#FBAC01", t:ids.indexOf(e.id) >= 0 }; }); out.sort(function(x, y){ return (y.t - x.t); }); return out; }catch(e){ return []; } }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; }); }
+  function close(){ var p = document.getElementById("ksWhoPop"); if(p) p.remove(); }
+  function open(btn){ close(); var cur = window.fpKsGetBy ? fpKsGetBy() : ""; var L = names();
+    var p = document.createElement("div"); p.id = "ksWhoPop";
+    p.innerHTML = '<div class="kwp-h">👤 Ki számolta a kasszát?</div><div class="kwp-l">' + (L.length ? L.map(function(o){ var mo = o.n.split(/\s+/).map(function(w){ return w[0]; }).join("").slice(0, 2).toUpperCase();
+      return '<button type="button" class="kwp-i' + (o.n === cur ? " on" : "") + '" data-kwn="' + esc(o.n) + '"><i style="background:' + esc(o.c) + '">' + esc(mo) + '</i><span>' + esc(o.n) + '</span>' + (o.t ? '<em>ma beosztva</em>' : "") + (o.n === cur ? '<b>✓</b>' : "") + '</button>'; }).join("") : '<div class="kwp-e">Nincs dolgozó a beállításokban.</div>')
+      + '</div><div class="kwp-x"><input type="text" id="kwpIn" placeholder="…vagy írd be a nevét" autocomplete="off"><button type="button" class="kwp-ok" data-kwok="1">OK</button></div>';
+    document.body.appendChild(p); var r = btn.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+    var left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), top = r.bottom + 8; if(top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    p.style.left = left + "px"; p.style.top = top + "px"; }
+  function pick(n){ if(!n) return; if(window.fpKsBy) fpKsBy(n); close(); try{ window.fpSound && fpSound("ok", .5); }catch(e){} }
+  document.addEventListener("click", function(e){ var b = e.target.closest && e.target.closest("[data-ksby]"); if(b){ e.preventDefault(); e.stopPropagation(); var p = document.getElementById("ksWhoPop"); if(p){ close(); return; } open(b); return; }
+    var p2 = document.getElementById("ksWhoPop"); if(!p2) return; var it = e.target.closest("[data-kwn]"); if(it){ pick(it.getAttribute("data-kwn")); return; }
+    if(e.target.closest("[data-kwok]")){ pick((document.getElementById("kwpIn").value || "").trim()); return; } if(!e.target.closest("#ksWhoPop")) close(); }, true);
+  document.addEventListener("keydown", function(e){ if(!document.getElementById("ksWhoPop")) return; if(e.key === "Escape") close(); if(e.key === "Enter" && e.target.id === "kwpIn") pick(e.target.value.trim()); });
+  addEventListener("resize", close); addEventListener("scroll", close, true);
+})();
+</script>
+<style id="ksWhoCss">
+button.ks-wby{ font:inherit; font-weight:700; color:inherit; background:rgba(127,127,127,.14); border:1px solid rgba(127,127,127,.28); border-radius:99px; padding:1px 9px; cursor:pointer; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+button.ks-wby:hover{ border-color:#FBAC01; }
+button.ks-wby.need{ color:#fbbf24 !important; border-color:rgba(245,158,11,.6); background:rgba(245,158,11,.14); animation:kwNeed 1.6s ease 2; }
+@keyframes kwNeed{ 50%{ box-shadow:0 0 0 5px rgba(245,158,11,.25); } }
+html:not(.ui-uj) button.ks-wby.need{ color:#b45309 !important; }
+#ksWhoPop{ position:fixed; z-index:100000; width:min(300px, 92vw); background:#1b1712; color:#fbf7ef; border:1px solid rgba(251,172,1,.45); border-radius:16px; padding:10px; box-shadow:0 24px 60px -16px rgba(0,0,0,.75); font:500 14px Inter, system-ui, sans-serif; animation:kwIn .22s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes kwIn{ from{ opacity:0; transform:translateY(-6px) scale(.97); } }
+#ksWhoPop .kwp-h{ font-weight:800; font-size:13.5px; padding:2px 4px 8px; }
+#ksWhoPop .kwp-l{ display:flex; flex-direction:column; gap:4px; max-height:260px; overflow:auto; }
+#ksWhoPop .kwp-i{ display:flex; align-items:center; gap:9px; width:100%; padding:7px 8px; border-radius:11px; border:1px solid transparent; background:#25201a; color:#fbf7ef; font:600 14px Inter, system-ui, sans-serif; text-align:left; cursor:pointer; }
+#ksWhoPop .kwp-i:hover{ border-color:rgba(251,172,1,.5); } #ksWhoPop .kwp-i.on{ border-color:#FBAC01; background:rgba(251,172,1,.14); }
+#ksWhoPop .kwp-i i{ flex:none; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; color:#fff; font:900 11px Inter, sans-serif; font-style:normal; }
+#ksWhoPop .kwp-i span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #ksWhoPop .kwp-i em{ font-style:normal; font-size:11px; font-weight:800; color:#22c55e; } #ksWhoPop .kwp-i b{ color:#FBAC01; }
+#ksWhoPop .kwp-e{ color:rgba(251,247,239,.6); font-size:13px; padding:6px; }
+#ksWhoPop .kwp-x{ display:flex; gap:6px; margin-top:8px; } #ksWhoPop .kwp-x input{ flex:1; min-width:0; background:#25201a; border:1px solid rgba(255,255,255,.14); border-radius:10px; color:#fbf7ef; padding:8px 10px; font:600 13.5px Inter, sans-serif; outline:0; }
+#ksWhoPop .kwp-ok{ border:0; border-radius:10px; padding:0 14px; background:#FBAC01; color:#1a1200; font-weight:900; cursor:pointer; }
+</style>
 </body>
 </html>
