@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-111450";</script>
+<script>window.FP_BUILD="20261210-123511";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -61362,7 +61362,23 @@ if(window.parent && window.parent !== window) document.documentElement.classList
       ${orTab === "need" ? `<button type="button" class="action-btn secondary" data-ot="all" title="Minden „rendelni kell” tétel → megrendelve">📦 Mind megrendelve</button><button type="button" class="action-btn secondary" data-ot="copy" title="A lista kimásolása (e-mailbe, chatbe)">📋 Lista másolása</button>` : ""}
       ${orTab === "got" ? `<button type="button" class="action-btn secondary" data-ot="clr">🧹 Megjöttek törlése</button>` : ""}</div>`;
     const list = `<section class="orn-list"><div class="orn-tabs t-${orTab}">${tabs}</div>${fl}${tools}<div class="orn-rows">${groups || `<div class="orn-empty">${q || orFilter !== "all" ? "Nincs találat" : emptyT}</div>`}</div></section>`;
-    card.innerHTML = `<div class="orn">${form}${list}</div>`;
+    if(document.documentElement.classList.contains("ui-uj")){
+      /* v3 (Martin, 2026-12-11): felül a rögzítő mint fő menü, alatta három oszlop */
+      const qv = o=> (orFilter === "all" || ocat(o.cat).k === orFilter) && (!q || (oTitle(o) + " " + (o.note || "")).toLowerCase().includes(q));
+      const dbOf = L=> L.reduce((a, o)=> a + oQty(o), 0);
+      const col = ([st, ic, lbl])=>{ const all = O.filter(o=> o.st === st), L = all.filter(qv).sort((a, b)=> st === "need" ? a.t - b.t : (b.stAt || b.t) - (a.stAt || a.t)); const d = dbOf(all);
+        const e = st === "need" ? "🎉 Nincs mit rendelni" : st === "ord" ? "Nincs megrendelt tétel" : "Még nem jött meg semmi";
+        return `<section class="or3-z z-${st}"><div class="or3-zh"><i>${ic}</i><div><b>${lbl}</b><small>${d ? d + " db összesen" : all.length ? "darabszám nélkül" : "üres"}</small></div><em>${all.length}</em></div>${st === "got" && all.length ? `<button type="button" class="or3-clr" data-ot="clr">🧹 Megjöttek törlése</button>` : ""}<div class="or3-rows">${L.map(row).join("") || `<div class="orn-empty">${q || orFilter !== "all" ? "Nincs találat" : e}</div>`}</div></section>`; };
+      const tools3 = `<div class="or3-tools"><div class="orn-search"><i>🔎</i><input class="orn-q" type="search" placeholder="Keresés…" value="${esc(orQ)}"></div>${fl}<span class="or3-sp"></span>
+        <button type="button" class="action-btn secondary" data-ot="copy" title="A „Rendelni kell” lista kimásolása (e-mailbe, chatbe)">📋 Lista másolása</button><button type="button" class="action-btn secondary" data-ot="all" title="Minden „rendelni kell” tétel → megrendelve">📦 Mind megrendelve</button></div>`;
+      const form3 = `<section class="or3-new" style="--c:${C.c}">
+        <div class="or3-a"><div class="or3-l">1 · Termék</div><div class="orn-cats">${CATS.map(c=> { const n = needN(c.k); return `<button type="button" data-cat="${c.k}" class="${c.k === C.k ? "on" : ""}" style="--c:${c.c}"><i>${c.i}</i><b>${c.n}</b>${n ? `<em>${n} rendelni</em>` : ""}</button>`; }).join("")}</div></div>
+        <div class="or3-b"><div class="or3-l">2 · ${C.k === "su" ? "Melyik ShieldUp?" : C.model ? (C.k === "glass" ? "Milyen üveg? · telefon" : "Milyen tok? · telefon") : "Mi kell?"}</div><div class="orn-body">${opts.replace(/<span>(Melyik ShieldUp\?|Milyen üveg\?|Milyen tok\?|Milyen tartozék\?)<\/span>/, "")}</div></div>
+        <div class="or3-c"><div class="or3-l">Darab<button type="button" class="or-help orn-help" title="Rendelés — így működik">❓</button></div>${qtyH}<div class="orn-inp"><i>💬</i><input class="orn-note" maxlength="120" placeholder="megjegyzés (nem kötelező)" value="${esc(OF.note)}"></div><button type="button" class="action-btn primary orn-add">＋ Felírom</button></div></section>`;
+      card.innerHTML = `<div class="or3">${form3}${tools3}<div class="or3-cols">${OST.map(col).join("")}</div></div>`;
+      const fit = ()=>{ const cs = card.querySelector(".or3-cols"); if(!cs) return; if(document.documentElement.classList.contains("m-app") || innerWidth < 900){ cs.style.height = ""; return; } const top = cs.getBoundingClientRect().top; cs.style.height = Math.max(320, innerHeight - top - 18) + "px"; };
+      fit(); if(!window.__or3fit){ window.__or3fit = 1; addEventListener("resize", ()=>{ const c = document.getElementById("orderCard"); if(c && c.querySelector(".or3")){ const cs = c.querySelector(".or3-cols"); if(cs){ cs.style.height = ""; const top = cs.getBoundingClientRect().top; if(!document.documentElement.classList.contains("m-app") && innerWidth >= 900) cs.style.height = Math.max(320, innerHeight - top - 18) + "px"; } } }); }
+    } else card.innerHTML = `<div class="orn">${form}${list}</div>`;
     /* --- események --- */
     const $o = sel=> card.querySelector(sel);
     const keep = ()=>{ const m = $o(".orn-model"), nm = $o(".orn-name"), nt = $o(".orn-note"), qn = $o(".orn-qn");
@@ -78263,6 +78279,61 @@ html:not(.zz) body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab:not(.
 html body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-zarva .hn, html body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab .hn{ color:inherit !important; opacity:.85; }
 html.ui-uj:not(.zz) body.light #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-zarva:not(.empty):not(.split){ background:#e2e8f0 !important; color:#1e293b !important; border-color:#94a3b8 !important; }
 html.ui-uj:not(.zz) body.light #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab:not(.empty):not(.split){ background:#e0f2fe !important; color:#075985 !important; border-color:#38bdf8 !important; }
+</style>
+<style id="or3Css">
+/* Rendelés v3 (Martin, 2026-12-11): felül rögzítő-sáv mint fő menü, alatta Rendelni kell | Megrendelve | Megjött */
+html.ui-uj body #orderCard .or3{ display:flex; flex-direction:column; gap:12px; }
+html.ui-uj body #orderCard .or3 .or3-new{ display:grid; grid-template-columns:minmax(300px,1.15fr) minmax(0,1.4fr) minmax(230px,.75fr); gap:18px; align-items:start; padding:16px 18px; border-radius:20px; border:1px solid #fbac0144; background:linear-gradient(170deg,#241a08,#100d09 60%); box-shadow:0 14px 40px #0006; }
+html.ui-uj body #orderCard .or3 .or3-l{ display:flex; align-items:center; gap:6px; font-size:11px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; color:#a59d8f; margin:0 0 8px; }
+html.ui-uj body #orderCard .or3 .or3-l .orn-help{ margin-left:auto; padding:2px 8px !important; height:auto !important; font-size:12px !important; }
+html.ui-uj body #orderCard .or3 .orn-cats{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:8px !important; }
+html.ui-uj body #orderCard .or3 .orn-cats button{ height:auto !important; min-height:92px !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; gap:5px !important; padding:10px 4px !important; border-radius:16px !important; border:2px solid transparent !important; background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,#1b1711),#120f0a) !important; position:relative !important; text-align:center !important; }
+html.ui-uj body #orderCard .or3 .orn-cats button i{ width:42px !important; height:42px !important; border-radius:30% !important; font-size:21px !important; font-style:normal; display:grid !important; place-items:center !important; background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),color-mix(in srgb,var(--c) 55%,#000)) !important; box-shadow:0 6px 16px color-mix(in srgb,var(--c) 35%,transparent),inset 0 1px 0 #fff5; }
+html.ui-uj body #orderCard .or3 .orn-cats button b{ font-size:14px !important; font-weight:900 !important; color:#f4efe6 !important; }
+html.ui-uj body #orderCard .or3 .orn-cats button em{ position:static !important; font-style:normal; font-size:10px !important; font-weight:900; padding:1px 7px !important; border-radius:99px; background:var(--c) !important; color:#111 !important; min-width:0 !important; height:auto !important; }
+html.ui-uj body #orderCard .or3 .orn-cats button.on{ border-color:var(--c) !important; background:linear-gradient(160deg,color-mix(in srgb,var(--c) 45%,#1b1711),color-mix(in srgb,var(--c) 15%,#0f0c08)) !important; box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent) !important; }
+html.ui-uj body #orderCard .or3 .orn-body .orn-f > span:empty{ display:none; }
+html.ui-uj body #orderCard .or3 .orn-body{ display:flex; flex-direction:column; gap:10px; margin:0 !important; padding:0 !important; }
+html.ui-uj body #orderCard .or3 .orn-su, html.ui-uj body #orderCard .or3 .orn-acc, html.ui-uj body #orderCard .or3 .orn-seg{ display:flex !important; flex-wrap:wrap !important; gap:7px !important; max-height:132px; overflow:auto; }
+html.ui-uj body #orderCard .or3 .orn-su button, html.ui-uj body #orderCard .or3 .orn-acc button, html.ui-uj body #orderCard .or3 .orn-seg button{ min-height:40px !important; height:auto !important; padding:8px 13px !important; border-radius:12px !important; font-weight:800 !important; font-size:13px !important; background:#ffffff0a !important; border:2px solid #ffffff14 !important; color:#f4efe6 !important; flex:none !important; width:auto !important; }
+html.ui-uj body #orderCard .or3 .orn-su button small{ display:none !important; }
+html.ui-uj body #orderCard .or3 .orn-su button b{ font-size:13px !important; }
+html.ui-uj body #orderCard .or3 :is(.orn-su,.orn-acc,.orn-seg) button.on{ background:#FBAC01 !important; border-color:#FBAC01 !important; color:#1a1200 !important; box-shadow:0 6px 18px #fbac0155 !important; }
+html.ui-uj body #orderCard .or3 :is(.orn-su,.orn-acc,.orn-seg) button.on *{ color:#1a1200 !important; }
+html.ui-uj body #orderCard .or3 .orn-row2{ display:grid !important; grid-template-columns:1fr 1fr !important; gap:8px !important; }
+html.ui-uj body #orderCard .or3 .or3-c{ display:flex; flex-direction:column; gap:8px; }
+html.ui-uj body #orderCard .or3 .or3-c .orn-add{ width:100% !important; height:54px !important; border-radius:16px !important; font-size:18px !important; font-weight:900 !important; background:linear-gradient(180deg,#ffd257,#f29d00) !important; color:#1a1200 !important; box-shadow:0 10px 28px #fbac0155 !important; border:0 !important; }
+html.ui-uj body #orderCard .or3 .or3-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+html.ui-uj body #orderCard .or3 .or3-tools .orn-search{ width:230px; flex:none; }
+html.ui-uj body #orderCard .or3 .or3-tools .orn-fl{ display:flex; flex-wrap:wrap; gap:6px; margin:0 !important; }
+html.ui-uj body #orderCard .or3 .or3-sp{ flex:1; }
+html.ui-uj body #orderCard .or3 .or3-tools .action-btn{ height:38px !important; padding:0 14px !important; border-radius:12px !important; flex:none !important; width:auto !important; }
+html.ui-uj body #orderCard .or3 .or3-clr{ align-self:flex-end; margin:-6px 0 8px; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:800; background:#ffffff0c; border:1px solid #ffffff1a; color:inherit; cursor:pointer; }
+html.ui-uj body #orderCard .or3 .or3-cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; min-height:320px; }
+html.ui-uj body #orderCard .or3 .or3-z{ --s:#f5a524; display:flex; flex-direction:column; min-height:0; border-radius:20px; padding:12px; background:linear-gradient(180deg,color-mix(in srgb,var(--s) 14%,#16130e),#100d09 40%); border:1px solid color-mix(in srgb,var(--s) 35%,transparent); animation:or3In .45s both; }
+html.ui-uj body #orderCard .or3 .or3-z.z-ord{ --s:#4f8cff; animation-delay:.06s; } html.ui-uj body #orderCard .or3 .or3-z.z-got{ --s:#2fbf71; animation-delay:.12s; }
+@keyframes or3In{ from{ opacity:0; transform:translateY(10px); } }
+html.ui-uj body #orderCard .or3 .or3-zh{ display:flex; align-items:center; gap:10px; margin:0 0 10px; }
+html.ui-uj body #orderCard .or3 .or3-zh i{ font-style:normal; font-size:24px; }
+html.ui-uj body #orderCard .or3 .or3-zh div{ flex:1; min-width:0; } html.ui-uj body #orderCard .or3 .or3-zh b{ display:block; font-size:16px; font-weight:900; } html.ui-uj body #orderCard .or3 .or3-zh small{ color:#a59d8f; font-size:12px; }
+html.ui-uj body #orderCard .or3 .or3-zh em{ font-style:normal; font-size:34px; font-weight:900; line-height:1; color:var(--s); }
+html.ui-uj body #orderCard .or3 .or3-rows{ flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:6px; padding-right:2px; }
+html.ui-uj body #orderCard .or3 .or3-rows .orn-row{ margin:0 !important; padding:8px 10px !important; gap:8px !important; border-radius:12px !important; background:#ffffff08 !important; border:0 !important; border-left:4px solid var(--c) !important; display:grid !important; grid-template-columns:auto minmax(0,1fr) auto !important; grid-template-areas:"ic tx qc" "ic act act" !important; align-items:center !important; box-shadow:none !important; }
+html.ui-uj body #orderCard .or3 .or3-rows .orn-row .ic{ grid-area:ic; }
+html.ui-uj body #orderCard .or3 .or3-rows .orn-row .orn-tx{ grid-area:tx; min-width:0; }
+html.ui-uj body #orderCard .or3 .or3-rows .orn-row .orn-qc{ grid-area:qc; }
+html.ui-uj body #orderCard .or3 .or3-rows .orn-row .orn-act{ grid-area:act; justify-content:flex-end !important; }
+html.ui-uj body #orderCard .or3 .orn-empty{ color:#a59d8f; padding:16px 6px; text-align:center; }
+html.ui-uj body[data-theme="light"] #orderCard .or3 .or3-new{ background:linear-gradient(170deg,#fff4d6,#fffaf0 60%); border-color:#f0c76688; box-shadow:0 10px 30px #0001; }
+html.ui-uj body[data-theme="light"] #orderCard .or3 .orn-cats button{ background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,#fff),#fff) !important; }
+html.ui-uj body[data-theme="light"] #orderCard .or3 .orn-cats button b, html.ui-uj body[data-theme="light"] #orderCard .or3 :is(.orn-su,.orn-acc,.orn-seg) button{ color:#1c1a16 !important; }
+html.ui-uj body[data-theme="light"] #orderCard .or3 :is(.orn-su,.orn-acc,.orn-seg) button{ background:#00000008 !important; border-color:#0000001a !important; }
+html.ui-uj body[data-theme="light"] #orderCard .or3 .or3-z{ background:linear-gradient(180deg,color-mix(in srgb,var(--s) 12%,#fff),#fffdf8 40%); }
+html.ui-uj body[data-theme="light"] #orderCard .or3 .or3-rows .orn-row{ background:#0000000a !important; }
+@media (max-width:1180px){ html.ui-uj body #orderCard .or3 .or3-new{ grid-template-columns:1fr 1fr; } html.ui-uj body #orderCard .or3 .or3-c{ grid-column:1/-1; flex-direction:row; flex-wrap:wrap; align-items:center; } html.ui-uj body #orderCard .or3 .or3-c .or3-l{ display:none; } html.ui-uj body #orderCard .or3 .or3-c .orn-inp{ flex:1; min-width:200px; } html.ui-uj body #orderCard .or3 .or3-c .orn-add{ width:auto !important; padding:0 26px !important; } }
+@media (max-width:899px){ html.ui-uj body #orderCard .or3 .or3-new{ grid-template-columns:1fr; } html.ui-uj body #orderCard .or3 .or3-cols{ grid-template-columns:1fr; height:auto !important; } html.ui-uj body #orderCard .or3 .or3-rows{ max-height:none; overflow:visible; } html.ui-uj body #orderCard .or3 .or3-tools .orn-search{ width:100%; } html.ui-uj body #orderCard .or3 .orn-row2{ grid-template-columns:1fr !important; } html.ui-uj body #orderCard .or3 .orn-cats button{ min-height:78px !important; } }
+html.fp-lite body #orderCard .or3 .or3-z{ animation:none; }
+@media (prefers-reduced-motion:reduce){ html:not(.fp-anim-full) body #orderCard .or3 .or3-z{ animation:none; } }
 </style>
 </body>
 </html>
