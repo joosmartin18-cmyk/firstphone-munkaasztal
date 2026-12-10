@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-154218";</script>
+<script>window.FP_BUILD="20261210-154942";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -59440,6 +59440,13 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) .slip-products > :is(.slip-product-3,.slip-product):nth-child(18 of :is(.slip-product-3,.slip-product))::before{content:"18" !important;}
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) .slip-products > :is(.slip-product-3,.slip-product):nth-child(19 of :is(.slip-product-3,.slip-product))::before{content:"19" !important;}
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) .slip-products > :is(.slip-product-3,.slip-product):nth-child(20 of :is(.slip-product-3,.slip-product))::before{content:"20" !important;}
+/* Martin (2026-12-10): logó középen fent, felkiáltó cím nélkül — csak a cetli neve */
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .logo-txt{display:block !important;text-align:center !important;width:auto !important;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .logo-txt > *{margin-left:auto !important;margin-right:auto !important;text-align:center !important;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .slip-logo{display:inline-block !important;vertical-align:middle;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .slip-logo:not([src]),html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .slip-logo[src=""]{display:none !important;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .slip-tag .pt-hl{display:none !important;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-header .slip-tag span{grid-row:1 / 3 !important;grid-column:2;align-self:center !important;margin:0 !important;font-size:13.5px !important;letter-spacing:.06em !important;font-weight:900 !important;line-height:1.1 !important;white-space:normal;}
 </style>
 </body>
 </html>
