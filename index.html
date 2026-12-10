@@ -25495,7 +25495,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-012045";</script>
+<script>window.FP_BUILD="20261210-085716";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -65267,6 +65267,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     im.src = url;
   }
   function csCount(el, to){
+    if(document.documentElement.classList.contains("ui-uj") && document.querySelector("#csPage.cs3-on")){ el.dataset.v = to; el.textContent = to; return; }   /* új Csomag oldalon a régi számláló rejtett — ne animáljon (lassú gép) */
     const from = +(el.dataset.v || 0); el.dataset.v = to;
     if(from === to){ el.textContent = to; return; }
     const t0 = performance.now(); cancelAnimationFrame(el._raf);
@@ -76786,7 +76787,7 @@ html.fp-ma2.fp-ma2.fp-ma2.fp-compact.ui-uj:not(.m-app) body #maPage .mu-r{ font-
 <style id="sumFillCss">
 /* Napszámláló v3 (Martin, 2026-12-09: nagyobb, szebb, jobban látszódjon a „betöltés”): a kártya háttere a dolgozó színével balról töltődik a havi célig (simán, animálva), kiírva „még N nap” / „✓ cél megvan”; a cél elérésekor zöld */
 @property --pr2{ syntax:"<number>"; inherits:true; initial-value:0; }
-html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary#summary{ gap:10px !important; align-items:stretch !important; }
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary#summary{ gap:10px !important; align-items:stretch !important; justify-content:center !important; }
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary#summary .sum-card[data-person]{ --pr2:var(--pr, 0); transition:--pr2 1.1s cubic-bezier(.22,1,.36,1); position:relative !important; overflow:hidden !important; isolation:isolate; flex:1 1 0 !important; max-width:600px !important; min-height:52px !important; padding:7px 12px 7px 8px !important; justify-content:space-between !important; gap:12px !important; border-radius:16px !important; background:rgba(255,255,255,.045) !important; border:1.5px solid color-mix(in srgb, var(--pc, #FBAC01) 45%, rgba(255,255,255,.08)) !important; box-shadow:none !important; }
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary#summary .sum-card[data-person]::before{ content:"" !important; display:block !important; position:absolute !important; left:0 !important; top:0 !important; bottom:0 !important; right:auto !important; inset:0 auto 0 0 !important; width:calc(var(--pr2) * 100%) !important; padding:0 !important; -webkit-mask:none !important; mask:none !important; z-index:-1 !important; border-radius:0 !important; transform:none !important; animation:none !important; background:linear-gradient(90deg, color-mix(in srgb, var(--pc, #FBAC01) 14%, transparent), color-mix(in srgb, var(--pc, #FBAC01) 40%, transparent)) !important; transition:none !important; }
 html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #summary#summary#summary .sum-card[data-person]::after{ content:"" !important; display:block !important; position:absolute !important; left:0 !important; bottom:0 !important; height:3px !important; width:calc(var(--pr2) * 100%) !important; background:var(--pc, #FBAC01) !important; z-index:-1 !important; }
@@ -77213,13 +77214,21 @@ html body #maPage#maPage .ma-pill[data-ma-go="cetli"]{ display:none !important; 
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function(ev){ document.addEventListener(ev, function(){ kick(1000); }, true); });
   new MutationObserver(function(){ var p = (String(B.className).match(/\bpage-[\w-]+/) || [""])[0]; if(p !== lastPage){ lastPage = p; kick(1500); } }).observe(B, { attributes:true, attributeFilter:["class"] });
   var SKIP = ".tts-back,.hsd-back,.ksq-back,[role=dialog],.modal-backdrop,.help-modal,#fpBoot,#fcLogin,#fpAdBoot,.fv-back,.fv,.ui-newsback,#fcMt,.fp-notice,#fpNotices";
+  /* Gyorsítva (2026-12-10, munkahelyi gép akadozott): régen minden új elemre külön getAnimations({subtree}) futott — sok apró frissítésnél
+     (órák, számlálók) ez a gyenge gépet folyamatosan terhelte. Most képkockánként legfeljebb egyszer, egyetlen document.getAnimations(). */
+  var roots = [], queued = false, TICK = "#maClock,#fcChip,#maMsg,.mb-clock,.fc-chip";   /* másodpercenként frissülő óra/chip: nem kell vizsgálni */
+  function flush(){ queued = false; var R = roots; roots = [];
+    if(Date.now() < free || !R.length) return;
+    var A; try{ A = document.getAnimations(); }catch(e){ return; }
+    for(var k = 0; k < A.length; k++){ var a = A[k], ef = a.effect, tg = ef && ef.target; if(!tg || a.playState === "finished") continue;
+      var t = ef.getComputedTiming ? ef.getComputedTiming() : null; if(!t || t.iterations === Infinity || !isFinite(t.endTime)) continue;
+      for(var r = 0; r < R.length; r++){ if(R[r] === tg || R[r].contains(tg)){ try{ if(!tg.closest(SKIP)) a.finish(); }catch(e){} break; } } } }
   new MutationObserver(function(recs){
     if(Date.now() < free) return;
     for(var i = 0; i < recs.length; i++){ var ns = recs[i].addedNodes;
-      for(var j = 0; j < ns.length; j++){ var n = ns[j]; if(n.nodeType !== 1) continue;
-        try{ if(n.closest(SKIP) || n.querySelector(".tts,.hsd-sl")) continue;
-          n.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); if(t && t.iterations !== Infinity && isFinite(t.endTime)) a.finish(); });
-        }catch(e){} } }
+      if(recs[i].target.closest && recs[i].target.closest(TICK)) continue;
+      for(var j = 0; j < ns.length; j++){ var n = ns[j]; if(n.nodeType === 1) roots.push(n); } }
+    if(roots.length && !queued){ queued = true; requestAnimationFrame(flush); }
   }).observe(B, { childList:true, subtree:true });
 })();
 </script>

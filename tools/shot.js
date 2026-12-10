@@ -48,7 +48,7 @@ const { chromium } = require('playwright');
     localStorage.setItem('firstphone_csomag', JSON.stringify({ items: it, learn: {}, lastBy: '', imp2026: true })); }, process.env.CS);
   if (process.env.SCHX) await ctx.addInitScript(x => { if (sessionStorage.sx) return; sessionStorage.sx = 1; const k = 'firstphone_beosztas_tervezo_v2', s = JSON.parse(localStorage.getItem(k)); Object.assign(s.schedule, JSON.parse(x)); localStorage.setItem(k, JSON.stringify(s)); }, process.env.SCHX);
   if (process.env.NOW && ctx.clock) await ctx.clock.install({ time: new Date(process.env.NOW) });
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); if (process.env.CPU) { const cd = await ctx.newCDPSession(p); await cd.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU }); }
   if(process.env.PROBA) await ctx.addInitScript(() => { try{ localStorage.setItem('fp_proba', '1'); }catch(e){} });
   await p.goto('http://127.0.0.1:8765/index.html'); await p.mouse.move(W - 5, H - 5); await p.waitForTimeout(3500);
   const r = await p.evaluate(async ([pg, ev, keep]) => {
