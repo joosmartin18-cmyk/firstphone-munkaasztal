@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-102218";</script>
+<script>window.FP_BUILD="20261210-103417";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -60951,6 +60951,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     tdTabsSync();
     if(tdTab === "rend"){ renderOrders(); return; }
     const card = document.getElementById("todoCard"); if(!card) return;
+    if(document.documentElement.classList.contains("ui-uj")){ renderTodos7(card); return; }
     if(!Array.isArray(state.todos)) state.todos = [];
     const emps = employees();
     const stats = document.getElementById("tdStats");
@@ -61084,6 +61085,195 @@ if(window.parent && window.parent !== window) document.documentElement.classList
     });
   }
 
+  /* ===================== ✅ Teendők v7 (új kinézet, Martin 2026-12-11): oszlopok (Közös + dolgozók), az első teendő nagyban,
+     felírós sáv arcokkal, cím + megjegyzés, Ma/Holnap/Bármikor/Naptár, piros FONTOS, kiegészítések, 7 napos Napló ===================== */
+  const T7 = { w:"all", d:"today", dt:null, imp:false, cal:false, calM:0, np:null, npw:"", log:false, lf:"all", lw:"", fun:0, last:0, nw:null, shine:null };
+  const T7_HN = ["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
+  const T7_HNS = ["jan.","febr.","márc.","ápr.","máj.","jún.","júl.","aug.","szept.","okt.","nov.","dec."];
+  const T7_NN = ["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"], T7_NS = ["V","H","K","Sze","Cs","P","Szo"];
+  const T7_FUN = ["Húú, ez nagyon specifikus teendő! 🧐","Ó, valaki előre tervez! 📅","Pontos, mint egy svájci óra! ⏱️","Ezt már a naptár is megjegyezte 😎","Profi tervezés, le a kalappal! 🎩","Na, ez aztán dátum! 📌"];
+  const T7_CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const t7iso = d=> dateKey(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const t7from = k=>{ const [a, b, c] = k.split("-").map(Number); return new Date(a, b - 1, c); };
+  const t7add = (d, n)=>{ const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const t7cap = x=> x.charAt(0).toUpperCase() + x.slice(1);
+  const t7fmtS = d=> `${T7_HNS[d.getMonth()]} ${d.getDate()}. (${T7_NS[d.getDay()]})`;
+  const t7hm = ms=>{ const d = new Date(ms); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()); };
+  function t7hol(k){ const md = k.slice(5), F = { "01-01":"Újév", "03-15":"Nemzeti ünnep", "05-01":"A munka ünnepe", "08-20":"Államalapítás", "10-23":"Nemzeti ünnep", "11-01":"Mindenszentek", "12-24":"Szenteste", "12-25":"Karácsony", "12-26":"Karácsony", "12-31":"Szilveszter" };
+    const a = (state.schedule || {})[k]; return (a && a.type === "unnep" && a.hn) || F[md] || ""; }
+  const t7mono = n=> String(n || "?").trim().split(/\s+/).map(w=> w[0] || "").join("").slice(0, 2).toUpperCase();
+  function t7P(w){ if(w === "all") return { n:"Közös", c:"#FBAC01", m:"👥" }; const p = personById(w); return p ? { n:p.name, c:p.hex, m:t7mono(p.name) } : { n:"Közös", c:"#FBAC01", m:"👥" }; }
+  function t7cols(){ return ["all"].concat(employees().map(p=> p.id)); }
+  const t7colOf = t=> t.who !== "all" && personById(t.who) ? t.who : "all";
+  function t7kind(t, tk){ if(!t.due) return "any"; if(t.due < tk) return "late"; if(t.due === tk) return "today"; if(t.due === t7iso(t7add(t7from(tk), 1))) return "tom"; return "date"; }
+  function t7rank(t, tk){ const k = t7kind(t, tk); return (t.imp ? 0 : 10) + ({ late:0, today:1, tom:2, date:3, any:4 })[k]; }
+  function t7open(w, tk){ return (state.todos || []).filter(t=> !todoDone(t) && (!w || t7colOf(t) === w)).sort((a, b)=> t7rank(a, tk) - t7rank(b, tk) || (a.due || "9").localeCompare(b.due || "9") || a.t - b.t); }
+  function t7dlab(t, tk){ const k = t7kind(t, tk);
+    if(k === "late"){ const n = Math.round((t7from(tk) - t7from(t.due)) / 864e5); return `<span class="dt late">⚠ ${n} napja lejárt</span>`; }
+    return `<span class="dt ${k === "today" ? "today" : ""}">${k === "any" ? "📌" : "📅"} ${k === "today" ? "Ma" : k === "tom" ? "Holnap" : k === "any" ? "Bármikor" : t7fmtS(t7from(t.due))}</span>`; }
+  /* napló: kész (state.todos dAt) + törölt (state.todoLog) — 7 nap után törlődik */
+  function t7prune(){ const lim = Date.now() - 7 * 864e5; let ch = false;
+    (state.todos || []).forEach(t=>{ if(todoDone(t) && !t.dAt){ t.dAt = Date.now(); ch = true; } });
+    const n0 = state.todos.length; state.todos = state.todos.filter(t=> !(todoDone(t) && t.dAt && t.dAt < lim)); if(state.todos.length !== n0) ch = true;
+    if(Array.isArray(state.todoLog)){ const n1 = state.todoLog.length; state.todoLog = state.todoLog.filter(x=> x && x.at >= lim); if(state.todoLog.length !== n1) ch = true; }
+    return ch; }
+  function t7log(){ const L = (state.todos || []).filter(t=> todoDone(t) && t.dAt).map(t=> ({ id:t.id, t:t.text, w:t7colOf(t), nt:t.nt, cm:t.notes || [], imp:t.imp, k:"done", at:t.dAt, by:t.dBy || "" }))
+      .concat((state.todoLog || []).map(x=> ({ id:x.id, t:x.text, w:x.who !== "all" && personById(x.who) ? x.who : "all", nt:x.nt, cm:x.notes || [], imp:x.imp, k:"del", at:x.at, by:x.by || "" })));
+    return L.sort((a, b)=> b.at - a.at); }
+  function t7me(col){ let w = ""; try{ w = (window.fpWhoName && fpWhoName()) || ""; }catch(_){} if(!w && col && col !== "all"){ const p = personById(col); if(p) w = p.name; } return w; }
+  function t7tile(t, i, tk, hero){
+    const p = t7P(t7colOf(t)), k = t7kind(t, tk), NT = Array.isArray(t.notes) ? t.notes : [];
+    const cls = ["tl", t.imp ? "imp" : "", k === "late" ? "late" : "", hero ? "hero" : "", t.id === T7.nw ? "newit" : "", t.id === T7.shine ? "shine" : ""].join(" ");
+    const tools = `<div class="tools"><button type="button" data-t7note="${t.id}" title="Részletek, megjegyzés, kiegészítés">✎</button><button type="button" class="st ${t.imp ? "on" : ""}" data-t7star="${t.id}" title="Fontos">${t.imp ? "★" : "☆"}</button><button type="button" data-t7del="${t.id}" title="Törlés">✕</button></div>`;
+    const ln = NT[NT.length - 1];
+    const cmH = NT.length ? `<button type="button" class="cmx" data-t7note="${t.id}" title="Kiegészítések"><b>💬 ${NT.length}</b><span>${ln.by ? esc(String(ln.by).split(" ")[0]) + ": " : ""}${esc(ln.x)}</span></button>` : "";
+    return `<div class="${cls}" data-id="${t.id}" style="--cc:${p.c};--i:${i}">${hero ? '<div class="lbl">Most ez a legfontosabb</div>' : ""}${tools}<div class="tt"><s>${esc(t.text)}</s></div>${t.nt ? `<div class="nt">📝 ${esc(t.nt)}</div>` : ""}${cmH}<div class="bt">${t.imp ? '<span class="fz">★ FONTOS</span>' : ""}${t7dlab(t, tk)}<span class="sp"></span><button type="button" class="ck" data-t7ck="${t.id}" title="Kész">${T7_CK}</button></div></div>`; }
+  function t7col(w, k, tk, LOG){
+    const p = t7P(w), o = t7open(w, tk), d = LOG.filter(x=> x.k === "done" && x.w === w && t7iso(new Date(x.at)) === tk).length, fi = o.filter(t=> t.imp).length, lt = o.filter(t=> t7kind(t, tk) === "late").length;
+    const head = `<div class="ch"><div class="av">${p.m}</div><div class="nm"><b>${esc(p.n)}</b><small>${fi ? `<span class="fi">★ ${fi} fontos</span> · ` : ""}${lt ? `<span style="color:#f59e0b;font-weight:800">${lt} lejárt</span> · ` : ""}${o.length} nyitott</small></div><div class="cn"><span><b class="cnt">${o.length}</b><i>nyitott</i></span><span class="ok"><b class="cnt">${d}</b><i>kész ma</i></span></div></div>`;
+    const body = o.length ? `<div class="grid" data-lv="col">${o.map((t, i)=> t7tile(t, i, tk, i === 0)).join("")}</div>` : `<div class="empty"><div><b>🎉</b>Nincs nyitott teendő</div></div>`;
+    return `<div class="col" style="--cc:${p.c};--k:${k}">${head}${body}</div>`; }
+  function t7month(off, tk){ const T0 = t7from(tk), m = new Date(T0.getFullYear(), T0.getMonth() + off, 1), st = (m.getDay() + 6) % 7, n = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    let h = `<div class="cm"><div class="cmh"><button type="button" class="cnav" data-t7cm="-1" ${off <= 0 ? "disabled" : ""}>‹</button><b>${m.getFullYear()}. ${T7_HN[m.getMonth()]}</b><button type="button" class="cnav" data-t7cm="1">›</button></div><div class="cgr">${["H","K","Sze","Cs","P","Szo","V"].map((x, i)=> `<i class="${i > 4 ? "we" : ""}">${x}</i>`).join("")}`;
+    for(let i = 0; i < st; i++) h += "<span></span>";
+    for(let d = 1; d <= n; d++){ const dt = new Date(m.getFullYear(), m.getMonth(), d), k = t7iso(dt), past = k < tk, we = dt.getDay() % 6 === 0, hl = t7hol(k);
+      h += `<button type="button" class="cd${past ? " past" : ""}${we ? " we" : ""}${k === tk ? " tod" : ""}${T7.dt === k ? " sel" : ""}${hl ? " hol" : ""}" ${past ? "disabled" : `data-t7day="${k}"`} title="${esc(hl)}" style="--j:${d}">${d}${hl ? "<em></em>" : ""}</button>`; }
+    return h + "</div></div>"; }
+  function t7quick(tk){ const T0 = t7from(tk), nd = k=>{ let x = new Date(T0); do{ x = t7add(x, 1); }while(x.getDay() !== k); return x; };
+    const q = [["Péntek", nd(5)], ["Jövő hét", nd(1)], ["1 hét múlva", t7add(T0, 7)], ["2 hét múlva", t7add(T0, 14)], ["Hónap vége", new Date(T0.getFullYear(), T0.getMonth() + 1, 0)]].filter(x=> t7iso(x[1]) > tk);
+    return `<div class="cq">${q.map(([l, d])=> `<button type="button" data-t7day="${t7iso(d)}"><b>${l}</b><small>${t7fmtS(d)}</small></button>`).join("")}</div>`; }
+  function t7calDraw(){ let b = document.getElementById("t7cal"); if(!T7.cal){ if(b){ const p = b.firstElementChild; if(p) p.classList.add("cout"); b.classList.add("bout"); setTimeout(()=>{ if(!T7.cal && b.isConnected) b.remove(); }, 220); } return; }
+    const tk = todayKey(); if(!b){ b = document.createElement("div"); b.id = "t7cal"; document.body.appendChild(b); } b.className = "";
+    b.innerHTML = `<div class="cp cp1 anchored">${t7quick(tk)}${t7month(T7.calM, tk)}</div>`;
+    const c = document.getElementById("t7calb"); if(!c){ T7.cal = false; b.remove(); return; } const r = c.getBoundingClientRect(), p = b.firstElementChild, w = p.offsetWidth;
+    const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)); let top = r.bottom + 10; if(top + p.offsetHeight > innerHeight - 8) top = Math.max(8, innerHeight - p.offsetHeight - 8);
+    p.style.left = left + "px"; p.style.top = top + "px"; p.style.setProperty("--ax", (r.left + r.width / 2 - left) + "px"); }
+  function t7fun(){ const c = document.getElementById("t7calb"); if(!c) return; const msg = T7_FUN[T7.fun++ % T7_FUN.length], e = document.createElement("div"); e.className = "funb t7x"; e.innerHTML = `<span>${msg}</span>`; document.body.appendChild(e);
+    const r = c.getBoundingClientRect(); e.style.left = Math.min(innerWidth - e.offsetWidth - 10, Math.max(10, r.left + r.width / 2 - e.offsetWidth / 2)) + "px"; e.style.top = (r.bottom + 12) + "px";
+    const lite = document.documentElement.classList.contains("fp-lite");
+    if(!lite && e.animate) for(let i = 0; i < 10; i++){ const s = document.createElement("i"); s.className = "spk t7x"; s.textContent = ["✨","⭐","🎉"][i % 3]; s.style.left = (r.left + r.width / 2) + "px"; s.style.top = (r.top + r.height / 2) + "px"; document.body.appendChild(s);
+      const a = i / 10 * Math.PI * 2; const an = s.animate([{ transform:"translate(-50%,-50%) scale(.4)", opacity:1 }, { transform:`translate(calc(-50% + ${Math.cos(a) * 60}px),calc(-50% + ${Math.sin(a) * 44}px)) scale(1)`, opacity:0 }], { duration:800, easing:"cubic-bezier(.2,.8,.3,1)" }); an.onfinish = ()=> s.remove(); }
+    setTimeout(()=>{ e.classList.add("go"); setTimeout(()=> e.remove(), 400); }, 2600); }
+  function t7npDraw(first){ const t = (state.todos || []).find(x=> x.id === T7.np); let b = document.getElementById("t7np"); if(!t){ if(b) b.remove(); T7.np = null; return; }
+    if(!b){ b = document.createElement("div"); b.id = "t7np"; document.body.appendChild(b); }
+    const p = t7P(t7colOf(t)), cm = Array.isArray(t.notes) ? t.notes : [], E = employees();
+    if(!T7.npw) T7.npw = t7me(t7colOf(t)) || (E[0] ? E[0].name : "");
+    b.innerHTML = `<div class="npb${first ? " npin" : ""}" style="--cc:${p.c}"><div class="nph"><span class="av" style="--cc:${p.c}">${p.m}</span><div><small>${esc(p.n)}${t.imp ? ' · <b class="npimp">★ FONTOS</b>' : ""}</small><b>Teendő részletei</b></div><button type="button" class="npx" data-t7npx="1">✕</button></div>
+      <label class="npl">Cím</label><input id="t7npT" class="npi" maxlength="160" value="${esc(t.text)}">
+      <label class="npl">Megjegyzés</label><textarea id="t7npN" class="npi" rows="2" maxlength="300" placeholder="Pl. hol, mit, mennyit…">${esc(t.nt || "")}</textarea>
+      <label class="npl">Kiegészítések <span>${cm.length ? cm.length + " db" : "még nincs"}</span></label>
+      <div class="npc">${cm.map(c=> `<div class="npm"><i style="--cc:${(E.find(e=> e.name === c.by) || {}).hex || "#9aa3b5"}">${c.by ? t7mono(c.by) : "?"}</i><div><small><b>${esc(c.by || "—")}</b> · ${tdAt(c.at)}</small><p>${esc(c.x)}</p></div></div>`).join("") || '<div class="npe">Ide kerülnek az utólagos megjegyzések — pl. „megcsináltam a felét”, „holnap jön az áru”.</div>'}</div>
+      <div class="npa"><div class="npwho">${E.map(e=> `<button type="button" class="${T7.npw === e.name ? "on" : ""}" data-t7npw="${esc(e.name)}" style="--cc:${e.hex}" title="Ki írja? ${esc(e.name)}">${t7mono(e.name)}</button>`).join("")}</div><input id="t7npAdd" class="npi" maxlength="160" placeholder="Kiegészítés hozzáírása…" autocomplete="off"><button type="button" class="go" data-t7npadd="1">Hozzáírom</button></div>
+      <div class="npf"><button type="button" class="ghost" data-t7npx="1">Bezárás</button><button type="button" class="go" data-t7npsave="1">Mentés</button></div></div>`;
+    const c = b.querySelector(".npc"); c.scrollTop = c.scrollHeight; }
+  function t7npSave(){ const t = (state.todos || []).find(x=> x.id === T7.np); if(!t) return; const T = document.getElementById("t7npT"), N = document.getElementById("t7npN"); if(!T) return;
+    const v = T.value.trim().replace(/\s+/g, " "), n = N.value.trim(); let ch = false; if(v && v !== t.text){ t.text = v; ch = true; } if(n !== (t.nt || "")){ if(n) t.nt = n; else delete t.nt; ch = true; } if(ch){ t.ed = Date.now(); saveState(); } }
+  function t7npClose(){ t7npSave(); const b = document.getElementById("t7np"); if(b){ b.classList.add("npout"); setTimeout(()=> b.remove(), 200); } T7.np = null; renderTodos(); }
+  function t7logHTML(){ const tk = todayKey(), E = employees(), L = t7log().filter(x=> (T7.lf === "all" || x.k === T7.lf) && (!T7.lw || x.w === T7.lw || x.by === (personById(T7.lw) || {}).name)), g = {};
+    L.forEach(x=>{ const k = t7iso(new Date(x.at)); (g[k] = g[k] || []).push(x); }); const days = Object.keys(g).sort().reverse();
+    const rel = k=>{ const df = Math.round((t7from(tk) - t7from(k)) / 864e5); return df === 0 ? "Ma" : df === 1 ? "Tegnap" : df + " napja"; };
+    return `<div class="lgp"><div class="lgh"><div><b>📒 Napló</b><small>Az elmúlt 7 nap kész és törölt teendői — 7 nap után maguktól eltűnnek.</small></div><button type="button" class="npx" data-t7log="1">✕</button></div>
+      <div class="lgf"><div class="seg">${[["all","Mind"],["done","✓ Kész"],["del","✕ Törölt"]].map(([k, l])=> `<button type="button" class="dch ${T7.lf === k ? "on" : ""}" data-t7lf="${k}">${l}</button>`).join("")}</div><div class="seg">${[["", "Mindenki", "#888", ""]].concat(t7cols().map(w=>{ const p = t7P(w); return [w, p.n, p.c, p.m]; })).map(([w, l, c, m])=> `<button type="button" class="wch ${T7.lw === w ? "on" : ""}" data-t7lw="${w}" style="--cc:${c}">${m ? `<i>${m}</i>` : ""}<span>${esc(l)}</span></button>`).join("")}</div></div>
+      <div class="lgl">${days.length ? days.map(k=>{ const d = t7from(k); return `<div class="lgd"><div class="lgdh"><b>${rel(k)}</b><span>${t7cap(T7_NN[d.getDay()])}, ${T7_HN[d.getMonth()]} ${d.getDate()}.</span><em>${g[k].length} db</em></div>${g[k].map(x=>{ const p = t7P(x.w);
+        return `<div class="lgr ${x.k}"><span class="lgic">${x.k === "done" ? "✓" : "✕"}</span><div class="lgm"><div class="lgt">${x.imp ? '<span class="fz">★ FONTOS</span> ' : ""}${esc(x.t)}</div><div class="lgs"><span class="who" style="--f:15px"><i style="--cc:${p.c}">${p.m}</i>${esc(p.n)}</span>${x.nt ? `<span>📝 ${esc(x.nt)}</span>` : ""}${x.cm && x.cm.length ? `<span>💬 ${x.cm.length} kiegészítés</span>` : ""}</div></div><div class="lgw">${x.k === "done" ? "Kész" : "Törölve"} <b>${t7hm(x.at)}</b><small>${esc(x.by || "")}</small></div><button type="button" class="lgu" data-t7restore="${x.k}:${x.id}" title="Visszaállítás a teendők közé">↩</button></div>`; }).join("")}</div>`; }).join("") : '<div class="npe">Nincs ilyen bejegyzés az elmúlt 7 napban.</div>'}</div></div>`; }
+  function t7logDraw(){ let b = document.getElementById("t7log"); if(!T7.log){ if(b){ b.classList.add("lgout"); setTimeout(()=> b.remove(), 220); } return; }
+    if(!b){ b = document.createElement("div"); b.id = "t7log"; b.className = "lgin"; document.body.appendChild(b); } else b.className = ""; b.innerHTML = t7logHTML(); }
+  /* méretezés: a lehető legnagyobb fokozat, amelyikben minden elfér */
+  const T7_LV = [[1,190,34,320],[1,130,27,260],[1,100,22,200],[1,80,19.5,150],[1,68,17.5,130],[1,58,16,110],[2,90,16,140],[2,74,14.5,120],[2,62,13.5,100],[3,56,12.5,90],[3,46,11.5,80],[3,40,10.5,70]];
+  function t7apply(el, nc, mh, mx, fs){ el.classList.toggle("sm", nc >= 3 || fs < 14.5); el.dataset.nc = nc; el.style.setProperty("--nc", nc); el.style.setProperty("--mh", mh ? mh + "px" : "auto"); el.style.setProperty("--mx", mx ? mx + "px" : "auto"); el.style.setProperty("--fs", fs + "px"); }
+  function t7over(el){ if(el.scrollHeight > el.clientHeight + 1) return true; for(const c of el.children) if(c.scrollHeight > c.clientHeight + 3) return true; return false; }
+  function t7fit(el){ const n = el.children.length; if(!n) return;
+    if(innerWidth <= 760 || document.documentElement.classList.contains("m-app")){ t7apply(el, 1, 0, 0, 17); return; }
+    const H = el.clientHeight, gap = 10, pad = 16, heroes = el.querySelectorAll(".hero").length;
+    for(let i = 0; i < T7_LV.length; i++){ let [nc, mh, fs, cap] = T7_LV[i]; nc = Math.min(nc, Math.max(1, n));
+      const cells = n + heroes * (nc * 2 - 1), rows = Math.ceil(cells / nc), mx = Math.min(cap, (H - pad - gap * (rows - 1)) / rows);
+      if(mx < mh && i < T7_LV.length - 1) continue; t7apply(el, nc, mh, Math.max(mh, Math.floor(mx)), fs); if(!t7over(el)) return; if(i === T7_LV.length - 1){ t7apply(el, nc, 0, 0, fs); return; } } }
+  function t7size(){ const r = document.getElementById("t7"); if(!r || !r.isConnected) return;
+    const mob = innerWidth <= 760 || document.documentElement.classList.contains("m-app");
+    if(mob){ r.style.height = ""; } else { const top = r.getBoundingClientRect().top + (window.scrollY || 0); r.style.height = Math.max(520, innerHeight - top - 14) + "px"; }
+    r.querySelectorAll(".grid[data-lv]").forEach(t7fit); }
+  function t7burst(el){ if(document.documentElement.classList.contains("fp-lite") || !el.animate) return; const r = el.getBoundingClientRect();
+    for(let i = 0; i < 8; i++){ const s = document.createElement("i"), a = i / 8 * Math.PI * 2; s.style.cssText = `position:fixed;left:${r.left + r.width / 2 - 3}px;top:${r.top + r.height / 2 - 3}px;width:6px;height:6px;border-radius:50%;background:${i % 2 ? "#22c55e" : "#FBAC01"};pointer-events:none;z-index:99999`;
+      document.body.appendChild(s); const an = s.animate([{ transform:"translate(0,0) scale(1)", opacity:1 }, { transform:`translate(${Math.cos(a) * 34}px,${Math.sin(a) * 34}px) scale(.3)`, opacity:0 }], { duration:600, easing:"cubic-bezier(.2,.8,.3,1)" }); an.onfinish = ()=> s.remove(); } }
+  function renderTodos7(card){
+    if(!Array.isArray(state.todos)) state.todos = [];
+    if(t7prune()) saveState();
+    const emps = employees(), tk = todayKey(), stats = document.getElementById("tdStats");
+    if(!emps.length){ card.innerHTML = `<div class="td-empty">Még nincs dolgozó megadva — a <b>📅 Beosztás</b> oldalon a jobb felső <b>⚙️ Üzlet &amp; dolgozók</b> gombbal adhatsz hozzá.</div>`; if(stats) stats.innerHTML = ""; return; }
+    const cols = t7cols(); if(!cols.includes(T7.w)) T7.w = "all";
+    const allOpen = state.todos.filter(t=> !todoDone(t));
+    if(stats) stats.innerHTML = `<div class="td-stat"><small>Nyitott</small><b>${allOpen.length}</b></div><div class="td-stat today"><small>Ma</small><b>${allOpen.filter(t=> t.due === tk).length}</b></div><div class="td-stat late"><small>Lejárt</small><b>${allOpen.filter(t=> t.due && t.due < tk).length}</b></div>`;
+    const ai0 = document.getElementById("t7ai"), an0 = document.getElementById("t7an"), act = document.activeElement;
+    const keepV = ai0 ? ai0.value : "", keepN = an0 ? an0.value : "", foc = act && (act.id === "t7ai" || act.id === "t7an") ? act.id : "";
+    const LOG = t7log(), pw = t7P(T7.w), AN = Date.now() - T7.last > 4000; T7.last = Date.now();
+    const tdl = LOG.filter(x=> t7iso(new Date(x.at)) === tk), dn = LOG.filter(x=> x.k === "done").length, dl = LOG.filter(x=> x.k === "del").length;
+    const addBar = `<div class="ab ab3"><div class="faces">${cols.map(w=>{ const p = t7P(w); return `<button type="button" class="face ${T7.w === w ? "on" : ""}" data-t7aw="${w}" style="--cc:${p.c}" title="${esc(p.n)}">${p.m}</button>`; }).join("")}</div>
+      <div class="mid3"><div class="to">Neki: <b style="color:${pw.c}">${esc(pw.n)}</b></div><input id="t7ai" autocomplete="off" maxlength="160" placeholder="Cím — mi a teendő? pl. Kirakat rendezése"><input id="t7an" class="an3" autocomplete="off" maxlength="300" placeholder="＋ Megjegyzés, kiegészítés (nem kötelező)…"></div>
+      <div class="seg">${[["today","Ma"],["tom","Holnap"],["any","Bármikor"]].map(([k, l])=> `<button type="button" class="dch ${T7.d === k ? "on" : ""}" data-t7ad="${k}">${l}</button>`).join("")}<button type="button" class="dch calb ${T7.d === "date" ? "on" : ""}" id="t7calb" data-t7cal="1">📅 ${T7.d === "date" && T7.dt ? t7fmtS(t7from(T7.dt)) : "Naptár"}</button></div>
+      <button type="button" class="impb ${T7.imp ? "on" : ""}" data-t7imp="1">${T7.imp ? "★" : "☆"} Fontos</button><button type="button" class="go" data-t7go="1">+ Felírom</button></div>`;
+    const logBar = `<div class="logbar" id="t7logbar"><span class="lbi">📒</span><b>Napló</b><span class="lbs">Ma: <b>${tdl.filter(x=> x.k === "done").length} kész</b>${tdl.length ? ` · utoljára: <i>${esc(tdl[0].t)}</i>` : ""}</span><span class="sp"></span><span class="lbs dim">elmúlt 7 nap: ${dn} kész · ${dl} törölve</span><button type="button" class="lbo" data-t7log="1">${T7.log ? "Bezárás ▾" : "Megnyitás ▴"}</button></div>`;
+    card.innerHTML = `<div id="t7" class="${AN ? "an" : ""}" style="--n:${cols.length}">${addBar}<div class="cols${AN ? " an" : ""}">${cols.map((w, k)=> t7col(w, k, tk, LOG)).join("")}</div>${logBar}</div>`;
+    const ai = document.getElementById("t7ai"), an = document.getElementById("t7an"); ai.value = keepV; an.value = keepN; if(foc){ const f = document.getElementById(foc); if(f){ f.focus(); try{ const L = f.value.length; f.setSelectionRange(L, L); }catch(_){} } }
+    T7.nw = null; T7.shine = null;
+    t7size(); requestAnimationFrame(t7size);
+    if(T7.log) t7logDraw(); if(T7.cal) t7calDraw();
+    t7wire();
+  }
+  function t7addIt(){ const ai = document.getElementById("t7ai"), an = document.getElementById("t7an"); if(!ai) return; const v = ai.value.trim().replace(/\s+/g, " ");
+    if(!v){ ai.focus(); const ab = ai.closest(".ab"); if(ab){ ab.classList.remove("shake"); void ab.offsetWidth; ab.classList.add("shake"); } return; }
+    const tk = todayKey(), due = T7.d === "today" ? tk : T7.d === "tom" ? t7iso(t7add(t7from(tk), 1)) : T7.d === "date" ? T7.dt : null;
+    const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), nt = (an.value || "").trim();
+    const it = { id, text:v, who:T7.w || "all", due:due || null, done:{}, t:Date.now() }; if(nt) it.nt = nt; if(T7.imp){ it.imp = true; T7.shine = id; }
+    state.todos.push(it); ai.value = ""; an.value = ""; T7.imp = false; if(T7.d === "date"){ T7.d = "today"; T7.dt = null; } T7.nw = id;
+    saveState(); renderTodos(); toast("✅ Teendő felírva."); const n = document.getElementById("t7ai"); if(n) n.focus(); }
+  let t7wired = false;
+  function t7wire(){ if(t7wired) return; t7wired = true;
+    document.addEventListener("keydown", e=>{ const id = e.target && e.target.id;
+      if(e.key === "Enter" && (id === "t7ai" || id === "t7an")){ e.preventDefault(); t7addIt(); return; }
+      if(e.key === "Enter" && id === "t7npAdd" && !e.shiftKey){ e.preventDefault(); const b = document.querySelector("#t7np [data-t7npadd]"); if(b) b.click(); return; }
+      if(e.key === "Escape"){ if(T7.np){ t7npClose(); } else if(T7.cal){ T7.cal = false; t7calDraw(); } else if(T7.log){ T7.log = false; t7logDraw(); renderTodos(); } } });
+    addEventListener("resize", ()=>{ clearTimeout(t7wire.rz); t7wire.rz = setTimeout(()=>{ t7size(); if(T7.cal) t7calDraw(); }, 80); });
+    document.addEventListener("click", e=>{
+      const tg = e.target; if(!tg || !tg.closest) return;
+      if(T7.cal && !tg.closest("#t7cal") && !tg.closest("#t7calb")){ T7.cal = false; t7calDraw(); }
+      if(tg.id === "t7np"){ t7npClose(); return; }
+      if(tg.id === "t7log"){ T7.log = false; t7logDraw(); renderTodos(); return; }
+      const b = tg.closest("button"); if(!b || !b.closest("#t7,#t7cal,#t7np,#t7log")) return; const g = k=> b.dataset[k];
+      const T = id=> (state.todos || []).find(x=> x.id === id);
+      if(g("t7aw")){ T7.w = g("t7aw"); renderTodos(); return; }
+      if(g("t7ad")){ T7.d = g("t7ad"); T7.dt = null; renderTodos(); return; }
+      if(g("t7cal")){ T7.cal = !T7.cal; T7.calM = 0; t7calDraw(); return; }
+      if(g("t7cm")){ T7.calM = Math.max(0, T7.calM + +g("t7cm")); t7calDraw(); return; }
+      if(g("t7day")){ const k = g("t7day"), tk = todayKey(); if(k === tk){ T7.d = "today"; T7.dt = null; } else if(k === t7iso(t7add(t7from(tk), 1))){ T7.d = "tom"; T7.dt = null; } else { T7.d = "date"; T7.dt = k; }
+        T7.cal = false; t7calDraw(); renderTodos(); if(T7.d === "date") t7fun(); const n = document.getElementById("t7ai"); if(n) n.focus(); return; }
+      if(g("t7imp")){ T7.imp = !T7.imp; renderTodos(); return; }
+      if(g("t7go")){ t7addIt(); return; }
+      if(g("t7ck")){ const t = T(g("t7ck")); if(!t) return; const el = b.closest(".tl"); if(el){ el.classList.add("done", "just"); } t7burst(b);
+        try{ window.fpSound && fpSound("done", .4); }catch(_){}
+        setTimeout(()=>{ if(el) el.classList.add("out"); }, 520);
+        setTimeout(()=>{ if(t7colOf(t) === "all" && t.who !== "all") t.who = "all"; t.done = t.done || {}; todoPeople(t).forEach(id=> t.done[id] = true); t.dAt = Date.now(); const by = t7me(t7colOf(t)); if(by) t.dBy = by;
+          saveState(); renderTodos(); toast("🎉 Kész: " + t.text); const lb = document.getElementById("t7logbar"); if(lb){ lb.classList.remove("lgfl"); void lb.offsetWidth; lb.classList.add("lgfl"); } }, 800); return; }
+      if(g("t7star")){ const t = T(g("t7star")); if(!t) return; t.imp = !t.imp; if(!t.imp) delete t.imp; else T7.shine = t.id; T7.nw = t.id; saveState(); renderTodos(); return; }
+      if(g("t7del")){ const t = T(g("t7del")); if(!t) return; if(b.dataset.arm !== "1"){ b.dataset.arm = "1"; b.textContent = "Törlöd?"; b.classList.add("arm"); setTimeout(()=>{ if(b.isConnected){ b.dataset.arm = ""; b.textContent = "✕"; b.classList.remove("arm"); } }, 2600); return; }
+        const el = b.closest(".tl"); if(el) el.classList.add("out");
+        setTimeout(()=>{ state.todos = state.todos.filter(x=> x.id !== t.id); if(!Array.isArray(state.todoLog)) state.todoLog = [];
+          const x = { id:t.id, text:t.text, who:t.who, due:t.due || null, at:Date.now(), by:t7me(t7colOf(t)) }; if(t.nt) x.nt = t.nt; if(t.imp) x.imp = true; if(t.notes) x.notes = t.notes;
+          state.todoLog.unshift(x); if(state.todoLog.length > 200) state.todoLog.length = 200; saveState(); renderTodos(); toast("Teendő törölve — a Naplóból visszaállítható."); }, 300); return; }
+      if(g("t7note")){ T7.np = g("t7note"); T7.npw = ""; t7npDraw(true); return; }
+      if(g("t7npx") || g("t7npsave")){ t7npClose(); return; }
+      if(g("t7npw")){ T7.npw = g("t7npw"); const keep = (document.getElementById("t7npAdd") || {}).value || ""; t7npSave(); t7npDraw(); const i = document.getElementById("t7npAdd"); if(i){ i.value = keep; i.focus(); } return; }
+      if(g("t7npadd")){ const i = document.getElementById("t7npAdd"), v = (i.value || "").trim().replace(/\s+/g, " "); if(!v){ i.focus(); return; } t7npSave(); const t = T(T7.np); if(!t) return;
+        t.notes = Array.isArray(t.notes) ? t.notes : []; t.notes.push(Object.assign({ x:v, at:Date.now() }, T7.npw ? { by:T7.npw } : {})); if(t.notes.length > 20) t.notes = t.notes.slice(-20); saveState(); t7npDraw();
+        const m = document.querySelector("#t7np .npm:last-child"); if(m) m.classList.add("npnew"); const n = document.getElementById("t7npAdd"); if(n) n.focus(); return; }
+      if(g("t7log")){ T7.log = !T7.log; t7logDraw(); renderTodos(); return; }
+      if(g("t7lf")){ T7.lf = g("t7lf"); t7logDraw(); return; }
+      if(g("t7lw") != null){ T7.lw = g("t7lw"); t7logDraw(); return; }
+      if(g("t7restore")){ const [k, id] = g("t7restore").split(":");
+        if(k === "done"){ const t = T(id); if(t){ t.done = {}; delete t.dAt; delete t.dBy; T7.nw = t.id; } }
+        else { const L = state.todoLog || [], i = L.findIndex(x=> x.id === id); if(i > -1){ const x = L.splice(i, 1)[0], t = { id:x.id, text:x.text, who:x.who || "all", due:x.due || null, done:{}, t:Date.now() }; if(x.nt) t.nt = x.nt; if(x.imp) t.imp = true; if(x.notes) t.notes = x.notes; state.todos.push(t); T7.nw = t.id; } }
+        saveState(); renderTodos(); t7logDraw(); toast("↩ Visszaállítva a teendők közé."); return; }
+    }, true);
+  }
   /* ===================== 🛒 Rendelés — ShieldUp · Üvegfólia · Tok · Egyéni tartozék ===================== */
   /* state.orders = [{ id, cat, type, name, model, qty|null, note, st:"need"|"ord"|"got", t, stAt }] */
   const OCAT = [
@@ -72616,7 +72806,9 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
 /* PRÓBA: újdonság — egyszerű felugró ablak (a régi diás bemutató helyett) */
 (function(){
   var BON = (function(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return /^bonyh[aá]d/i.test(String((s && s.settings && s.settings.location) || "").trim()); }catch(e){ return false; } })();
-  var NEWS = [{ id:"csomag-2026-12-10", mod:"csomag", tag:"Csomag", t:"Megújult a Csomag oldal", x:"Két fül: Rögzítés és átadás, meg a Napló.",
+  var NEWS = [{ id:"teendo-2026-12-11", mod:"teendo", tag:"Teendők", t:"Új kinézet: Teendők", x:"Átláthatóbb: mindenkinek külön oszlop, a legfontosabb teendő nagyban.",
+    p:["👥 Oszlopok: Közös és dolgozónként — mindenki egyben látja a sajátját, a legfontosabb legfelül, nagyban","❗ A fontos teendő pirosan kiemelve (☆ Fontos), a lejárt narancsban","📅 Ma · Holnap · Bármikor — vagy a 📅 Naptár gombbal bármelyik nap","📝 Cím mellé megjegyzés, és a ✎ gombbal utólag is hozzá lehet írni","📒 Napló alul: a kész és törölt teendők 7 napig, egy kattintással visszaállíthatók"] },
+    { id:"csomag-2026-12-10", mod:"csomag", tag:"Csomag", t:"Megújult a Csomag oldal", x:"Két fül: Rögzítés és átadás, meg a Napló.",
     p:["📦 Nagy szállító-kártyák: egy pillantásra látszik, hány csomag vár a futárra","🚚 Megjött a futár? Kattints a szállító kártyájára — az összes váró csomagja átadva","📒 Napló: keresés csomagszámra vagy dolgozó nevére","👤 Minden csomagnál látszik, ki és mikor rögzítette, ki és mikor adta át"] },
     { id:"elrendezes-2026-12-08", anim:"fit1", tag:"Új elrendezés", t:"Kevesebb görgetés", x:"A beosztás naptára most egy képernyőn elfér, a Tudástár átláthatóbb lett.",
     p:["📅 A beosztás naptára görgetés nélkül, egy képernyőn látszik — laptopon is","🔽 Kisebb fejléc és gombsor, hogy több hely jusson a lényegnek","📚 Tudástár: mind a fejezet egy képernyőn, tömör listában","👉 Megnyitott fejezetnél balra a fejezetek, jobbra a tartalom — nem kell visszalépni"] },
@@ -73945,9 +74137,9 @@ html body.light-theme .fg-offer.fg-offer,html body.light-theme .fg-card.fg-card{
     teendo:{ t:"Teendők", ic:"✅", css:".mx .bd{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}.mx .bd .cd{padding:10px}.mx .tk{padding:10px;border-radius:12px;background:#16130f;margin-top:8px;animation:fvPop .35s}.mx .tk .t1{display:flex;align-items:center;gap:8px}.mx .tk b{flex:1;font-size:13.5px}.mx .tk.dn b{text-decoration:line-through;opacity:.5}.mx .tk small{display:block;margin-top:6px;font-size:12px;opacity:.75}.mx .mc{display:grid;grid-template-columns:repeat(7,30px);gap:4px}.mx .mc i{height:26px;border-radius:7px;background:#16130f;display:grid;place-items:center;font-size:11px;font-style:normal}",
       html:'<div class="hd"><div><small>Teendők</small><h2>Mai <i>teendők</i></h2></div></div><div class="cd col"><div class="row" style="align-items:center"><div class="in ph" id="nm" style="flex:1">Mi a teendő?</div><span class="bt p" id="add">＋ Felírom</span></div><div class="row"><span class="ch on" id="wa">👥 Közös</span><span class="ch" id="we">Elek</span><span class="ch">Béla</span><span style="width:20px"></span><span class="ch">Bármikor</span><span class="ch" id="ma">Ma</span><span class="ch">Holnap</span><span class="ch" id="md">📅 Másik nap</span></div></div>'
         + '<div class="bd"><div class="cd"><span class="lb">Lejárt</span></div><div class="cd" id="c2"><span class="lb">Ma</span></div><div class="cd" id="c3"><span class="lb">Később</span></div></div>',
-      sc:[["Új teendő", [["cap","Írd be a feladatot, válaszd ki <b>kinek</b> és <b>mikorra</b>…"],["type","#nm","Kirakat rendezése"],["click","#ma"],["on","#ma"],["click","#add"],["add","#c2",'<div class="tk"><div class="t1"><b>Kirakat rendezése</b><span class="tick">✓</span></div></div>'],["cap","…és már fent is van a táblán, a <b>Ma</b> oszlopban."],["wait",900]]],
-          ["Határidő naptárból", [["cap","A <b>📅 Másik nap</b> gombra kis naptár nyílik — bármelyik napot kiválaszthatod."],["type","#nm","Leltár előkészítése"],["click","#we"],["on","#we"],["off","#wa"],["click","#md"],["show","#mc"],["click","#m27"],["on2","#m27","on"],["hide","#mc"],["click","#add"],["add","#c3",'<div class="tk"><div class="t1"><b>Leltár előkészítése</b><span>Elek · 11.27.</span></div></div>'],["wait",1100]], pop("mc", 520, 120, 260, "Határidő", '<div class="mc">' + Array.from({ length:21 }, function(_, i){ return '<i' + (i === 12 ? ' id="m27"' : '') + ' class="ch">' + (i + 15) + '</i>'; }).join("") + '</div>')],
-          ["Kipipálás, megjegyzés", [["add","#c2",'<div class="tk" id="tk"><div class="t1"><b>Kirakat rendezése</b><span class="tick" id="tc">✓</span></div><span class="bt" id="nb" style="height:28px;margin-top:6px">💬 Megjegyzés</span></div>'],["cap","Ha kész, a saját neveteknél <b>pipáljátok ki</b>."],["click","#tc"],["on","#tc"],["on2","#tk","dn"],["cap","A <b>💬 Megjegyzés</b> gombbal üzenhetsz is hozzá."],["click","#nb"],["add","#tk",'<small>💬 Elek: a téli dekor is kell</small>'],["wait",1400]]]] },
+      sc:[["Új teendő", [["cap","Kattints a dolgozó <b>körére</b> (kinek szól), írd be a <b>címet</b>, alá jöhet <b>megjegyzés</b>, és válaszd ki: <b>Ma · Holnap · Bármikor</b>. Ha fontos: <b>☆ Fontos</b> — pirosan, legfelül jelenik meg."],["type","#nm","Kirakat rendezése"],["click","#ma"],["on","#ma"],["click","#add"],["add","#c2",'<div class="tk"><div class="t1"><b>Kirakat rendezése</b><span class="tick">✓</span></div></div>'],["cap","…és már ott is van a dolgozó <b>oszlopában</b> — a legfontosabb mindig legfelül, nagyban."],["wait",900]]],
+          ["Határidő naptárból", [["cap","A <b>📅 Naptár</b> gombra naptár nyílik gyorsgombokkal (Péntek, Jövő hét, Hónap vége) — bármelyik napot kiválaszthatod."],["type","#nm","Leltár előkészítése"],["click","#we"],["on","#we"],["off","#wa"],["click","#md"],["show","#mc"],["click","#m27"],["on2","#m27","on"],["hide","#mc"],["click","#add"],["add","#c3",'<div class="tk"><div class="t1"><b>Leltár előkészítése</b><span>Elek · 11.27.</span></div></div>'],["wait",1100]], pop("mc", 520, 120, 260, "Határidő", '<div class="mc">' + Array.from({ length:21 }, function(_, i){ return '<i' + (i === 12 ? ' id="m27"' : '') + ' class="ch">' + (i + 15) + '</i>'; }).join("") + '</div>')],
+          ["Kipipálás, megjegyzés", [["add","#c2",'<div class="tk" id="tk"><div class="t1"><b>Kirakat rendezése</b><span class="tick" id="tc">✓</span></div><span class="bt" id="nb" style="height:28px;margin-top:6px">💬 Megjegyzés</span></div>'],["cap","Ha kész, <b>pipáld ki</b> a kört — a teendő a <b>📒 Naplóba</b> kerül (alul), 7 napig ott látszik, és <b>↩</b> gombbal visszaállítható."],["click","#tc"],["on","#tc"],["on2","#tk","dn"],["cap","A <b>✎</b> gombbal javíthatod a címet és a megjegyzést, és utólag <b>kiegészítést</b> is írhatsz hozzá (ki írta, mikor)."],["click","#nb"],["add","#tk",'<small>💬 Elek: a téli dekor is kell</small>'],["wait",1400]]]] },
     rendeles:{ t:"Rendelés", ic:"🛒", css:".mx .ri{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#16130f;margin-top:8px;animation:fvPop .35s}.mx .ri b{flex:1}",
       html:'<div class="hd"><div><small>Rendelés</small><h2>Rendelni <i>kell</i></h2></div><span class="bt" id="cp">📋 Lista másolása</span></div><div class="row" style="flex:1"><div class="cd col" style="width:380px"><span class="lb">Mit kell rendelni?</span><div class="row"><span class="ch" id="c1">🛡️ ShieldUp</span><span class="ch">🪟 Üvegfólia</span><span class="ch">📱 Tok</span></div><div class="row" style="flex-wrap:wrap"><span class="ch">125 micron</span><span class="ch" id="m1">150 micron</span><span class="ch">200 micron</span></div><div class="row" style="align-items:center"><span class="lb" style="margin:0">Darab</span><b id="qt" style="font-size:20px">1</b><span class="bt" id="pl">＋</span></div><span class="bt p" id="add">＋ Felírom</span></div>'
         + '<div class="col" style="flex:1"><div class="row"><span class="ch on" id="tn">🛒 Rendelni kell</span><span class="ch" id="to">📦 Megrendelve</span><span class="ch" id="tg">✅ Megjött</span></div><div class="cd" id="ls" style="flex:1"></div></div></div>',
@@ -77060,6 +77252,13 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
   function cap(t, d){ return '<span class="nx-cap" style="--d:' + (d || 1.4) + 's">' + t + '</span>'; }
   var gridFull = cal(35, function(i){ return '<u class="' + (i % 7 === 6 ? "" : ["y","v","b","y","v"][i % 5]) + '"></u>'; });
   var S = {
+    "teendo-2026-12-11":[
+      '<div class="nx-row" style="gap:8px;align-items:flex-start"><div class="nz-c a-up" style="--d:0.1s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #FBAC01"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#FBAC01;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">👥</i><b style="font-size:11px">Közös</b></div><div class="a-pop" style="--d:0.5s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>Rendelés leadása</div><div class="a-pop" style="--d:0.7s;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:10.5px;line-height:1.15">Kirakat</div></div><div class="nz-c a-up" style="--d:0.25s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #a78bfa"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#a78bfa;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">D1</i><b style="font-size:11px">Dolgozó 1</b></div><div class="a-pop" style="--d:0.65s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>ShieldUp feltöltés</div><div class="a-pop" style="--d:0.85s;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:10.5px;line-height:1.15">Leltár</div></div><div class="nz-c a-up" style="--d:0.4s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #60a5fa"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#60a5fa;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">D2</i><b style="font-size:11px">Dolgozó 2</b></div><div class="a-pop" style="--d:0.8s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>Polcok</div></div></div>' + cap("👥 Mindenkinek saját oszlop — a legfontosabb nagyban", 1.4),
+      '<div class="nz-c a-pop" style="width:240px;margin-bottom:34px;padding:12px;border:2px solid #ef4444;background:linear-gradient(160deg,rgba(239,68,68,.22),rgba(239,68,68,.06)) !important;box-shadow:0 0 0 0 rgba(239,68,68,.5)"><span class="a-pop" style="--d:.6s;display:inline-block;padding:3px 8px;border-radius:7px;background:#ef4444;color:#fff;font:900 10px Inter;letter-spacing:.06em">★ FONTOS</span><b style="display:block;font-size:17px;margin-top:6px">Kijelzővédők árazása</b></div>' + F("calc(50% + 70px)", "30px", .3) + cap("❗ A fontos teendő pirosan, legfelül", 1.2),
+      '<div class="nx-row" style="position:relative;flex-direction:column;gap:10px"><div class="nz-c a-pop" style="display:flex;gap:6px;padding:8px"><span class="nz-b" style="background:#FBAC01;color:#1a1200">Ma</span><span class="nz-b">Holnap</span><span class="nz-b">Bármikor</span><span class="nz-b a-glow" style="--d:.6s">📅 dec. 18.</span></div><span class="a-pop" style="--d:1.2s;padding:8px 14px;border-radius:14px;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200;font:800 13px Inter">Húú, ez nagyon specifikus teendő! 🧐</span></div>' + cap("📅 Ma · Holnap · Bármikor — vagy bármelyik nap", 1.8),
+      '<div class="nz-c a-pop" style="width:270px;margin-bottom:34px;padding:12px"><b style="font-size:14px">Kirakat rendezése</b><div class="a-l" style="--d:.5s;font-size:11px;opacity:.75;margin-top:3px">📝 az új tokok előre</div><div class="a-up" style="--d:1.1s;margin-top:8px;padding:6px 8px;border-radius:9px;border:1px solid rgba(96,165,250,.4);background:rgba(96,165,250,.12);font-size:11px;font-weight:700">💬 Dolgozó 1: felét megcsináltam</div></div>' + cap("📝 Megjegyzés, és utólag is hozzá lehet írni", 1.6),
+      '<div class="nz-c a-up" style="width:300px;margin-bottom:34px;padding:10px"><b style="font-size:13px">📒 Napló · elmúlt 7 nap</b><div class="a-l" style="--d:.5s;margin-top:7px;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700"><i style="font-style:normal;width:18px;height:18px;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center">✓</i><span style="flex:1">Rendelés leadása</span><small style="opacity:.6">14:02</small></div><div class="a-l" style="--d:.75s;margin-top:6px;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;opacity:.7"><i style="font-style:normal;width:18px;height:18px;border-radius:50%;background:#555;color:#fff;display:grid;place-items:center">✕</i><s style="flex:1">Régi plakát</s><span class="a-pop" style="--d:1.3s;padding:2px 7px;border-radius:7px;background:rgba(251,172,1,.2);color:#FBAC01">↩</span></div></div>' + cap("📒 Kész és törölt teendők 7 napig — visszaállítható", 1.6)
+    ],
     "csomag-2026-12-10":[
       '<div class="nx-row" style="gap:10px">' + '<div class="nz-c a-pop" style="--d:0.2s;width:96px;height:118px;background:linear-gradient(160deg,#2563eb,#1e3a8a) !important;color:#fff;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:10px"><b style="font-size:12px">GLS</b><b class="a-pop" style="--d:0.6s;font-size:34px;line-height:1">3</b><small style="font-size:10px;font-weight:800">vár a futárra</small></div>' + '<div class="nz-c a-pop" style="--d:0.35s;width:96px;height:118px;background:linear-gradient(160deg,#16a34a,#14532d) !important;color:#fff;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:10px"><b style="font-size:12px">Posta</b><b class="a-pop" style="--d:0.8s;font-size:34px;line-height:1">1</b><small style="font-size:10px;font-weight:800">vár a futárra</small></div>' + '<div class="nz-c a-pop" style="--d:0.5s;width:96px;height:118px;background:linear-gradient(160deg,#dc2626,#7f1d1d) !important;color:#fff;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:10px"><b style="font-size:12px">DPD</b><b class="a-pop" style="--d:0.9s;font-size:34px;line-height:1">2</b><small style="font-size:10px;font-weight:800">vár a futárra</small></div>' + '</div>' + cap("📦 Egy pillantásra: hány csomag vár", 1.4),
       '<div class="nx-row" style="position:relative;flex-direction:column;gap:10px"><div class="nz-c a-pop" style="width:200px;height:96px;background:linear-gradient(160deg,#2563eb,#1e3a8a) !important;color:#fff;border-radius:14px;display:flex;flex-direction:column;justify-content:space-between;padding:10px"><b style="font-size:13px">GLS · 3 csomag</b><span class="nz-b a-pop" style="--d:.5s;align-self:flex-start;background:#fff;color:#1e3a8a">Átadás →</span></div><span class="nz-chip g a-pop" style="--d:1.5s">✓ ÁTADVA · 3 csomag · 14:32</span>' + F("calc(50% - 20px)", "56px", .9) + '</div>' + cap("🚚 Egy kattintás: minden átadva", 1.9),
@@ -77760,6 +77959,295 @@ html:not(.ui-uj) button.ks-wby.need{ color:#b45309 !important; }
 #ksWhoPop .kwp-e{ color:rgba(251,247,239,.6); font-size:13px; padding:6px; }
 #ksWhoPop .kwp-x{ display:flex; gap:6px; margin-top:8px; } #ksWhoPop .kwp-x input{ flex:1; min-width:0; background:#25201a; border:1px solid rgba(255,255,255,.14); border-radius:10px; color:#fbf7ef; padding:8px 10px; font:600 13.5px Inter, sans-serif; outline:0; }
 #ksWhoPop .kwp-ok{ border:0; border-radius:10px; padding:0 14px; background:#FBAC01; color:#1a1200; font-weight:900; cursor:pointer; }
+</style>
+<style id="td7Css">
+/* ===== Teendők v7 (Martin, 2026-12-11) — az elfogadott próba (teendo-vegleges) stílusa, csak új kinézet ===== */
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x), html body :is(#t7,#t7cal,#t7np,#t7log) *{box-sizing:border-box}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x){font:500 14px/1.4 Inter,system-ui,sans-serif;color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log) button{font:inherit;color:inherit;cursor:pointer;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;text-transform:none;letter-spacing:normal;min-height:0;min-width:0}
+html body #t7{display:flex;flex-direction:column;gap:12px;min-height:0}
+html.ui-uj body #todoCard:has(> #t7){background:none !important;border:0 !important;padding:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;overflow:visible !important}
+html body #t7 .ab.shake{animation:t7_shk .4s}
+html body #t7 > .ab, html body #t7 > .logbar{flex:none !important;height:auto !important;min-height:0 !important}
+html body #t7 > .cols{flex:1 1 auto !important;min-height:0}
+html.ui-uj body #tdPage:has(#t7) #tdStats{display:none !important}
+html body :is(#t7,#t7np) button.go, html.ui-uj body.light :is(#t7,#t7np) button.go{background:linear-gradient(160deg,#FFD45C,#FBAC01 60%,#F59E0B) !important;color:#1a1200 !important;opacity:1 !important}
+html body #t7 input{min-width:0}
+@media (max-width:1100px){ html body #t7 .cols{grid-template-columns:repeat(min(var(--n,3),2),minmax(0,1fr))} }
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x){--y:#FBAC01;--bg:#0c0a08;--c:#17140f;--c2:#211c15;--l:rgba(255,255,255,.09);--t:#fbf7ef;--d:rgba(251,247,239,.66);--g:#22c55e;--r:#ef4444}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x){--bg:#f4f0e7;--c:#ffffff;--c2:#fbf8f1;--l:rgba(0,0,0,.11);--t:#15110a;--d:rgba(21,17,10,.62)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .impb{padding:9px 12px;border-radius:10px;border:1px solid var(--l);background:var(--c2);font-weight:800;font-size:13.5px;color:var(--d)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .impb.on{background:rgba(251,172,1,.16);border-color:var(--y);color:var(--y)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .go{padding:10px 16px;border-radius:12px;border:0;background:linear-gradient(160deg,#FFD45C,#FBAC01 60%,#F59E0B);color:#1a1200;font-weight:800;white-space:nowrap;font-size:14.5px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cols{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .col{min-height:0;display:flex;flex-direction:column;border-radius:22px;background:var(--c);border:1px solid var(--l);overflow:hidden;position:relative}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .col::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 20%,transparent),transparent);pointer-events:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px 10px;position:relative}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .av{flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--cc)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch .av{width:46px;height:46px;font-size:16px;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 30%,transparent)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch .nm{flex:1;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch b{font:800 19px Manrope;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch small{color:var(--d);font-size:13px;font-weight:600}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch small .fi{color:var(--y);font-weight:800}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cn{display:flex;gap:6px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cn span{min-width:52px;text-align:center;padding:5px 8px;border-radius:12px;background:var(--c2);border:1px solid var(--l)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cn span b{font:900 20px Inter;display:block;line-height:1.1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cn span i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--d);text-transform:uppercase;letter-spacing:.04em}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cn .ok b{color:var(--g)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(var(--nc,1),minmax(0,1fr));grid-auto-rows:minmax(var(--mx,auto),auto);align-content:start;gap:10px;padding:4px 12px 12px;position:relative}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid:not([data-nc="1"]) .sp2{grid-column:span 2}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid .hero{grid-column:1/-1;grid-row:span 2}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl{--f:var(--fs,16px);position:relative;display:flex;flex-direction:column;gap:calc(var(--f)*.3);padding:calc(var(--f)*.5 + 4px) calc(var(--f)*.55 + 6px);border-radius:calc(var(--f)*.45 + 8px);background:var(--c2);border:1px solid var(--l);min-height:0;overflow:hidden;--i:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .tt{font:800 var(--f)/1.22 Inter;flex:1;overflow-wrap:anywhere;color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .nt{font-size:calc(var(--f)*.5 + 5px);color:var(--d);font-weight:600;line-height:1.3}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .bt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .bt .sp{flex:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .fz,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .who{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt{display:inline-flex;align-items:center;gap:4px;padding:calc(var(--f)*.1 + 1px) calc(var(--f)*.3 + 4px);border-radius:99px;font-size:calc(var(--f)*.42 + 6px);font-weight:800;background:rgba(127,127,127,.16);color:var(--d);white-space:nowrap}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.late{background:rgba(239,68,68,.18);color:#f87171}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.today{background:rgba(251,172,1,.2);color:#e09a00}
+html.ui-uj body:not(.light) :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.today{color:var(--y)}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.late{color:#dc2626}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .fz{display:inline-flex;align-items:center;gap:4px;padding:calc(var(--f)*.1 + 1px) calc(var(--f)*.3 + 4px);border-radius:99px;font-size:calc(var(--f)*.42 + 6px);font-weight:900;background:var(--y);color:#1a1200;letter-spacing:.03em}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .who{display:inline-flex;align-items:center;gap:5px;font-size:calc(var(--f)*.42 + 6px);font-weight:800;color:var(--d)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .who i{width:calc(var(--f)*.6 + 10px);height:calc(var(--f)*.6 + 10px);border-radius:50%;background:var(--cc);color:#fff;display:grid;place-items:center;font:900 calc(var(--f)*.3 + 5px) Inter;font-style:normal}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tools{position:absolute;top:calc(var(--f)*.3 + 2px);right:calc(var(--f)*.3 + 2px);display:flex;gap:2px;opacity:.55}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl:hover .tools{opacity:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tools button{border:0;background:none;padding:3px 5px;border-radius:8px;font-size:calc(var(--f)*.4 + 7px);color:var(--d);line-height:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tools button:hover{background:rgba(127,127,127,.15);color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tools .st.on{color:var(--y);opacity:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp .tools{opacity:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .tt{padding-right:calc(var(--f)*1.6 + 20px)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tl .tt{padding-right:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tools{opacity:0;background:var(--c2);border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tl:hover .tools{opacity:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tl.imp .tools{opacity:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tl.imp:hover .tools{opacity:1}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ck{flex:none;width:calc(var(--f)*1.15 + 12px);height:calc(var(--f)*1.15 + 12px);border-radius:50%;border:2.5px solid rgba(127,127,127,.55);background:none;padding:0;display:grid;place-items:center;transition:background .2s,border-color .2s}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ck svg{width:58%;height:58%;stroke:#04230f;stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ck:hover{border-color:var(--g);background:rgba(34,197,94,.12)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .done .ck{background:var(--g);border-color:var(--g)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .done .ck svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .05s ease}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tt s{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 58%/0 2.5px no-repeat;transition:background-size .35s ease}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .done .tt s{background-size:100% 2.5px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .done .tt{opacity:.55}
+@keyframes t7_okfl{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}100%{box-shadow:0 0 0 14px rgba(34,197,94,0)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.late{border-color:rgba(239,68,68,.55);box-shadow:inset 4px 0 0 var(--r)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp{border:2px solid var(--y);background:linear-gradient(160deg,rgba(251,172,1,.2),rgba(251,172,1,.05) 60%),var(--c2);box-shadow:0 8px 24px -12px rgba(251,172,1,.6)}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp{background:linear-gradient(160deg,rgba(251,172,1,.26),rgba(251,172,1,.08) 60%),#fff}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp.late{box-shadow:inset 5px 0 0 var(--r),0 8px 24px -12px rgba(251,172,1,.6)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,225,130,.3) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .tl.imp::after,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.shine::after{animation:t7_shine 1.2s .6s ease both}
+@keyframes t7_shine{to{transform:translateX(120%)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.hero .tt{font-size:calc(var(--f)*1.45)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.hero .lbl{font:900 calc(var(--f)*.4 + 6px) Inter;letter-spacing:.1em;color:var(--y);text-transform:uppercase}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.hero .lbl{color:#b97800}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .empty{flex:1;display:grid;place-items:center;text-align:center;color:var(--d);font-size:14px;font-weight:600;padding:20px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .empty b{display:block;font-size:44px;margin-bottom:6px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .col,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .hot,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .one{animation:t7_colIn .55s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--k,0)*90ms)}
+@keyframes t7_colIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .tl{animation:t7_tlIn .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--k,0)*90ms + 180ms + var(--i)*40ms)}
+@keyframes t7_tlIn{from{opacity:0;transform:translateY(12px) scale(.95)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .tl.late:not(.imp){animation:t7_tlIn .45s cubic-bezier(.2,.9,.3,1.2) both,t7_shk .5s ease 1.1s}
+@keyframes t7_shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .newit{animation:t7_drop .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes t7_drop{from{opacity:0;transform:translateY(-16px) scale(.94)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .out{animation:t7_out .32s ease forwards}
+@keyframes t7_out{to{opacity:0;transform:scale(.9)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .pop{display:inline-block;animation:t7_pop .45s ease}
+@keyframes t7_pop{40%{transform:scale(1.35)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab{flex:1;min-width:300px;display:flex;gap:8px;align-items:center;padding:7px;border-radius:18px;background:var(--c);border:1px solid rgba(251,172,1,.4);box-shadow:0 10px 30px -18px rgba(251,172,1,.5)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab input{flex:1;min-width:120px;background:transparent;border:0;outline:0;color:var(--t);font:600 16px Inter;padding:9px 10px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab .pen{padding-left:6px;font-size:18px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--c2);border:1px solid var(--l)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .wch,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dch{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:9px;padding:6px 9px;font-weight:800;font-size:13px;color:var(--d);white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .wch i{width:22px;height:22px;border-radius:50%;background:var(--cc);color:#fff;display:grid;place-items:center;font:900 10px Inter;font-style:normal;opacity:.55;transition:opacity .2s,transform .2s}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .wch.on{background:color-mix(in srgb,var(--cc) 22%,transparent);color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .wch.on i{opacity:1;transform:scale(1.1)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dch.on{background:var(--y);color:#1a1200}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dch b{font-weight:400}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .wch:active,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dch:active{transform:scale(.94)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab3{padding:8px 10px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .faces{display:flex}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .face{width:46px;height:46px;border-radius:50%;border:3px solid var(--c);background:var(--cc);color:#fff;font:900 14px Inter;margin-left:-8px;opacity:.45;transition:all .25s cubic-bezier(.2,.9,.3,1.3);position:relative}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .face:first-child{margin-left:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .face.on{opacity:1;transform:scale(1.15);z-index:2;box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 45%,transparent)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .mid3{flex:1;min-width:0;display:flex;flex-direction:column}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .mid3 .to{font-size:11.5px;font-weight:700;color:var(--d);padding:0 10px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .mid3 input{padding:4px 10px 6px}
+@keyframes t7_fade{from{opacity:0}}
+@keyframes t7_mIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ghost{padding:10px 16px;border-radius:12px;border:1px solid var(--l);background:var(--c2);font-weight:800}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .go.round{width:46px;height:46px;border-radius:50%;padding:0;font-size:18px}
+@keyframes t7_pcIn{from{opacity:0;transform:scale(.85)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab-l{font-size:12px;font-weight:800;color:var(--d);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab-r{display:flex;gap:6px;flex-wrap:wrap}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab-end{align-items:center;margin-top:4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab-end .sp{flex:1}
+@media (max-width:760px){html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab{flex-wrap:wrap;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab input{min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab .r1{min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab .r1 input{width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ab .seg{flex-wrap:wrap}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .faces{order:-1}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .calb{border:1px dashed rgba(251,172,1,.55)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .calb.on{border-style:solid!important}
+html body #t7cal{position:fixed;inset:0;z-index:30;pointer-events:none}
+html body #t7cal>*{pointer-events:auto}
+html body #t7cal.cback{background:rgba(0,0,0,.55);display:grid;place-items:center;pointer-events:auto;animation:t7_fade .2s ease}
+html body #t7cal.sheet{place-items:end center}
+html body #t7cal.bout{animation:t7_fadeo .2s ease forwards}
+@keyframes t7_fadeo{to{opacity:0}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cp{background:#1b1712;color:#fbf7ef;border:1px solid rgba(251,172,1,.45);border-radius:22px;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.3);padding:14px;animation:t7_cpIn .28s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes t7_cpIn{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cp.cout{animation:t7_cpOut .2s ease forwards}
+@keyframes t7_cpOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cp.anchored{position:fixed;width:340px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cp.anchored::before{content:"";position:absolute;top:-7px;left:calc(var(--ax,50%) - 7px);width:14px;height:14px;background:#1b1712;border-left:1px solid rgba(251,172,1,.45);border-top:1px solid rgba(251,172,1,.45);transform:rotate(45deg)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmh b{font:800 16px Manrope;}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cnav{width:32px;height:32px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#25201a;font-size:18px;font-weight:800}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cnav:disabled{opacity:.25;cursor:default}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cgr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cgr i{font-style:normal;text-align:center;font-size:11px;font-weight:800;color:rgba(251,247,239,.5);padding:2px 0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cgr i.we{color:#f0a030}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd{position:relative;aspect-ratio:1;border:0;border-radius:11px;background:#25201a;font:700 14px Inter;color:#fbf7ef;transition:background .15s,transform .15s;animation:t7_cdIn .3s ease both;animation-delay:calc(var(--j)*8ms)}
+@keyframes t7_cdIn{from{opacity:0;transform:scale(.8)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd:hover:not(:disabled){background:rgba(251,172,1,.25);transform:scale(1.08)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd.we{color:#f0a030}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd.past{opacity:.22;cursor:default;background:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd.tod{box-shadow:inset 0 0 0 2px var(--y)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd.sel{background:var(--y);color:#1a1200;font-weight:900;transform:scale(1.06)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cd.hol em{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ef4444}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cq{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cq button{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;padding:7px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#25201a}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cq button:hover{border-color:var(--y)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cq b{font-size:13px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cq small{font-size:11px;color:rgba(251,247,239,.55);font-weight:700}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .calok{padding:9px 16px;border-radius:12px;border:0;background:#1a1200;color:#FFD45C;font-weight:900}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .calx{align-self:flex-start;padding:9px 16px;border-radius:12px;border:1px solid rgba(0,0,0,.25);background:rgba(255,255,255,.25);font-weight:800}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lnk{border:0;background:none;color:var(--y);font-weight:800}
+@keyframes t7_shUp{from{transform:translateY(100%)}}
+@keyframes t7_shDn{to{transform:translateY(100%)}}
+@keyframes t7_tn{from{transform:translateX(40px) rotate(4deg);opacity:0}}
+@keyframes t7_tp{from{transform:translateX(-40px) rotate(-4deg);opacity:0}}
+html body .t7x.funb{position:fixed;z-index:40;padding:10px 16px;border-radius:16px;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200;font:800 14.5px Inter;box-shadow:0 14px 30px -10px rgba(251,172,1,.7);white-space:nowrap;animation:t7_funIn .45s cubic-bezier(.2,.9,.3,1.5) both;pointer-events:none}
+html body .t7x.funb::before{content:"";position:absolute;top:-6px;left:50%;margin-left:-6px;width:12px;height:12px;background:#FFD45C;transform:rotate(45deg)}
+html body .t7x.funb span{position:relative}
+html body .t7x.funb.go{animation:t7_funOut .35s ease forwards}
+@keyframes t7_funIn{from{opacity:0;transform:translateY(-10px) scale(.6) rotate(-4deg)}}
+@keyframes t7_funOut{to{opacity:0;transform:translateY(-6px) scale(.9)}}
+html body .t7x.spk{position:fixed;z-index:41;font-style:normal;font-size:16px;pointer-events:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x){--rd:#ef4444;--rd2:#dc2626;--or:#f59e0b}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.late{border-color:rgba(245,158,11,.55);box-shadow:inset 4px 0 0 var(--or)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.late{background:rgba(245,158,11,.18)!important;color:#fbbf24!important}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .dt.late{color:#b45309!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp{border:2px solid var(--rd)!important;background:linear-gradient(150deg,rgba(239,68,68,.30),rgba(239,68,68,.08) 55%,rgba(239,68,68,.02)),var(--c2)!important;box-shadow:0 0 0 1px rgba(239,68,68,.25),0 12px 34px -12px rgba(239,68,68,.75)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp.late{box-shadow:inset 5px 0 0 var(--or),0 0 0 1px rgba(239,68,68,.25),0 12px 34px -12px rgba(239,68,68,.75)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp::after{background:linear-gradient(105deg,transparent 35%,rgba(255,150,150,.35) 50%,transparent 65%)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp::before{content:"FONTOS";position:absolute;top:13px;right:-30px;width:110px;padding:3px 0;text-align:center;transform:rotate(35deg);background:linear-gradient(90deg,var(--rd2),var(--rd));color:#fff;font:900 10px Inter;letter-spacing:.12em;box-shadow:0 3px 10px rgba(0,0,0,.35);z-index:1;pointer-events:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp .tools{right:calc(var(--f)*.3 + 46px)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .fz{background:linear-gradient(160deg,#f87171,var(--rd2))!important;color:#fff!important;box-shadow:0 4px 12px -4px rgba(239,68,68,.8)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tools .st.on{color:var(--rd)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp .tt{color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.hero.imp .lbl{color:#fca5a5!important}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.hero.imp .lbl{color:var(--rd2)!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .an .tl.imp{animation:t7_tlIn .45s cubic-bezier(.2,.9,.3,1.2) both,t7_impGlow 1.4s ease calc(var(--k,0)*90ms + 700ms)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.shine{animation:t7_impPop .5s cubic-bezier(.2,.9,.3,1.4),t7_impGlow 1.4s ease .2s}
+@keyframes t7_impGlow{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7),0 12px 34px -12px rgba(239,68,68,.75)}70%{box-shadow:0 0 0 14px rgba(239,68,68,0),0 12px 34px -12px rgba(239,68,68,.75)}100%{box-shadow:0 0 0 1px rgba(239,68,68,.25),0 12px 34px -12px rgba(239,68,68,.75)}}
+@keyframes t7_impPop{40%{transform:scale(1.04)}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .impb.on{background:rgba(239,68,68,.18)!important;border-color:var(--rd)!important;color:#f87171!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .ch small .fi{color:#f87171!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid.sm .tl.imp::before{top:7px;right:-34px;font-size:8px;padding:2px 0}
+html.ui-uj body.light :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl.imp{background:linear-gradient(150deg,rgba(239,68,68,.16),rgba(239,68,68,.04) 60%),#fff!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .mid3 .an3{font:600 13px Inter!important;padding:2px 10px 4px!important;color:var(--d)!important;border-top:1px dashed var(--l)!important;margin-top:2px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .mid3 #ai{font-weight:800!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .tl .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmx{display:flex;align-items:center;gap:6px;max-width:100%;border:1px solid rgba(96,165,250,.35);background:rgba(96,165,250,.1);border-radius:10px;padding:3px 8px;font-size:calc(var(--f)*.42 + 6px);color:var(--d);text-align:left;align-self:flex-start}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmx b{color:#93c5fd;flex:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cmx:hover{border-color:#60a5fa;color:var(--t)}
+html body #t7np{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.6);display:grid;place-items:center;animation:t7_fade .2s ease}
+html body #t7np.npout{animation:t7_fadeo .2s ease forwards}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npb{width:min(560px,94vw);max-height:92vh;display:flex;flex-direction:column;gap:6px;background:#1b1712;color:#fbf7ef;border:1px solid rgba(251,172,1,.4);border-top:4px solid var(--cc);border-radius:22px;padding:16px 18px 18px;box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npb.npin{animation:t7_mIn .32s cubic-bezier(.2,.9,.3,1.2)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .nph{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .nph .av{width:42px;height:42px;font-size:14px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .nph small{display:block;color:rgba(251,247,239,.6);font-weight:700;font-size:12.5px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .nph b{font:800 19px Manrope}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npimp{color:#f87171!important;font:900 11.5px Inter!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npx{margin-left:auto;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#25201a}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:rgba(251,247,239,.55);margin-top:6px;display:flex;gap:8px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npl span{color:var(--y);text-transform:none;letter-spacing:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npi{width:100%;background:#25201a;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#fbf7ef;font:600 15px Inter;padding:10px 12px;outline:0;resize:vertical}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npi:focus{border-color:var(--y)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) #npT{font:800 17px Inter}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npc{display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;padding:2px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border-radius:14px;background:#25201a;border:1px solid rgba(255,255,255,.07)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cc);color:#fff;display:grid;place-items:center;font:900 11px Inter;font-style:normal}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm small{color:rgba(251,247,239,.55);font-size:12px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm small b{color:#fbf7ef}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm p{margin:2px 0 0;font-weight:600;font-size:14.5px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npm.npnew{animation:t7_drop .45s cubic-bezier(.2,.9,.3,1.3) both;border-color:rgba(96,165,250,.5)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npe{color:rgba(251,247,239,.5);font-size:13px;font-style:italic;padding:8px 4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npa{display:flex;gap:8px;align-items:center;margin-top:4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npa .npi{flex:1;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npwho{display:flex;gap:4px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npwho button{width:34px;height:34px;border-radius:50%;border:2px solid transparent;background:var(--cc);color:#fff;font:900 11px Inter;opacity:.4}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npwho button.on{opacity:1;border-color:#fff}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npf{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media (max-width:760px){html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npa{flex-wrap:wrap}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .npa .npi{flex-basis:100%;order:-1}}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar{flex:none;display:flex;align-items:center;gap:10px;padding:9px 12px 9px 14px;border-radius:16px;background:var(--c);border:1px solid var(--l);min-width:0;white-space:nowrap;overflow:hidden}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar .lbi{font-size:18px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar>b{font:800 15px Manrope}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lbs{font-size:13px;color:var(--d);overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lbs b{color:var(--g)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lbs i{color:var(--t)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lbs.dim{flex:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lbo{flex:none;padding:7px 14px;border-radius:99px;border:1px solid rgba(251,172,1,.45);background:rgba(251,172,1,.12);color:var(--y);font-weight:800;font-size:13px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar.lgfl{animation:t7_lgfl .8s ease}
+@keyframes t7_lgfl{30%{border-color:var(--g);box-shadow:0 0 0 4px rgba(34,197,94,.25)}}
+html body #t7log{position:fixed;inset:0;z-index:33;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+html body #t7log.lgin{animation:t7_fade .2s ease}
+html body #t7log.lgin .lgp{animation:t7_shUp .35s cubic-bezier(.2,.9,.3,1.05)}
+html body #t7log.lgout{animation:t7_fadeo .2s ease forwards}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgp{width:min(1100px,100vw);height:min(72vh,680px);display:flex;flex-direction:column;background:#1b1712;color:#fbf7ef;border:1px solid rgba(251,172,1,.35);border-bottom:0;border-radius:24px 24px 0 0;padding:16px 18px 0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.8)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgh{display:flex;align-items:flex-start;gap:10px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgh b{font:800 20px Manrope;display:block}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgh small{color:rgba(251,247,239,.6);font-size:13px;font-weight:600}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf .seg{background:#25201a;border-color:rgba(255,255,255,.1)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf .wch,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf .dch{color:rgba(251,247,239,.65)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf .wch.on{color:#fbf7ef}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgf .wch span{display:inline!important}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgl{flex:1;min-height:0;overflow:auto;padding-bottom:16px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgd{margin-top:10px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgdh{position:sticky;top:0;z-index:1;display:flex;align-items:baseline;gap:10px;padding:6px 2px;background:#1b1712}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgdh b{font:800 15px Manrope;color:var(--y)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgdh span{color:rgba(251,247,239,.6);font-size:13px;font-weight:600}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgdh em{margin-left:auto;font-style:normal;font-size:12px;color:rgba(251,247,239,.45);font-weight:700}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgr{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:6px;border-radius:14px;background:#221d17;border:1px solid rgba(255,255,255,.07)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--g)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgr.del .lgic{background:#57534e}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgr.del .lgt{text-decoration:line-through;opacity:.6}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgm{flex:1;min-width:0}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgt{font-weight:800;font-size:15px;color:#fbf7ef;--f:14px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgt .fz{font-size:10.5px;padding:2px 7px;vertical-align:2px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgs{display:flex;gap:12px;flex-wrap:wrap;margin-top:3px;font-size:12.5px;color:rgba(251,247,239,.6);font-weight:600}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgs .who{font-size:12.5px;color:rgba(251,247,239,.7)}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgs .who i{width:18px;height:18px;font-size:8px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgw{flex:none;text-align:right;font-size:12px;color:rgba(251,247,239,.55);font-weight:700}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgw b{color:#fbf7ef;font-size:14px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgw small{display:block;font-size:12px}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgu{flex:none;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:#25201a;font-size:15px;opacity:.6}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgu:hover{opacity:1;border-color:var(--y)}
+@media (max-width:760px){html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar .lbs.dim,html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .logbar .lbs i{display:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgw small{display:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgp{height:82vh;padding:14px 12px 0}}
+@media (max-width:760px){html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cols{grid-template-columns:1fr;flex:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .col{flex:none}
+html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid{overflow:visible;flex:none}}
 </style>
 </body>
 </html>
