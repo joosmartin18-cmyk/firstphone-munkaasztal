@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-123912";</script>
+<script>window.FP_BUILD="20261210-124929";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -29501,6 +29501,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .wt2-set label{ display:flex; flex-direction:
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-set label.ax-wtoff{ flex-direction:row; align-items:center; text-transform:none; letter-spacing:0; font-size:12.5px; font-weight:600; color:var(--utx); }
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-set small{ flex-basis:100%; font-size:12px; color:var(--ufaint); }
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-set .ax-in{ min-width:150px; }
+html body #fcAdmin#fcAdmin#fcAdmin .wt2-sub{ display:inline-block; margin-top:4px; padding:3px 9px; border-radius:99px; font-style:normal; font-size:11.5px; font-weight:800; color:#9bbcff; background:rgba(79,140,255,.14); border:1px solid rgba(79,140,255,.35); }
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-ps{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-p{ padding:12px 14px; border-radius:16px; background:rgba(255,255,255,.035); border:1px solid var(--u4); border-left:4px solid var(--h); }
 html body #fcAdmin#fcAdmin#fcAdmin .wt2-p.r{ border-color:rgba(255,107,107,.5); border-left-color:#FF6B6B; background:rgba(255,107,107,.06); }
@@ -30790,14 +30791,28 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
       }
       /* túllépők száma (az irányítópultnak) */
       function wtRows(L, Y, Mo){ const C = wtCfg(), today = dKey(new Date()), rows = [];
+        /* helyettesítés (Martin, 2026-12-11): ha egy dolgozó MÁSIK boltban helyettesített, az ott ledolgozott idő a saját munkaidejébe számít (csak itt, az admin összesítőben) */
+        const fold = t=> String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+        const ALL = (typeof list !== "undefined" && Array.isArray(list) && list.length) ? list : L, SUBM = new Map();
+        const sidOf = xs=> String(((stOf(xs) || {}).settings || {}).storeId || "");
+        const shopFor = f=>{ if(!f) return null; if(f.s){ const t = ALL.find(xs=> sidOf(xs) === f.s); if(t) return t; } const l = fold(f.l); if(!l) return null; return ALL.find(xs=>{ const se = (stOf(xs) || {}).settings || {}; return fold(se.location) === l || fold((se.location || "") + " " + (se.placeDetail || "")) === l || fold(shortN(xs)) === l; }) || null; };
+        { const mons = new Set(); L.forEach(x=>{ const E0 = ((stOf(x).settings || {}).employees || []); E0.forEach(e=>{ const P = wtPerson(C, x.uid, e.id), K = Math.max(1, P.k), m0 = Mo - ((Mo - 1) % K); for(let i = 0; i < K; i++) if(m0 + i <= 12) mons.add(m0 + i); }); }); if(!mons.size) mons.add(Mo);
+          ALL.forEach(xs=>{ const st = stOf(xs), SB = (st && st.subs) || {};
+            Object.keys(SB).forEach(k=>{ if(+k.slice(0, 4) !== Y || !mons.has(+k.slice(5, 7))) return; const arr = Array.isArray(SB[k]) ? SB[k] : []; if(!arr.some(sb=> sb && sb.name && sb.from)) return;
+              const sd = schDay(st, k); if(sd.closed || sd.hol) return;
+              arr.forEach(sb=>{ if(!sb || !sb.name || !sb.from) return; const t = shopFor(sb.from); if(!t || t.uid === xs.uid) return;
+                const pp = sd.people.find(p=> p.sub && p.id === "sub:" + sb.name); if(!pp) return;
+                const key = t.uid + "|" + fold(sb.name); if(!SUBM.has(key)) SUBM.set(key, []);
+                SUBM.get(key).push({ k, m:+k.slice(5, 7), mn:pp.to - pp.from, part:pp.part, shop:shortN(xs) }); }); }); }); }
         L.forEach(x=>{ const st = stOf(x), E = ((st.settings || {}).employees || []).filter(e=> e.name);
           E.forEach(e=>{ const P = wtPerson(C, x.uid, e.id), K = Math.max(1, P.k), m0 = Mo - ((Mo - 1) % K), months = Array.from({ length:K }, (_, i)=> m0 + i).filter(m=> m <= 12);
             let mm = 0, mp = 0, days = 0;
             months.forEach(m=>{ const n = new Date(Y, m, 0).getDate();
               for(let d = 1; d <= n; d++){ const k = `${Y}-${p2(m)}-${p2(d)}`, sd = schDay(st, k); if(sd.closed || sd.hol) continue;
                 sd.people.filter(pp=> !pp.sub && pp.id === e.id).forEach(pp=>{ let mn = pp.to - pp.from; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(m === Mo){ mm += mn; days += pp.part === "full" ? 1 : .5; } }); } });
+            const sub = { d:0, mn:0, shops:[] }; (SUBM.get(x.uid + "|" + fold(e.name)) || []).forEach(s=>{ if(!months.includes(s.m)) return; let mn = s.mn; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(s.m === Mo){ mm += mn; const dd = s.part === "full" ? 1 : .5; days += dd; sub.d += dd; sub.mn += mn; if(!sub.shops.includes(s.shop)) sub.shops.push(s.shop); } });
             const expOf = m=> P.fix || wtDays(Y, m) * P.d, exp = months.reduce((a, m)=> a + expOf(m), 0), diff = mp / 60 - exp;
-            rows.push({ x, e, P, K, months, hM:mm / 60, hP:mp / 60, exp, expM:expOf(Mo), diff, days }); }); });
+            rows.push({ x, e, P, K, months, hM:mm / 60, hP:mp / 60, exp, expM:expOf(Mo), diff, days, sub }); }); });
         return rows; }
       const wtBadNow = ()=>{ try{ const n = new Date(); return wtRows(list, n.getFullYear(), n.getMonth() + 1).filter(r=> !r.P.off && r.diff > 0.01).length; }catch(e){ return 0; } };
       let wtYearOpen = false, wtOnlyBad = false;
@@ -30835,7 +30850,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             const pM = r.expM ? Math.min(130, r.hM / r.expM * 100) : 0, pP = r.exp ? Math.min(130, r.hP / r.exp * 100) : 0;
             return `<div class="wt2-p ${cls}" style="--h:${esc(r.e.hex || "#7b8cff")}">
               <div class="wt2-n"><i></i><b>${esc(r.e.name)}</b><span class="ax-b ${cls === "dim" ? "" : cls}">${cls === "r" ? "⚠ " : cls === "g" ? "✓ " : ""}${lbl}</span></div>
-              <div class="wt2-h"><div class="wt2-big"><b>${fH(r.hM)}</b><span>/ ${fH(r.expM)} óra</span><small>${HU_M[Mo - 1]} · ${String(r.days).replace(".", ",")} nap beosztva</small></div>
+              <div class="wt2-h"><div class="wt2-big"><b>${fH(r.hM)}</b><span>/ ${fH(r.expM)} óra</span><small>${HU_M[Mo - 1]} · ${String(r.days).replace(".", ",")} nap beosztva</small>${r.sub && r.sub.d ? `<em class="wt2-sub" title="Más boltban helyettesített — beleszámít a munkaidejébe">Helyettesítés: ${String(r.sub.d).replace(".", ",")} nap · ${fH(r.sub.mn / 60)} óra · ${esc(r.sub.shops.join(", "))}</em>` : ""}</div>
                 <div class="wt2-bars"><div class="wt2-bar" title="${HU_M[Mo - 1]}: ${fH(r.hM)} / ${fH(r.expM)} óra"><i style="width:${Math.min(100, pM)}%"></i>${pM > 100 ? `<u style="width:${Math.min(30, pM - 100)}%"></u>` : ""}</div>
                   ${r.months.length > 1 ? `<div class="wt2-bar k" title="Keret (${lblOf(r.months)}): ${fH(r.hP)} / ${fH(r.exp)} óra"><i style="width:${Math.min(100, pP)}%"></i></div><small class="wt2-k">Keret ${lblOf(r.months)}: <b>${fH(r.hP)}</b> / ${fH(r.exp)} óra</small>` : ""}</div>
                 <button type="button" class="wt2-cog${OPN.has(ok2) ? " on" : ""}" data-wtop="${esc(ok2)}" title="Egyéni beállítás">⚙</button></div>
