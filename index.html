@@ -25496,12 +25496,18 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-103417";</script>
+<script>window.FP_BUILD="20261210-111450";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
 window.fpBrkLen=function(){var n=window.fpBrkMin();return n%60?n+" perc":(n/60)+" óra";};
 window.fpHolLbl=function(hn){return hn==="Zárva"?"ZÁRVA":hn==="Szabadság"?"SZABADSÁG":"ÜNNEP";};
+/* naptár-jelvény: Ünnep (piros) · Zárva (szürke, lakat) · Szabadság (kék, napernyő) külön (Martin, 2026-12-11) */
+window.fpHolBadge=function(el,hn){var L=fpHolLbl(hn),e=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
+  el.className="badge unnep"+(L==="ZÁRVA"?" hz-zarva":L==="SZABADSÁG"?" hz-szab":"");
+  if(L==="ZÁRVA"){el.innerHTML='<span class="hz-ic">🔒</span>ZÁRVA<small class="hn">a bolt zárva</small>';el.title="🔒 Zárva";}
+  else if(L==="SZABADSÁG"){el.innerHTML='<span class="hz-ic">🏖️</span>SZABADSÁG<small class="hn">nincs nyitás</small>';el.title="🏖️ Szabadság";}
+  else{el.innerHTML='<span class="hz-ic">🎉</span>ÜNNEP'+(hn?'<small class="hn">'+e(hn)+'</small>':"");if(hn)el.title="🎉 "+hn;}};
 window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet":"";};
 </script>
 <script>
@@ -30997,7 +31003,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             const nl = Math.max(1, lanes.length), hh = nl * 36 + 8;
             const band = sd.open != null && !sd.hol ? `<div class="ax-tlo" style="left:${pc(sd.open)}%;width:${pc(sd.close) - pc(sd.open)}%">${st2 === "empty" ? `<span>📭 Nincs beosztva</span>` : ""}</div>` : "";
             const bars = put.map(({ pp, i })=>{ const tg = pp.part === "am" ? "DE" : pp.part === "pm" ? "DU" : ""; return `<div class="ax-tlb${pp.sub ? " sub" : ""}" style="--h:${pp.hex};left:calc(${pc(pp.from)}% + 2px);width:calc(${pc(pp.to) - pc(pp.from)}% - 4px);top:${4 + i * 36}px" title="${esc(pp.name)} — ${PART_T[pp.part]} ${fromM(pp.from)}–${fromM(pp.to)}${pp.sub ? " (helyettes)" : ""}"><b>${esc(pp.name)}</b><small>${tg ? `<i>${tg}</i>` : ""}${tShort(fromM(pp.from))}–${tShort(fromM(pp.to))}</small></div>`; }).join("");
-            const msg = st2 === "closed" ? `<span class="ax-tlm">${sd.hol ? "🎉 Ünnep" + (sd.hn ? " — " + esc(sd.hn) : "") : "🔒 Zárva"}</span>` : "";
+            const msg = st2 === "closed" ? `<span class="ax-tlm">${sd.hol ? (sd.hn === "Zárva" ? "🔒 Zárva" : sd.hn === "Szabadság" ? "🏖️ Szabadság" : "🎉 Ünnep" + (sd.hn ? " — " + esc(sd.hn) : "")) : "🔒 Zárva"}</span>` : "";
             return `<div class="ax-tlr ${st2}${sd.adm ? " adm" : ""}"><button type="button" class="ax-tln" data-uid="${esc(x.uid)}">${axAv(x)}<span><b>${esc(shortN(x))}</b><small>${sd.adm ? "👑 admin · " : ""}${sd.hol ? "🎉 ünnep" : sd.closed ? "🔒 zárva" : st2 === "empty" ? "⚠ nincs beosztva · " + fromM(sd.open) + "–" + fromM(sd.close) : "🕘 " + fromM(sd.open) + "–" + fromM(sd.close)}</small></span>${sd.people.length ? `<em>${sd.people.length} fő</em>` : ""}</button>
               <div class="ax-tlt" style="--n:${h1 - h0};height:${hh}px">${band}${bars}${msg}${showNow ? `<i class="ax-tlnow" style="left:${pc(nowM)}%"></i>` : ""}</div></div>`; }).join("");
           const ticks = Array.from({ length:h1 - h0 + 1 }, (_, i)=> `<i style="left:${pc((h0 + i) * 60)}%">${h0 + i}:00</i>`).join("") + (showNow ? `<i class="now" style="left:${pc(nowM)}%">${fromM(nowM)}</i>` : "");
@@ -31008,7 +31014,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           const dcards = RS.map(({ x, sd, st2 })=>{
             const op = sd.open != null && !sd.hol && !sd.closed, oc = op ? `${fromM(sd.open)}–${fromM(sd.close)}` : "";
             const nowIn = isToday && op ? sd.people.filter(pp=> nowM >= pp.from && nowM < pp.to) : [];
-            const stTxt = st2 === "closed" ? (sd.hol ? "Ünnep" + (sd.hn ? " · " + esc(sd.hn) : "") : "Zárva") : st2 === "empty" ? "Nincs beosztva" : isToday ? (nowM < sd.open ? "Még nem nyitott" : nowM >= sd.close ? "Bezárt" : nowIn.length ? "Nyitva · bent: " + nowIn.map(pp=> esc(fnmD(pp.name))).join(", ") : "Nyitva · most senki") : `${sd.people.length} fő`;
+            const stTxt = st2 === "closed" ? (sd.hol ? (sd.hn === "Zárva" ? "Zárva" : sd.hn === "Szabadság" ? "Szabadság" : "Ünnep" + (sd.hn ? " · " + esc(sd.hn) : "")) : "Zárva") : st2 === "empty" ? "Nincs beosztva" : isToday ? (nowM < sd.open ? "Még nem nyitott" : nowM >= sd.close ? "Bezárt" : nowIn.length ? "Nyitva · bent: " + nowIn.map(pp=> esc(fnmD(pp.name))).join(", ") : "Nyitva · most senki") : `${sd.people.length} fő`;
             const bar = op ? (()=>{ const sp = sd.close - sd.open || 1, P = v=> Math.max(0, Math.min(100, (v - sd.open) / sp * 100));
               const segs = sd.people.map(pp=> `<i style="--h:${esc(pp.hex)};left:${P(pp.from)}%;width:${P(pp.to) - P(pp.from)}%" title="${esc(pp.name)} ${fromM(pp.from)}–${fromM(pp.to)}"></i>`).join("");
               return `<div class="nd-bar">${segs}${isToday && nowM > sd.open && nowM < sd.close ? `<b style="left:${P(nowM)}%"></b>` : ""}</div><div class="nd-ax"><span>${fromM(sd.open)}</span><span>${fromM(sd.close)}</span></div>`; })() : "";
@@ -60248,7 +60254,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         cell.classList.add(key===justSetKey ? "just-set" : "still");
         if(key===justSetKey){
           let fc = "rgba(160,160,170,.35)";
-          if(pa && pa.kind==="unnep") fc = "rgba(226,88,90,.5)";
+          if(pa && pa.kind==="unnep"){ const L = fpHolLbl(holName(key, a)); fc = L === "ZÁRVA" ? "rgba(148,163,184,.55)" : L === "SZABADSÁG" ? "rgba(56,189,248,.55)" : "rgba(226,88,90,.5)"; }
           else if(pa && (pa.kind==="split" || pa.kind==="multi")) fc = "rgba(217,173,70,.5)";
           else if(pa && pa.kind==="full" && personById(pa.p)) fc = rgba(personById(pa.p).hex, .55);
           cell.style.setProperty("--flash", fc);
@@ -60275,7 +60281,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         const B = pa && pa.kind==="split" ? personById(pa.pm) : null;
         const F = pa && pa.kind==="full" ? personById(pa.p) : null;
         if(pa && pa.kind==="unnep"){
-          { const hn = holName(key, a); badgeWrap.className = "badge unnep"; badgeWrap.innerHTML = "ÜNNEP" + (hn ? `<small class="hn">${esc(hn)}</small>` : ""); if(hn) badgeWrap.title = "🎉 " + hn; }
+          { const hn = holName(key, a); fpHolBadge(badgeWrap, hn); }
         } else if(dt && pa && pa.kind==="multi"){
           const ppl = dayPeople(pa).map(x=> Object.assign({ P:personById(x.id) }, x)).filter(x=> x.P);
           const order = { full:0, am:1, pm:2 };
@@ -60311,7 +60317,7 @@ if(window.parent && window.parent !== window) document.documentElement.classList
         const part = P ? personPart(P.id, a, key) : null;
         badgeWrap.className = "badge empty";
         badgeWrap.style.fontSize = "9px";
-        if(part && part.holiday){ const hn = holName(key, a); badgeWrap.className = "badge unnep"; badgeWrap.innerHTML = "ÜNNEP" + (hn ? `<small class="hn">${esc(hn)}</small>` : ""); }
+        if(part && part.holiday){ const hn = holName(key, a); fpHolBadge(badgeWrap, hn); }
         else if(part){
           badgeWrap.className = "badge";
           badgeFill(badgeWrap, P.hex);
@@ -76224,7 +76230,7 @@ html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light .ax-pane[data-pane="dash"].o
     var nowM = new Date().getHours() * 60 + new Date().getMinutes(), open = 0, miss = 0;
     var rows = L.slice().sort(function(a, b){ return A.shortN(a).localeCompare(A.shortN(b), "hu"); }).map(function(x, i){ var sd = A.schDay(A.stOf(x), today), nm = A.shortN(x), ini = nm.split(/\s+/).map(function(s){ return s[0]; }).join("").slice(0, 2).toUpperCase();
       var h = 0; for(var j = 0; j < nm.length; j++) h = (h * 31 + nm.charCodeAt(j)) % 360;
-      var who; if(sd.closed || sd.hol){ who = '<span class="cl">' + (sd.hol ? "Ünnep" : "Ma zárva") + '</span>'; } else { open++; if(!sd.people.length){ miss++; who = '<span class="no">Nincs beosztva</span>'; } else who = sd.people.map(function(pp){ var inn = nowM >= pp.from && nowM < pp.to; return '<span class="' + (inn ? "in" : "") + '" style="--h:' + esc(pp.hex) + '"><i>' + esc(String(pp.name).split(/\s+/).map(function(s){ return s[0]; }).join("").slice(0, 2)) + '</i>' + esc(pp.name) + '</span>'; }).join(""); }
+      var who; if(sd.closed || sd.hol){ who = '<span class="cl">' + (sd.hol ? (sd.hn === "Zárva" ? "Ma zárva" : sd.hn === "Szabadság" ? "Szabadság" : "Ünnep") : "Ma zárva") + '</span>'; } else { open++; if(!sd.people.length){ miss++; who = '<span class="no">Nincs beosztva</span>'; } else who = sd.people.map(function(pp){ var inn = nowM >= pp.from && nowM < pp.to; return '<span class="' + (inn ? "in" : "") + '" style="--h:' + esc(pp.hex) + '"><i>' + esc(String(pp.name).split(/\s+/).map(function(s){ return s[0]; }).join("").slice(0, 2)) + '</i>' + esc(pp.name) + '</span>'; }).join(""); }
       var oc = sd.open != null && !sd.closed ? Math.floor(sd.open / 60) + ":" + p2(sd.open % 60) + "–" + Math.floor(sd.close / 60) + ":" + p2(sd.close % 60) : "";
       return '<div class="d4-row" style="--i:' + i + '"><span class="av" style="background:hsl(' + h + ' 62% 55%)">' + esc(ini) + '</span><div class="nm"><b>' + esc(nm) + '</b><small>' + (oc || "—") + '</small></div><div class="who">' + who + '</div></div>'; }).join("");
     var sig = [act, pk, sx, aK[0], wK[0], tK[0], rows.length, Math.floor(nowM / 5)].join("|"); if(sig === last && p.querySelector(".d4-big")) return; var first = !p.querySelector(".d4-big"); last = sig;
@@ -78248,6 +78254,15 @@ html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .lgp{height:82vh;padding:14px 12px 0
 @media (max-width:760px){html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .cols{grid-template-columns:1fr;flex:none}
 html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .col{flex:none}
 html body :is(#t7,#t7cal,#t7np,#t7log,.t7x) .grid{overflow:visible;flex:none}}
+</style>
+<style id="holKindCss">
+/* Ünnep / Zárva / Szabadság külön szín a naptárban (mindkét kinézet) */
+html body #calGrid .badge.unnep .hz-ic{ margin-right:5px; font-size:1.05em; }
+html:not(.zz) body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-zarva:not(.empty):not(.split){ background:linear-gradient(160deg,#475569,#334155) !important; border-color:#64748b !important; color:#f1f5f9 !important; }
+html:not(.zz) body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab:not(.empty):not(.split){ background:linear-gradient(160deg,#0ea5e9,#0369a1) !important; border-color:#38bdf8 !important; color:#f0f9ff !important; }
+html body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-zarva .hn, html body #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab .hn{ color:inherit !important; opacity:.85; }
+html.ui-uj:not(.zz) body.light #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-zarva:not(.empty):not(.split){ background:#e2e8f0 !important; color:#1e293b !important; border-color:#94a3b8 !important; }
+html.ui-uj:not(.zz) body.light #calGrid#calGrid#calGrid .day-cell .badge.unnep.hz-szab:not(.empty):not(.split){ background:#e0f2fe !important; color:#075985 !important; border-color:#38bdf8 !important; }
 </style>
 </body>
 </html>
