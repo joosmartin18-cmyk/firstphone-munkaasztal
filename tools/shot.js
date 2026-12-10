@@ -39,6 +39,13 @@ const { chromium } = require('playwright');
   // SCHX='{"2026-12-04":{"type":"split","am":"a","pm":"b"}}': a beosztás egyes napjainak felülírása
   // SUBS='{"2026-12-10":[{"name":"Helyettes Hanna","part":"full","forId":"a"}]}': helyettesítések
   if (process.env.SUBS) await ctx.addInitScript(x => { if (sessionStorage.sb) return; sessionStorage.sb = 1; const k = 'firstphone_beosztas_tervezo_v2', s = JSON.parse(localStorage.getItem(k)); s.subs = Object.assign(s.subs || {}, JSON.parse(x)); localStorage.setItem(k, JSON.stringify(s)); }, process.env.SUBS);
+  // CS=1 → kitalált csomagok (Csomag oldal próbája); CS=big → sok váró csomag (kétjegyű számok)
+  if (process.env.CS) await ctx.addInitScript(big => { if (sessionStorage.cs) return; sessionStorage.cs = 1; const d = new Date(), f = k => { const x = new Date(d); x.setDate(x.getDate() - k); return x.toISOString().slice(0, 10); }, N = ['Teszt Elek', 'Minta Béla', 'Próba Panna'], it = [];
+    const add = (code, car, k, t, ib, ok, ot, ob) => it.push({ id: 'c' + it.length, code, car, inAt: f(k), inT: t, inBy: N[ib] || '', outAt: ok == null ? '' : f(ok), outT: ot || '', by: ob == null ? '' : N[ob] });
+    add('3383741939071', 'gls', 0, '08:52', 0, 0, '11:20', 1); add('CB123456789HU', 'mpl', 0, '09:05', 0, 0, '10:40', 0); add('3383789542916', 'gls', 0, '09:14', 1); add('01559912345678', 'dpd', 0, '09:31', 0); add('3383783045210', 'gls', 0, '10:02', 0); add('RB55012384HU', 'mpl', 0, '10:18', 1);
+    add('3383727505051', 'gls', 1, '16:47', 2); add('3383759654541', 'gls', 1, '11:33', 0, 1, '15:02', 2); add('01559900011122', 'dpd', 1, '12:06', 1, 1, '13:15', 1); add('CB998877665HU', 'mpl', 2, '12:40', 2, 1, '10:05', 0); add('3383791056775', 'gls', 4, '13:02', 0, 4, '15:40', 1); add('X7Q2', '?', 3, '10:00', 2);
+    if (big) for (let i = 0; i < (big === 'big' ? 23 : 0); i++) add('33837' + (1e7 + i), 'gls', 0, '12:00', i % 3);
+    localStorage.setItem('firstphone_csomag', JSON.stringify({ items: it, learn: {}, lastBy: '', imp2026: true })); }, process.env.CS);
   if (process.env.SCHX) await ctx.addInitScript(x => { if (sessionStorage.sx) return; sessionStorage.sx = 1; const k = 'firstphone_beosztas_tervezo_v2', s = JSON.parse(localStorage.getItem(k)); Object.assign(s.schedule, JSON.parse(x)); localStorage.setItem(k, JSON.stringify(s)); }, process.env.SCHX);
   if (process.env.NOW && ctx.clock) await ctx.clock.install({ time: new Date(process.env.NOW) });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
