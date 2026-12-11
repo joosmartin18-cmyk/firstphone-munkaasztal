@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261210-194457";</script>
+<script>window.FP_BUILD="20261211-101036";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -67858,6 +67858,17 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   }
 
   /* havi beosztás (mindenki egy lapon): a Munkaasztal sötét, modern stílusában — a napokban teljes névvel és idővel, jól olvasható méretben */
+  /* 2026-12-11 (Szombathely: fekete PDF) — gyenge gépen a 8K-s vászon nem fér a memóriába, és a kép fekete lesz.
+     fpDocS(): egyszer kipróbálja, mekkora vászon rajzolható biztosan (1 / 0,7 / 0,5 / 0,35), könnyített gépen legfeljebb 0,7;
+     a rajzolás ugyanabban a koordinátában marad (ctx.scale), csak a kép felbontása kisebb. */
+  window.fpDocS = window.fpDocS || (function(){ let S = null;
+    const probe = s=>{ try{ const w = Math.round(5432 * s), h = Math.round(7680 * s), c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); if(!x) return false; x.fillStyle = "#123456"; x.fillRect(w - 3, h - 3, 3, 3); const d = x.getImageData(w - 2, h - 2, 1, 1).data; c.width = c.height = 1; return d[3] === 255 && d[2] > 40; }catch(e){ return false; } };
+    const f = ()=>{ if(S) return S; let L = [1, .7, .5, .35]; try{ if(document.documentElement.classList.contains("fp-lite") || (navigator.deviceMemory && navigator.deviceMemory <= 4)) L = [.7, .5, .35]; }catch(e){}
+      S = L.find(probe) || .25; return S; };
+    f.down = ()=>{ const L = [1, .7, .5, .35, .25]; S = L.find(v=> v < (S || 1)) || .25; return S; };
+    return f; })();
+  function fpDocDim(cv, W, H){ const s = window.fpDocS(); cv.width = Math.max(1, Math.round(W * s)); cv.height = Math.max(1, Math.round(H * s)); }
+  function fpDocCtx(cv, W){ const x = cv.getContext("2d"), k = cv.width / W; if(x && Math.abs(k - 1) > .001) x.scale(k, k); return x; }
   async function drawTeamScheduleCanvas(ids, kind){
     const pById = id=> personById(id);   /* nyomtatványon a helyettesnél csak a név (Martin, 2026-12-09) */
     const people = ids.map(id=> pById(id)).filter(Boolean);
@@ -67887,8 +67898,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
     try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const { people, counts, days, rows } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
-    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const LT = pdfPal().light;
     const T = LT ? { bg:"#ffffff", dot:"#ececec", cell:"#ffffff", cellWe:"#ffffff", line:"#d4d4d4", lineWe:"#bdbdbd", ink:"#111111", dim:"#555555", faint:"#9a9a9a", acc:"#c98a00", accTx:"#111111", hol:"#fff6f6", holLine:"#e8b4b4", holTx:"#c62828", hatch:"#f4dcdc" }
                  : { bg:"#0e0e10", dot:"#1d1d21", cell:"#17171a", cellWe:"#141417", line:"#2a2a2f", lineWe:"#2a2a2f", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#6b6b73", acc:"#FBAC01", accTx:"#111111", hol:"#221315", holLine:"#5a2a2e", holTx:"#ff8a8c", hatch:"#2c1a1c" };
@@ -67994,8 +68005,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   async function drawMonthList(M){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const { people, counts, days } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
-    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const LT = pdfPal().light;
     const T = LT ? { bg:"#ffffff", band:"#fff6dc", bandLn:"#f3d48a", row:"#ffffff", rowAlt:"#faf8f3", we:"#fff8e6", line:"#e4e0d6", ink:"#111111", dim:"#555555", faint:"#9a9a9a", acc:"#c98a00", hol:"#fff1f1", holTx:"#c62828", empty:"#d64545" }
                  : { bg:"#0e0e10", band:"#1c1810", bandLn:"#5a4416", row:"#141417", rowAlt:"#17171b", we:"#1d1a12", line:"#2a2a2f", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#6b6b73", acc:"#FBAC01", hol:"#2a1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
@@ -68079,8 +68090,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   async function drawMonthTable(M){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const { people, counts, days } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
-    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const LT = pdfPal().light;
     const T = LT ? { bg:"#ffffff", head:"#111111", headTx:"#ffffff", row:"#ffffff", rowAlt:"#f1f0ec", we:"#ffefc4", line:"#cfccc2", day:"#f6f5f1", wk:"#111111", ink:"#111111", dim:"#5a5a5a", faint:"#a0a0a0", acc:"#c98a00", hol:"#fdeaea", holTx:"#c62828", empty:"#d64545" }
                  : { bg:"#0e0e10", head:"#1d1d22", headTx:"#ffffff", row:"#131316", rowAlt:"#1b1b20", we:"#2a2312", line:"#3a3a42", day:"#1a1a1f", wk:"#FBAC01", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#66666e", acc:"#FBAC01", hol:"#2b1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
@@ -68168,8 +68179,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   async function drawMonthCal(M){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const { people, counts, days } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
-    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const LT = pdfPal().light;
     const T = LT ? { bg:"#ffffff", head:"#111111", cell:"#ffffff", out:"#f4f3ef", we:"#fff6de", line:"#e3e1da", ink:"#111111", dim:"#5a5a5a", faint:"#a0a0a0", acc:"#c98a00", hol:"#fdeaea", holTx:"#c62828", empty:"#d64545" }
                  : { bg:"#0e0e10", head:"#1d1d22", cell:"#141417", out:"#0f0f12", we:"#201c11", line:"#2b2b31", ink:"#f4f4f5", dim:"#a5a5ad", faint:"#5e5e66", acc:"#FBAC01", hol:"#2b1517", holTx:"#ff8a8c", empty:"#ff6b6b" };
@@ -68246,8 +68257,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   /* 2026-12-09 (Martin): a kinyomtatott HAVI BEOSZTÁS — fekvő A4, naptáras, tintatakarékos fekete-fehér (a Tervezett beosztás PDF ettől független) */
   async function drawMonthPrint(M){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const { people, counts, days } = M;
-    const W = 7680, H = 5432, canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d"), INK = "#111111", DIM = "#4a4a4a", FAINT = "#9a9a9a", LINE = "#8c8c8c";
+    const W = 7680, H = 5432, canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W), INK = "#111111", DIM = "#4a4a4a", FAINT = "#9a9a9a", LINE = "#8c8c8c";
     const F = (w, px)=> `${w} ${Math.round(px)}px Manrope, Arial, "Helvetica Neue", sans-serif`;
     const ls = v=>{ try{ ctx.letterSpacing = v; }catch(e){} };
     const fit = (t, mw)=>{ t = String(t || ""); if(ctx.measureText(t).width <= mw) return t; while(t.length > 1 && ctx.measureText(t + "…").width > mw) t = t.slice(0, -1); return t.length > 1 ? t + "…" : ""; };
@@ -68315,8 +68326,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   async function drawMonthGridOld(M){
     const { people, counts, days, rows } = M;
     const SC = M.sc || 1, W = Math.round(5432 * SC), H = Math.round(7680 * SC);
-    const canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    const canvas = document.createElement("canvas"); fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const C = pdfPal(), LT = C.light;
     const INK = C.text, DIM = C.textDim, FAINT = C.textFaint, LINE = C.border, GOLD = LT ? "#8a5d00" : C.goldLight, TEAL = LT ? "#555555" : C.tealLight, RED = LT ? "#c0392b" : "#ff8a8c";
     const F = (w, px)=> `${w} ${Math.round(px)}px Manrope, Arial, "Helvetica Neue", sans-serif`;
@@ -68435,7 +68446,7 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
       sh.nl = Math.max(1, L.length); sh.h = Math.max(H * 0.04, sh.nl * laneH + (sh.nl - 1) * lg + rp * 2); });
     const pages = []; let ctx = null, canvas = null, y = 0;
     const newPage = first=>{
-      canvas = document.createElement("canvas"); canvas.width = W; canvas.height = H; ctx = canvas.getContext("2d"); pages.push(canvas);
+      canvas = document.createElement("canvas"); fpDocDim(canvas, W, H); ctx = fpDocCtx(canvas, W); pages.push(canvas);
       ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
       if(!LT){ let g1 = ctx.createRadialGradient(W * 0.12, H * 0.03, 10, W * 0.12, H * 0.03, W * 0.8); g1.addColorStop(0, "rgba(217,173,70,0.15)"); g1.addColorStop(1, "rgba(217,173,70,0)"); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
         let g2 = ctx.createRadialGradient(W * 0.94, H * 0.05, 10, W * 0.94, H * 0.05, W * 0.6); g2.addColorStop(0, "rgba(79,179,196,0.12)"); g2.addColorStop(1, "rgba(79,179,196,0)"); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H); }
@@ -68702,8 +68713,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   async function drawScheduleCanvas(personKey){ try{ window.fpDocFonts && await window.fpDocFonts(); }catch(e){}
     const W = 5432, H = 7680; // 8K-class raster, A4 aspect ratio
     const canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const C = pdfPal();
 
     // background + glow
@@ -69147,8 +69158,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
     const V2 = window.__fpAttV2 !== 0; /* 2026-12-08 (Martin): új, fekete-fehér (tintatakarékos) kinézet; régi: window.__fpAttV2 = 0 */
     const W = 4200, H = 5940; // A4 arány, nyomtatóbarát
     const canvas = document.createElement("canvas");
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext("2d");
+    fpDocDim(canvas, W, H);
+    const ctx = fpDocCtx(canvas, W);
     const BLACK = "#111111", GREY = "#5a5a5a", LIGHTGREY = "#9a9a9a";
     const VACATION_TEXT = "#111111", HOLIDAY_TEXT = "#111111";
     const fpPat = (kind)=>{ const s = 28, pc = document.createElement("canvas"); pc.width = s; pc.height = s; const px = pc.getContext("2d"); px.fillStyle = "#ffffff"; px.fillRect(0, 0, s, s);
@@ -69463,6 +69474,8 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
     return pdfConcatBytes(chunks);
   }
   async function canvasPage(canvas, q){
+    /* üres (rajzolatlan) vászon = kevés a memória: a következő próbánál kisebb felbontás (fekete PDF ellen) */
+    try{ const x = canvas.getContext("2d"), d = x && x.getImageData(2, 2, 1, 1).data; if(d && d[3] === 0){ canvas.width = canvas.height = 1; window.fpDocS && window.fpDocS.down(); throw new Error("A gép memóriája kevés volt ehhez a mérethez — kattints újra a letöltésre, most kisebb felbontással készül."); } }catch(e){ if(/memóriája/.test(e.message)) throw e; }
     const blob = await new Promise(resolve=> canvas.toBlob(resolve, "image/jpeg", q || 0.95));
     if(!blob) throw new Error("Nem sikerült a kép generálása.");
     const page = { jpeg:new Uint8Array(await blob.arrayBuffer()), w:canvas.width, h:canvas.height };
