@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261211-163904";</script>
+<script>window.FP_BUILD="20261211-170513";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -59632,6 +59632,45 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
 }
 @keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .grid > div:first-child > .card.acc.acc-on > :not(h2){animation:none} }
+
+/* szétszedett részek: a doboz saját címe rejtve (a kártya fejléce mondja) */
+html.ui-uj body.cl-acc #app-cetli .card.acc-sp > .disc-box{border:0 !important;background:none !important;padding:0 !important;margin:0 !important}
+html.ui-uj body.cl-acc #app-cetli .card.acc-sp > .disc-box .disc-t{visibility:hidden;width:0;overflow:hidden}
+html.ui-uj body.cl-acc #app-cetli .card.acc-sp > .note-field{margin:0 !important}
+html.ui-uj body.cl-acc #app-cetli .card.acc-sp > .note-field > label{display:none}
+
+/* egy képernyőre: tömörebb harmonika */
+@media (min-width:900px) and (min-height:540px){
+html.ui-uj body.cl-acc #app-cetli#app-cetli .tab-panel.active .grid > div:first-child{gap:6px !important;padding-top:8px !important;padding-bottom:8px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > :not(.acc){margin-bottom:0 !important;margin-top:0 !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc{margin:0 !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc > h2{padding-top:8px !important;padding-bottom:8px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc.acc-on{padding-bottom:10px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.op-card{padding:6px 10px !important;min-height:0 !important;gap:10px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.op-card .op-tx small{display:none !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.op-card .op-ic{width:30px !important;height:30px !important;font-size:16px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc .pl-manage{display:none !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc .col-labels{margin-bottom:2px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc .add-row-btn{padding-top:6px !important;padding-bottom:6px !important;margin-top:6px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc-sp > .disc-box .disc-top{justify-content:flex-start !important;margin-bottom:6px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc-sp > .disc-box .disc-t{display:none !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc-sp > .disc-box .disc-sum{margin-top:4px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .card.acc-sp > .note-field textarea{min-height:54px !important;height:54px}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .footer-edit-card{padding:6px 12px !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .tab-btn{padding-top:4px !important;padding-bottom:4px !important;min-height:0 !important}
+}
+@media (min-width:1150px) and (min-height:540px){
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc.acc-on:has(> .row2){display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;align-items:end}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc.acc-on:has(> .row2) > :not(.row2){grid-column:1 / -1}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc.acc-on:has(> .row2) > .row2{display:contents !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc.acc-on:has(> .row2) .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (min-width:900px) and (min-height:540px){
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child{flex-direction:row !important;flex-wrap:wrap !important;align-content:flex-start !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > *{flex:0 0 100% !important;min-width:0 !important;box-sizing:border-box}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc:not(.acc-on){flex:0 0 calc(50% - 3px) !important}
+html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > div:first-child > .card.acc:not(.acc-on) > h2 .acc-sum{max-width:45%}
+}
 </style>
 <script>
 (function(){
@@ -59657,8 +59696,25 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
       const v = (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).text : e.value || '').trim(); if(v && vals.length < 4) vals.push(v.length > 28 ? v.slice(0, 27) + '…' : v); });
     return vals; }
   function accUpd(card){ const h = card.querySelector(':scope > h2'); if(!h) return; const s = h.querySelector('.acc-sum'); const v = accSum(card); if(s) s.textContent = v.length ? v.join(' · ') : 'még üres'; card.classList.toggle('acc-ok', v.length > 0); }
+  /* nagy kártyák szétszedése (pont/kedvezmény, szállítási díj, megjegyzés külön lenyíló részbe) */
+  function accSplit(form){
+    if(form.dataset.accSp) return; form.dataset.accSp = '1';
+    Array.from(form.querySelectorAll(':scope > .card:not(.op-card)')).forEach(c=>{
+      const h = c.querySelector(':scope > h2'); if(!h) return;
+      const parts = [];
+      c.querySelectorAll(':scope > .disc-box:not(.ship-box)').forEach(x=> parts.push(['⭐ Pont / kedvezmény', x]));
+      c.querySelectorAll(':scope > .disc-box.ship-box').forEach(x=> parts.push(['🚚 Szállítási díj', x]));
+      c.querySelectorAll(':scope > .note-field').forEach(x=> parts.push(['📝 Megjegyzés', x]));
+      if(!parts.length) return;
+      const rest = Array.from(c.children).filter(x=> x !== h && !parts.some(p=> p[1] === x));
+      if(!rest.length) return;
+      let after = c;
+      parts.forEach(([t, x])=>{ const nc = document.createElement('div'); nc.className = 'card acc-sp'; nc.innerHTML = '<h2>' + t + '</h2>'; nc.appendChild(x); after.after(nc); after = nc; });
+    });
+  }
   function accInit(){
     document.body.classList.toggle('cl-acc', accOn());
+    if(accOn()){ const p0 = document.querySelector('.tab-panel.active'); const f0 = p0 && !ACC_SKIP[p0.dataset.panel] && p0.querySelector('.grid > div:first-child'); if(f0) accSplit(f0); }
     const pn = document.querySelector('.tab-panel.active'); if(!pn || ACC_SKIP[pn.dataset.panel]) return;
     const form = pn.querySelector('.grid > div:first-child'); if(!form) return;
     const cards = Array.from(form.querySelectorAll(':scope > .card:not(.op-card)')).filter(c=> c.querySelector(':scope > h2'));
