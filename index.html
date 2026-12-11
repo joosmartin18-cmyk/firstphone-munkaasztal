@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261211-153744";</script>
+<script>window.FP_BUILD="20261211-155100";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -55743,8 +55743,12 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             <div class="field"><label>Rendelésszám</label><input id="kk2-order" placeholder="pl. S20844" autocomplete="off" /></div>
             <div class="field"><label>Kinek</label><input id="kk2-name" placeholder="pl. Kovács János" autocomplete="off" /></div>
           </div>
-          <div class="field"><label>Termék(ek) <i class="opt-i">soronként egy</i></label><textarea id="kk2-prod" placeholder="pl. Samsung Galaxy A26 128GB" style="min-height:90px"></textarea></div>
-          <div class="field"><label>Fizetés</label><div class="kk2-seg" id="kk2-pay"><button type="button" data-p="1" class="on">💳 Fizetni kell</button><button type="button" data-p="0">✓ Nem kell fizetni</button></div></div>
+        </div>
+        <div class="card">
+          <h2>🛒 Termékek <span class="badge-count" id="kk2-cnt">0</span></h2>
+          <div class="col-labels"><span>Termék</span><span>Db</span><span></span></div>
+          <div id="kk2-list"></div>
+          <button class="add-row-btn" id="kk2-add" type="button">+ Termék hozzáadása</button>
           <div class="field note-field"><label>Megjegyzés <i class="opt-i">nem kötelező</i></label><textarea id="kk2-note" placeholder="Ide írhatsz megjegyzést"></textarea></div>
         </div>
       </div>
@@ -55753,7 +55757,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
           <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip-kikuld">
             <div class="postit-content" id="slipContent-kikuld">
-              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l16-8 16 8v16l-16 8-16-8z M4 13l16 8 16-8 M20 21v16"/><path d="M27 4h9v9 M36 4l-9 9" stroke-width="3"/></svg></i><b class="pt-hl">Kiküldős</b><span>Kiküldős</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="kk2-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Kinek</div><div class="cs-v" id="kk2-pName">-</div></div></div><div class="fr-items" id="kk2-pItems"></div><div id="kk2-pNoteWrap"></div><div class="fr-foot k1" id="kk2-pPay">FIZETNI KELL</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l16-8 16 8v16l-16 8-16-8z M4 13l16 8 16-8 M20 21v16"/><path d="M27 4h9v9 M36 4l-9 9" stroke-width="3"/></svg></i><b class="pt-hl">Kiküldős</b><span>Kiküldős</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="kk2-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Kinek</div><div class="cs-v" id="kk2-pName">-</div></div></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="kk2-pProducts"></div><div id="kk2-pNoteWrap"></div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
             </div>
           </div>
         </div>
@@ -59628,23 +59632,35 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
     else if(d.frq !== undefined){ IT[+d.frq].fr = d.v; frDraw(); }
     else if(d.frd !== undefined){ IT.splice(+d.frd, 1); if(!IT.length) IT.push({ n:'', h:1, fr:'' }); frDraw(); } });
   frDraw();
-  /* ---------- Kiküldős ---------- */
-  let PAY = 1;
+  /* ---------- Kiküldős: termékek ár nélkül, vonalkód + IMEI, mint a visszaárunál ---------- */
+  let KP = [], kpId = 1;
+  const kl = $('kk2-list');
+  function kkAdd(){ KP.push({ id: kpId++, name:'', qty:1, barcode:'' }); kkRows(); }
+  function kkRows(){
+    kl.innerHTML = KP.map(p=> `<div class="product-row-wrap"><div class="product-row-noprice"><input placeholder="Termék neve" value="${esc(p.name)}" data-id="${p.id}" data-field="name" /><input type="number" min="1" value="${p.qty}" data-id="${p.id}" data-field="qty" /><button class="remove-btn" type="button" data-kdel="${p.id}">✕</button></div>
+      <input class="barcode-input" placeholder="Vonalkód / cikkszám (opcionális)" value="${esc(p.barcode || '')}" data-id="${p.id}" data-field="barcode" />${imeiRowHtml(p)}</div>`).join('');
+    $('kk2-cnt').textContent = KP.length;
+    kkPv();
+  }
+  kl.addEventListener('input', e=>{ const t = e.target, f = t.dataset.field, p = KP.find(x=> x.id === parseInt(t.dataset.id)); if(!p || !f) return;
+    if(f === 'qty') p.qty = parseInt(t.value) || 1; else if(f === 'barcode') p.barcode = t.value; else if(f === 'imei') p.imei = t.value; else p.name = t.value; kkPv(); });
+  kl.addEventListener('click', e=>{ const b = e.target.closest('[data-kdel]'); if(!b) return; KP = KP.filter(x=> x.id !== parseInt(b.dataset.kdel)); if(!KP.length) kkAdd(); else kkRows(); });
+  try{ imeiBind(kl, ()=> KP, ()=> kkPv()); }catch(e){}
   function kkPv(){
     const v = id=> ($(id).value || '').trim();
     $('kk2-pOrder').textContent = v('kk2-order') || '-';
     $('kk2-pName').textContent = v('kk2-name') || '-';
-    const L = v('kk2-prod').split(/\n+/).map(s=> s.trim()).filter(Boolean);
-    $('kk2-pItems').innerHTML = L.length ? `<span class="fr-h a">TERMÉK</span>` + L.map(x=> `<div class="fr-ln"><i>•</i><span>${esc(x)}</span></div>`).join('') : '';
-    const any = v('kk2-order') || v('kk2-name') || L.length;
-    const f = $('kk2-pPay'); f.textContent = any ? (PAY ? 'FIZETNI KELL' : 'NEM KELL FIZETNI') : ''; f.className = 'fr-foot ' + (PAY ? 'k1' : 'k0');
+    const L = KP.filter(p=> (p.name || '').trim() || (p.barcode || '').trim() || (p.imei || '').trim());
+    const pp = $('kk2-pProducts'); pp.classList.toggle('multi-sep', L.length > 1);
+    pp.innerHTML = L.length ? L.map(p=> `<div class="slip-product"><span class="sp-name">${esc(p.name || '(névtelen termék)')}</span><span class="sp-detail">${p.qty} db</span></div>${(p.barcode || '').trim() ? `<div class="sp-barcode-wrap"><svg class="sp-barcode" data-barcode="${esc(p.barcode.trim())}"></svg></div>` : ''}${imeiSlipHtml(p)}`).join('') : '<div style="color:#999;text-align:center;">Nincs termék</div>';
+    if(L.length) try{ renderSlipBarcodes(pp); }catch(e){}
     note('kk2-pNoteWrap', v('kk2-note'));
     fit('kikuld');
   }
-  window.kk2Clear = function(){ ['kk2-order','kk2-name','kk2-prod','kk2-note'].forEach(id=> $(id).value = ''); PAY = 1; $('kk2-pay').querySelectorAll('button').forEach(b=> b.classList.toggle('on', b.dataset.p === '1')); kkPv(); };
-  ['kk2-order','kk2-name','kk2-prod','kk2-note'].forEach(id=> $(id).addEventListener('input', kkPv));
-  $('kk2-pay').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; PAY = +b.dataset.p; $('kk2-pay').querySelectorAll('button').forEach(x=> x.classList.toggle('on', x === b)); kkPv(); });
-  kkPv();
+  window.kk2Clear = function(){ ['kk2-order','kk2-name','kk2-note'].forEach(id=> $(id).value = ''); KP = []; kkAdd(); };
+  ['kk2-order','kk2-name','kk2-note'].forEach(id=> $(id).addEventListener('input', kkPv));
+  $('kk2-add').addEventListener('click', ()=>{ kkAdd(); const a = kl.querySelectorAll('[data-field="name"]'); if(a.length) a[a.length - 1].focus(); });
+  kkAdd();
 })();
 <\/script>
 </body>
