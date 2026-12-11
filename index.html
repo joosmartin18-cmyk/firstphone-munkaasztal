@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261211-155100";</script>
+<script>window.FP_BUILD="20261211-160219";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -55424,7 +55424,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   <div class="cl-shell">
     <aside class="cl-side">
       <div class="cl-side-title">Cetli típusa</div>
-      <div class="tabs" id="cetliTabs"><div class="tab-ind"></div><button class="tab-btn active" data-tab="szallitas"><span class="tb-ic">🚚</span><span class="tb-tx"><b>Szállítási címke</b><small>Csomag másik üzletbe</small></span></button><button class="tab-btn" data-tab="erkezett"><span class="tb-ic">📥</span><span class="tb-tx"><b>Megérkezett rendelés</b><small>Átvételre vár</small></span></button><button class="tab-btn" data-tab="felrak"><span class="tb-ic">🧺</span><span class="tb-tx"><b>Félrerakva</b><small>Még érkezik hozzá termék</small></span></button><button class="tab-btn" data-tab="foglalo"><span class="tb-ic">📦</span><span class="tb-tx"><b>Termék foglaló</b><small>Félretett termék</small></span></button><button class="tab-btn" data-tab="kikuld"><span class="tb-ic">📤</span><span class="tb-tx"><b>Kiküldős</b><small>Rendelés kiküldése</small></span></button><button class="tab-btn" data-tab="visszaaru"><span class="tb-ic">↩️</span><span class="tb-tx"><b>Visszaáru</b><small>Vissza a raktárba</small></span></button><button class="tab-btn" data-tab="szabad"><span class="tb-ic">✏️</span><span class="tb-tx"><b>Szabad cetli</b><small>Bármilyen üzenet</small></span></button><button class="tab-btn" data-tab="ora"><span class="tb-ic">⌚</span><span class="tb-tx"><b>Óra garancia</b><small>ShieldUp óravédő fólia</small></span></button><button class="tab-btn kap-only pt" data-tab="csjel"><span class="tb-ic">⚠️</span><span class="tb-tx"><b>Csomag jelzések</b><small>Törékeny, felfelé…</small></span></button><button class="tab-btn" data-tab="wolt"><span class="tb-ic">🛵</span><span class="tb-tx"><b>Wolt cetli</b><small>A Wolt-os csomagra</small></span></button><button class="tab-btn" data-tab="koszonet"><span class="tb-ic">💚</span><span class="tb-tx"><b>Köszönő cetli</b><small>A vásárlás mellé</small></span></button></div>
+      <div class="tabs" id="cetliTabs"><div class="tab-ind"></div><button class="tab-btn active" data-tab="szallitas"><span class="tb-ic">🚚</span><span class="tb-tx"><b>Szállítási címke</b><small>Csomag másik üzletbe</small></span></button><button class="tab-btn" data-tab="erkezett"><span class="tb-ic">📥</span><span class="tb-tx"><b>Megérkezett rendelés</b><small>Átvételre vár</small></span></button><button class="tab-btn" data-tab="felrak"><span class="tb-ic">🧺</span><span class="tb-tx"><b>Félrerakva</b><small>Még érkezik hozzá termék</small></span></button><button class="tab-btn" data-tab="foglalo"><span class="tb-ic">📦</span><span class="tb-tx"><b>Termék foglaló</b><small>Félretett termék</small></span></button><button class="tab-btn" data-tab="kikuld"><span class="tb-ic">🚀</span><span class="tb-tx"><b>Kiküldős</b><small>Rendelés kiküldése</small></span></button><button class="tab-btn" data-tab="visszaaru"><span class="tb-ic">↩️</span><span class="tb-tx"><b>Visszaáru</b><small>Vissza a raktárba</small></span></button><button class="tab-btn" data-tab="szabad"><span class="tb-ic">✏️</span><span class="tb-tx"><b>Szabad cetli</b><small>Bármilyen üzenet</small></span></button><button class="tab-btn" data-tab="ora"><span class="tb-ic">⌚</span><span class="tb-tx"><b>Óra garancia</b><small>ShieldUp óravédő fólia</small></span></button><button class="tab-btn kap-only pt" data-tab="csjel"><span class="tb-ic">⚠️</span><span class="tb-tx"><b>Csomag jelzések</b><small>Törékeny, felfelé…</small></span></button><button class="tab-btn" data-tab="wolt"><span class="tb-ic">🛵</span><span class="tb-tx"><b>Wolt cetli</b><small>A Wolt-os csomagra</small></span></button><button class="tab-btn" data-tab="koszonet"><span class="tb-ic">💚</span><span class="tb-tx"><b>Köszönő cetli</b><small>A vásárlás mellé</small></span></button></div>
       <details class="info-banner">
         <summary>🖨️ Nyomtatási tippek</summary>
         <div class="ib-body kap-only pt"><b>🏷️ P-touch mód</b> <i>(csak FirstPhone Kaposvár)</i><b>:</b> a „Kép mentése” gomb a cetlit 62&nbsp;mm széles, éles PNG képként tölti le. A P-touch Editorban <b>Beszúrás → Kép</b> (vagy húzd be), igazítsd a 62&nbsp;mm-es szalaghoz, és nyomtasd a Brother QL-700-on.<br><br>
@@ -55738,11 +55738,12 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
     <div class="grid">
       <div>
         <div class="card">
-          <h2>📤 Kiküldős rendelés</h2>
+          <h2>🚀 Kiküldős rendelés</h2>
           <div class="row2">
             <div class="field"><label>Rendelésszám</label><input id="kk2-order" placeholder="pl. S20844" autocomplete="off" /></div>
             <div class="field"><label>Kinek</label><input id="kk2-name" placeholder="pl. Kovács János" autocomplete="off" /></div>
           </div>
+          <div class="field"><label>Átjel szám</label><input id="kk2-atjel" placeholder="pl. 1234" inputmode="numeric" autocomplete="off" /></div>
         </div>
         <div class="card">
           <h2>🛒 Termékek <span class="badge-count" id="kk2-cnt">0</span></h2>
@@ -55757,7 +55758,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
           <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip-kikuld">
             <div class="postit-content" id="slipContent-kikuld">
-              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l16-8 16 8v16l-16 8-16-8z M4 13l16 8 16-8 M20 21v16"/><path d="M27 4h9v9 M36 4l-9 9" stroke-width="3"/></svg></i><b class="pt-hl">Kiküldős</b><span>Kiküldős</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="kk2-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Kinek</div><div class="cs-v" id="kk2-pName">-</div></div></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="kk2-pProducts"></div><div id="kk2-pNoteWrap"></div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 3c6 5 8 12 7 20l-4 5h-6l-4-5c-1-8 1-15 7-20z"/><circle cx="20" cy="15" r="3"/><path d="M13 23l-5 6 6 1 M27 23l5 6-6 1 M17 32l3 5 3-5"/></svg></i><b class="pt-hl">Kiküldős</b><span>Kiküldős</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="kk2-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Kinek</div><div class="cs-v" id="kk2-pName">-</div></div></div><div class="cs-keyline"><span class="cs-k">Átjel szám</span><b id="kk2-pAtjel">-</b></div><div class="cs-sec"><span>Termékek</span></div><div class="slip-products" id="kk2-pProducts"></div><div id="kk2-pNoteWrap"></div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
             </div>
           </div>
         </div>
@@ -56387,7 +56388,7 @@ const TAB_TITLES = {
   szallitas: 'Szállítási címke', erkezett: 'Megérkezett rendelés', foglalo: 'Termék foglaló',
   visszaaru: 'Visszaáru', kikuldes: 'Kiküldős', felrak: 'Félrerakva', kikuld: 'Kiküldős', szabad: 'Szabad cetli', ora: 'Óra garancia', csjel: 'Csomag jelzések', wolt: 'Wolt cetli', koszonet: 'Köszönő cetli'
 };
-const TAB_BADGE_ICONS = { szallitas:'🚚', erkezett:'📥', foglalo:'📦', visszaaru:'↩️', kikuldes:'🚀', felrak:'🧺', kikuld:'📤', szabad:'✏️', ora:'⌚', csjel:'⚠️', wolt:'🛵', koszonet:'💚' };
+const TAB_BADGE_ICONS = { szallitas:'🚚', erkezett:'📥', foglalo:'📦', visszaaru:'↩️', kikuldes:'🚀', felrak:'🧺', kikuld:'🚀', szabad:'✏️', ora:'⌚', csjel:'⚠️', wolt:'🛵', koszonet:'💚' };
 const brandBadge = document.getElementById('brandBadge');
 function refreshSubtitle(){ brandSubtitle.textContent = `FirstPhone ${LOC} · ` + ((typeof piMode === 'function' && piMode() === 'postit') ? '75×75 mm post-it' : '62 mm szalag'); }
 
@@ -59583,6 +59584,40 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn.active{box-shadow:0 8px
 html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:7} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="ora"]{order:8} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="szabad"]{order:9} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="csjel"]{order:10} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="koszonet"]{order:11}
 @media (min-width:1000px){ html.ui-uj body.cl2 #app-cetli#app-cetli .cl-main .grid.grid{grid-template-columns:minmax(0,1fr) minmax(360px,.8fr) !important} }
 @media (max-width:700px){ html.ui-uj body #app-cetli#app-cetli #cetliTabs{flex-wrap:nowrap !important;overflow-x:auto !important;scrollbar-width:none;padding-bottom:2px !important} }
+
+/* ===== Cetli generátor egy képernyőn (Martin 2026-12-11, a próba 1-es változata): felül típusok + mód, alatta mezők | előnézet, csak az oszlopok görgetnek ===== */
+@media (min-width:900px) and (min-height:540px){
+ html.ui-uj body.cl2{overflow:hidden !important;padding-bottom:4px !important}
+ html.ui-uj body #app-cetli#app-cetli{height:calc(100vh - 8px) !important;max-height:calc(100vh - 8px) !important;box-sizing:border-box !important;overflow:hidden !important;padding-top:8px !important;padding-bottom:8px !important;display:grid !important;grid-template-columns:minmax(0,1fr) auto !important;grid-template-rows:auto minmax(0,1fr) !important;grid-template-areas:"nav hdr" "main main" !important;gap:10px 14px !important;align-items:start}
+ html.ui-uj body #app-cetli#app-cetli > .header{grid-area:hdr !important;margin:0 !important;padding:0 !important;border:0 !important;min-height:0 !important;background:none !important;box-shadow:none !important;align-self:start !important}
+ html.ui-uj body #app-cetli#app-cetli > .header .brand,html.ui-uj body #app-cetli#app-cetli > .header #modeChip{display:none !important}
+ html.ui-uj body #app-cetli#app-cetli > .header .hdr-meta{margin:0 !important;padding:0 !important}
+ html.ui-uj body #app-cetli#app-cetli > .cl-gal{grid-area:nav !important;background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;margin:0 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+ html.ui-uj body #app-cetli#app-cetli > .cl-shell{grid-area:main !important;height:100% !important;min-height:0 !important;overflow:hidden !important;margin:0 !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main{height:100% !important;min-height:0 !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active{height:100% !important;min-height:0 !important;overflow-y:auto !important;overflow-x:hidden !important;scrollbar-width:thin;overscroll-behavior:contain}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid.grid{min-height:100% !important;align-items:start !important;gap:14px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:first-child{min-height:var(--clH,100%) !important;padding:14px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:last-child{position:sticky !important;top:0 !important;height:var(--clH,100%) !important;min-height:0 !important;overflow:visible !important;display:flex !important;flex-direction:column !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active .preview-outer{flex:1 1 auto !important;min-height:0 !important;overflow-y:auto !important;margin:0 !important;padding:22px 14px 14px !important;display:flex !important;flex-direction:column !important;align-items:center !important;scrollbar-width:thin}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active .preview-outer > *{flex:none}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active .preview-outer > h2:has(.pv-live){display:none !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .card{padding:14px 16px !important;margin:0 0 12px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .card:last-child{margin-bottom:0 !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .card h2{margin:0 0 10px !important;font-size:15px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .field{margin-bottom:9px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .field label{margin-bottom:4px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main textarea{min-height:58px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .static-hint{margin:6px 0 !important;font-size:12px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main .card h2 .opt-i{font-size:11px}
+}
+@media (min-width:1150px) and (min-height:540px){
+ html.ui-uj body.cl2 #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid.grid{grid-template-columns:minmax(0,1fr) 380px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:first-child{display:block !important;column-count:2;column-gap:12px}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:first-child > *{break-inside:avoid;margin:0 0 12px !important}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:first-child > .op-card{column-span:all}
+ html.ui-uj body #app-cetli#app-cetli .cl-main > .tab-panel.active > .grid > div:first-child:has(> .card:only-child){column-count:1}
+}
 </style>
 <script>
 (function(){
@@ -59595,6 +59630,10 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
   try{ ST = ((window.parent && parent.FP_STORES) || window.FP_STORES || []).map(s=> s.id + ' · ' + s.label); }catch(e){}
   if(ST.length){ const dl = document.createElement('datalist'); dl.id = 'frStores'; dl.innerHTML = ['Központi raktár','Webshop'].concat(ST).map(x=> `<option value="${esc(x)}">`).join(''); document.body.appendChild(dl); }
   const QK = ['Központi raktár','Webshop'];
+  /* egy képernyős elrendezés: az előnézet-oszlop magassága = a látható terület */
+  function clH(){ const s = document.querySelector('#app-cetli > .cl-shell'); if(s) document.documentElement.style.setProperty('--clH', s.clientHeight + 'px'); }
+  clH(); addEventListener('resize', clH); document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=> setTimeout(clH, 0)));
+  try{ new ResizeObserver(clH).observe(document.querySelector('#app-cetli > .cl-shell')); }catch(e){}
   /* ---------- Félrerakva ---------- */
   let IT = [{ n:'', h:1, fr:'' }];
   function frDraw(){
@@ -59650,6 +59689,7 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
     const v = id=> ($(id).value || '').trim();
     $('kk2-pOrder').textContent = v('kk2-order') || '-';
     $('kk2-pName').textContent = v('kk2-name') || '-';
+    $('kk2-pAtjel').textContent = v('kk2-atjel') || '-';
     const L = KP.filter(p=> (p.name || '').trim() || (p.barcode || '').trim() || (p.imei || '').trim());
     const pp = $('kk2-pProducts'); pp.classList.toggle('multi-sep', L.length > 1);
     pp.innerHTML = L.length ? L.map(p=> `<div class="slip-product"><span class="sp-name">${esc(p.name || '(névtelen termék)')}</span><span class="sp-detail">${p.qty} db</span></div>${(p.barcode || '').trim() ? `<div class="sp-barcode-wrap"><svg class="sp-barcode" data-barcode="${esc(p.barcode.trim())}"></svg></div>` : ''}${imeiSlipHtml(p)}`).join('') : '<div style="color:#999;text-align:center;">Nincs termék</div>';
@@ -59657,8 +59697,8 @@ html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:
     note('kk2-pNoteWrap', v('kk2-note'));
     fit('kikuld');
   }
-  window.kk2Clear = function(){ ['kk2-order','kk2-name','kk2-note'].forEach(id=> $(id).value = ''); KP = []; kkAdd(); };
-  ['kk2-order','kk2-name','kk2-note'].forEach(id=> $(id).addEventListener('input', kkPv));
+  window.kk2Clear = function(){ ['kk2-order','kk2-name','kk2-atjel','kk2-note'].forEach(id=> $(id).value = ''); KP = []; kkAdd(); };
+  ['kk2-order','kk2-name','kk2-atjel','kk2-note'].forEach(id=> $(id).addEventListener('input', kkPv));
   $('kk2-add').addEventListener('click', ()=>{ kkAdd(); const a = kl.querySelectorAll('[data-field="name"]'); if(a.length) a[a.length - 1].focus(); });
   kkAdd();
 })();
@@ -74539,7 +74579,7 @@ html body.light-theme .fg-offer.fg-offer,html body.light-theme .fg-card.fg-card{
           ["Szállítási díj", [["cap","Ha van szállítás: <b>Van</b>, és írd be az összeget — hozzáadja a végösszeghez."],["text","#s3","9.990 Ft"],["click","#sv"],["on","#sv"],["off","#sn"],["show","#sf"],["type","#sf","1.990 Ft"],["text","#s5","Szállítás: 1.990 Ft"],["text","#s3","11.980 Ft"],["wait",1200]]],
           ["Fizetve / boltban", [["cap","Válaszd ki, <b>fizetett-e</b> már — nagyban rákerül a cetlire."],["click","#pf"],["on","#pf"],["show","#s4"],["wait",1200]]],
           ["Félrerakva (még érkezik termék)", [["cap","A <b>🧺 Félrerakva</b> cetli olyan rendeléshez, amihez <b>még érkezik termék</b>."],["text","#sh","Félrerakva"],["cap","Termékenként jelöld: <b>✓ Itt van</b> vagy <b>⏳ Még érkezik</b> — ha még érkezik, írd be, <b>honnan</b> (boltkód, pl. DEBF, vagy Központi raktár / Webshop)."],["cap","A cetli alján nagyban: <b>„Ne add ki — még hiányzik”</b>, vagy ha minden megvan: <b>„Átadható”</b>."],["wait",800]]],
-          ["Kiküldős", [["cap","A <b>📤 Kiküldős</b> cetlire: <b>rendelésszám</b>, <b>kinek</b> és a <b>termék(ek)</b> — soronként egy."],["text","#sh","Kiküldős"],["cap","Válaszd ki: <b>Fizetni kell</b> vagy <b>Nem kell fizetni</b> — nagyban rákerül a cetlire."],["wait",800]]],
+          ["Kiküldős", [["cap","A <b>🚀 Kiküldős</b> cetlire: <b>rendelésszám</b>, <b>kinek</b>, <b>átjel szám</b> és a <b>termékek</b> (vonalkóddal, IMEI-vel)."],["text","#sh","Kiküldős"],["wait",800]]],
           ["Több cetli egyben", [["cap","<b>✅ Kész</b> után megkérdezi: van még? Ha igen, elteszi, és jöhet a következő (akár más típus)."],["click","#ok"],["show","#q"],["click","#qy"],["on","#qy"],["hide","#q"],["cap","A végén <b>egyben nyomtatja</b> mindet, „1/3, 2/3…” jelöléssel."],["click","#ok"],["show","#q"],["click","#qn"],["on","#qn"],["hide","#q"],["show","#ts"],["wait",1400]], pop("q", 330, 200, 300, "Van még cetli ehhez a nyomtatáshoz?", o("qy", "＋ Igen, jöhet a következő") + o("qn", "🖨 Nem, nyomtatás (2 cetli)")) + toast("2 cetli kinyomtatva (1/2, 2/2)")],
           ["Webshop rendelés PDF-ből", [["cap","A webshopos rendelés <b>PDF-jét</b> betöltve minden adat magától kitöltődik."],["click","#pdfb"],["text","#nm","Szabó Péter"],["text","#pr","Galaxy A56 tok · 7.990 Ft"],["text","#s1","Vevő: Szabó Péter"],["text","#s2","Galaxy A56 tok — 7.990 Ft"],["text","#s3","7.990 Ft"],["wait",1300]]],
           ["Nyomtatás igazítása", [["cap","Ha a nyomtató <b>levágja a szélét</b>: 📐 Nyomtatás igazítása — eltolás és méret gépenként."],["click","#adj"],["show","#pa"],["click","#pa1"],["click","#pa1"],["wait",1200]], pop("pa", 520, 80, 280, "📐 Nyomtatás igazítása", '<div class="row" style="align-items:center">Le <span class="bt" id="pa1">＋1 mm</span></div><div class="row" style="align-items:center">Méret <span class="bt">98%</span></div>')]] },
