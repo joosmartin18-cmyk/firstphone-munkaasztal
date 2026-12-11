@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261211-114858";</script>
+<script>window.FP_BUILD="20261211-153744";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -33691,7 +33691,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
     --ease-out:cubic-bezier(.22,1,.36,1);
 
     /* fülek azonosító színei */
-    --tab-szallitas:#f0c766; --tab-erkezett:#f472b6; --tab-foglalo:#4fb3c4;
+    --tab-felrak:#fb923c; --tab-kikuld:#3ad07a; --tab-szallitas:#f0c766; --tab-erkezett:#f472b6; --tab-foglalo:#4fb3c4;
     --tab-visszaaru:#a78bfa; --tab-szabad:#5b9cf5; --tab-koszonet:#34d399;
   }
   /* aliasok a body-n, hogy a világos téma is átöröklődjön */
@@ -55424,7 +55424,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   <div class="cl-shell">
     <aside class="cl-side">
       <div class="cl-side-title">Cetli típusa</div>
-      <div class="tabs" id="cetliTabs"><div class="tab-ind"></div><button class="tab-btn active" data-tab="szallitas"><span class="tb-ic">🚚</span><span class="tb-tx"><b>Szállítási címke</b><small>Csomag másik üzletbe</small></span></button><button class="tab-btn" data-tab="erkezett"><span class="tb-ic">📥</span><span class="tb-tx"><b>Megérkezett rendelés</b><small>Átvételre vár</small></span></button><button class="tab-btn" data-tab="foglalo"><span class="tb-ic">📦</span><span class="tb-tx"><b>Termék foglaló</b><small>Félretett termék</small></span></button><button class="tab-btn" data-tab="visszaaru"><span class="tb-ic">↩️</span><span class="tb-tx"><b>Visszaáru</b><small>Vissza a raktárba</small></span></button><button class="tab-btn" data-tab="szabad"><span class="tb-ic">✏️</span><span class="tb-tx"><b>Szabad cetli</b><small>Bármilyen üzenet</small></span></button><button class="tab-btn" data-tab="ora"><span class="tb-ic">⌚</span><span class="tb-tx"><b>Óra garancia</b><small>ShieldUp óravédő fólia</small></span></button><button class="tab-btn kap-only pt" data-tab="csjel"><span class="tb-ic">⚠️</span><span class="tb-tx"><b>Csomag jelzések</b><small>Törékeny, felfelé…</small></span></button><button class="tab-btn" data-tab="wolt"><span class="tb-ic">🛵</span><span class="tb-tx"><b>Wolt cetli</b><small>A Wolt-os csomagra</small></span></button><button class="tab-btn" data-tab="koszonet"><span class="tb-ic">💚</span><span class="tb-tx"><b>Köszönő cetli</b><small>A vásárlás mellé</small></span></button></div>
+      <div class="tabs" id="cetliTabs"><div class="tab-ind"></div><button class="tab-btn active" data-tab="szallitas"><span class="tb-ic">🚚</span><span class="tb-tx"><b>Szállítási címke</b><small>Csomag másik üzletbe</small></span></button><button class="tab-btn" data-tab="erkezett"><span class="tb-ic">📥</span><span class="tb-tx"><b>Megérkezett rendelés</b><small>Átvételre vár</small></span></button><button class="tab-btn" data-tab="felrak"><span class="tb-ic">🧺</span><span class="tb-tx"><b>Félrerakva</b><small>Még érkezik hozzá termék</small></span></button><button class="tab-btn" data-tab="foglalo"><span class="tb-ic">📦</span><span class="tb-tx"><b>Termék foglaló</b><small>Félretett termék</small></span></button><button class="tab-btn" data-tab="kikuld"><span class="tb-ic">📤</span><span class="tb-tx"><b>Kiküldős</b><small>Rendelés kiküldése</small></span></button><button class="tab-btn" data-tab="visszaaru"><span class="tb-ic">↩️</span><span class="tb-tx"><b>Visszaáru</b><small>Vissza a raktárba</small></span></button><button class="tab-btn" data-tab="szabad"><span class="tb-ic">✏️</span><span class="tb-tx"><b>Szabad cetli</b><small>Bármilyen üzenet</small></span></button><button class="tab-btn" data-tab="ora"><span class="tb-ic">⌚</span><span class="tb-tx"><b>Óra garancia</b><small>ShieldUp óravédő fólia</small></span></button><button class="tab-btn kap-only pt" data-tab="csjel"><span class="tb-ic">⚠️</span><span class="tb-tx"><b>Csomag jelzések</b><small>Törékeny, felfelé…</small></span></button><button class="tab-btn" data-tab="wolt"><span class="tb-ic">🛵</span><span class="tb-tx"><b>Wolt cetli</b><small>A Wolt-os csomagra</small></span></button><button class="tab-btn" data-tab="koszonet"><span class="tb-ic">💚</span><span class="tb-tx"><b>Köszönő cetli</b><small>A vásárlás mellé</small></span></button></div>
       <details class="info-banner">
         <summary>🖨️ Nyomtatási tippek</summary>
         <div class="ib-body kap-only pt"><b>🏷️ P-touch mód</b> <i>(csak FirstPhone Kaposvár)</i><b>:</b> a „Kép mentése” gomb a cetlit 62&nbsp;mm széles, éles PNG képként tölti le. A P-touch Editorban <b>Beszúrás → Kép</b> (vagy húzd be), igazítsd a 62&nbsp;mm-es szalaghoz, és nyomtasd a Brother QL-700-on.<br><br>
@@ -55630,6 +55630,38 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   </div>
 
   <!-- ===================== TAB 2: TERMÉK FOGLALÓ ===================== -->
+  <div class="tab-panel" data-panel="felrak">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>🧺 Rendelés és vevő</h2>
+          <div class="row2">
+            <div class="field"><label>Rendelésszám</label><input id="fr-order" placeholder="pl. S20901" autocomplete="off" /></div>
+            <div class="field"><label>Vevő neve</label><input id="fr-name" placeholder="pl. Kovács János" autocomplete="off" /></div>
+          </div>
+          <div class="field"><label>Telefonszám <i class="opt-i">nem kötelező</i></label><input id="fr-phone" placeholder="+36 30 123 4567" autocomplete="off" /></div>
+        </div>
+        <div class="card">
+          <h2>📦 Termékek — mi van már itt? <span class="badge-count" id="fr-cnt">0</span></h2>
+          <div id="fr-list" class="fr-list"></div>
+          <button class="add-row-btn" id="fr-add" type="button">+ Termék hozzáadása</button>
+          <p class="static-hint">Ha egy termék még nincs meg, jelöld „⏳ Még érkezik”-nek, és írd be, honnan jön (boltkód, pl. <b>DEBF</b>, vagy Központi raktár / Webshop).</p>
+          <div class="field note-field"><label>Megjegyzés <i class="opt-i">nem kötelező</i></label><textarea id="fr-note" placeholder="pl. Hívd fel, ha minden megjött"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <div class="preview-outer pv-stage">
+          <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
+          <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip-felrak">
+            <div class="postit-content" id="slipContent-felrak">
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15h28l-3 20H9z"/><path d="M13 15l7-9 7 9"/><path d="M15 23l4 4 7-7" stroke-width="3"/></svg></i><b class="pt-hl">Félrerakva</b><span>Félrerakva</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="fr-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Vevő</div><div class="cs-v" id="fr-pName">-</div></div></div><div class="cs-line"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="3" width="18" height="34" rx="4"/><path d="M17 31h6"/></svg></i><span class="cs-k">Telefon</span><b id="fr-pPhone">-</b></div><div class="fr-items" id="fr-pItems"></div><div id="fr-pNoteWrap"></div><div class="fr-foot" id="fr-pFoot"></div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-panel" data-panel="foglalo">
     <div class="grid">
       <!-- LEFT: FORM -->
@@ -55702,6 +55734,33 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   </div>
 
   <!-- ===================== TAB 3: VISSZAÁRU ===================== -->
+  <div class="tab-panel" data-panel="kikuld">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>📤 Kiküldős rendelés</h2>
+          <div class="row2">
+            <div class="field"><label>Rendelésszám</label><input id="kk2-order" placeholder="pl. S20844" autocomplete="off" /></div>
+            <div class="field"><label>Kinek</label><input id="kk2-name" placeholder="pl. Kovács János" autocomplete="off" /></div>
+          </div>
+          <div class="field"><label>Termék(ek) <i class="opt-i">soronként egy</i></label><textarea id="kk2-prod" placeholder="pl. Samsung Galaxy A26 128GB" style="min-height:90px"></textarea></div>
+          <div class="field"><label>Fizetés</label><div class="kk2-seg" id="kk2-pay"><button type="button" data-p="1" class="on">💳 Fizetni kell</button><button type="button" data-p="0">✓ Nem kell fizetni</button></div></div>
+          <div class="field note-field"><label>Megjegyzés <i class="opt-i">nem kötelező</i></label><textarea id="kk2-note" placeholder="Ide írhatsz megjegyzést"></textarea></div>
+        </div>
+      </div>
+      <div>
+        <div class="preview-outer pv-stage">
+          <h2><span class="pv-live">Élő előnézet</span><span class="pv-size">62 mm szalag</span></h2>
+          <div class="pv-slot" aria-hidden="true"><i></i></div><div class="postit-frame" id="slip-kikuld">
+            <div class="postit-content" id="slipContent-kikuld">
+              <div class="slip-header"><div class="logo-txt"><img class="slip-logo" alt="FirstPhone"><span class="logo-fallback">First<span>Phone</span>®</span></div><div class="slip-tag"><i class="pt-ic"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l16-8 16 8v16l-16 8-16-8z M4 13l16 8 16-8 M20 21v16"/><path d="M27 4h9v9 M36 4l-9 9" stroke-width="3"/></svg></i><b class="pt-hl">Kiküldős</b><span>Kiküldős</span></div></div><div class="cs-order"><div class="cs-f cs-ord"><div class="cs-k">Rendelésszám</div><div class="cs-v" id="kk2-pOrder">-</div></div><div class="sp-barcode-wrap cs-obc"></div></div><div class="cs-hero"><i class="pt-si"><svg viewBox="0 0 40 40" width="100%" height="100%" fill="none" stroke="#000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="13" r="7"/><path d="M6 36a14 14 0 0 1 28 0"/></svg></i><div class="cs-f cs-big"><div class="cs-k">Kinek</div><div class="cs-v" id="kk2-pName">-</div></div></div><div class="fr-items" id="kk2-pItems"></div><div id="kk2-pNoteWrap"></div><div class="fr-foot k1" id="kk2-pPay">FIZETNI KELL</div><div class="cs-meta"><span>Készült</span><b class="cs-stamp"></b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-panel" data-panel="visszaaru">
     <div class="grid">
       <!-- LEFT: FORM -->
@@ -56322,9 +56381,9 @@ const brandSubtitle = document.getElementById('brandSubtitle');
 const brandTitle = document.getElementById('brandTitle');
 const TAB_TITLES = {
   szallitas: 'Szállítási címke', erkezett: 'Megérkezett rendelés', foglalo: 'Termék foglaló',
-  visszaaru: 'Visszaáru', kikuldes: 'Kiküldős', szabad: 'Szabad cetli', ora: 'Óra garancia', csjel: 'Csomag jelzések', wolt: 'Wolt cetli', koszonet: 'Köszönő cetli'
+  visszaaru: 'Visszaáru', kikuldes: 'Kiküldős', felrak: 'Félrerakva', kikuld: 'Kiküldős', szabad: 'Szabad cetli', ora: 'Óra garancia', csjel: 'Csomag jelzések', wolt: 'Wolt cetli', koszonet: 'Köszönő cetli'
 };
-const TAB_BADGE_ICONS = { szallitas:'🚚', erkezett:'📥', foglalo:'📦', visszaaru:'↩️', kikuldes:'🚀', szabad:'✏️', ora:'⌚', csjel:'⚠️', wolt:'🛵', koszonet:'💚' };
+const TAB_BADGE_ICONS = { szallitas:'🚚', erkezett:'📥', foglalo:'📦', visszaaru:'↩️', kikuldes:'🚀', felrak:'🧺', kikuld:'📤', szabad:'✏️', ora:'⌚', csjel:'⚠️', wolt:'🛵', koszonet:'💚' };
 const brandBadge = document.getElementById('brandBadge');
 function refreshSubtitle(){ brandSubtitle.textContent = `FirstPhone ${LOC} · ` + ((typeof piMode === 'function' && piMode() === 'postit') ? '75×75 mm post-it' : '62 mm szalag'); }
 
@@ -57810,6 +57869,8 @@ document.getElementById('clearBtn').addEventListener('click', ()=>{
   else if(tab==='ora') clearOra();
   else if(tab==='csjel') csjClear();
   else if(tab==='wolt') woClear();
+  else if(tab==='felrak') frClear();
+  else if(tab==='kikuld') kk2Clear();
   else{ showToast('Ez a cetli fix sablon, nincs mit törölni'); return; }
   showToast('Törölve ✔');
 });
@@ -57891,7 +57952,7 @@ document.getElementById('printBtn').addEventListener('click', ()=>{
 /* ===================== 📦 Több cetli egyben (bármelyik cetlitípus, vegyesen is): „Kész” → van még? → a végén egyszerre nyomtat, mind külön cetlire (1/3, 2/3…) ===================== */
 let SB = [], SB_LAST = [];
 function sbPanel(){ return document.querySelector('.tab-panel.active') || document.querySelector('.tab-panel[data-panel="szallitas"]'); }
-const SB_F = { szallitas:['orderNum','customer'], erkezett:['e-order','e-name'], foglalo:['f-name'], visszaaru:['r-atjel'] };
+const SB_F = { felrak:['fr-order','fr-name'], kikuld:['kk2-order','kk2-name'], szallitas:['orderNum','customer'], erkezett:['e-order','e-name'], foglalo:['f-name'], visszaaru:['r-atjel'] };
 function sbSnap(){
   stampSlips();
   const tab = document.body.dataset.tab || 'szallitas', live = sbPanel().querySelector('.pv-stage .postit-content');
@@ -57899,7 +57960,7 @@ function sbSnap(){
   return { tab, html: live.innerHTML, og: live.classList.contains('og-slip'), kind: TAB_TITLES[tab] || 'Cetli', ic: TAB_BADGE_ICONS[tab] || '🏷️', lbl: F[0] || '', who: F[1] || '' };
 }
 function sbClearTab(tab){
-  const f = { szallitas:'clearSzallitas', erkezett:'clearErkezett', foglalo:'clearFoglalo', visszaaru:'clearVisszaaru', szabad:'clearSzabad', ora:'clearOra', csjel:'csjClear', wolt:'woClear' }[tab];
+  const f = { szallitas:'clearSzallitas', erkezett:'clearErkezett', foglalo:'clearFoglalo', visszaaru:'clearVisszaaru', szabad:'clearSzabad', ora:'clearOra', csjel:'csjClear', wolt:'woClear', felrak:'frClear', kikuld:'kk2Clear' }[tab];
   try{ if(f && typeof window[f] === 'function') window[f](); else if(f === 'clearSzallitas') clearSzallitas(); }catch(e){}
 }
 function sbTag(html, i, n, tab){
@@ -58204,7 +58265,7 @@ function piGate(){
 function piNeedField(){ return document.body.dataset.tab === 'visszaaru' ? 'r-atjel' : 'atjel'; }
 /* nyomtatás / kép előtti ellenőrzések: 1) üres cetli  2) hiányzó átjel  3) Bizzio-emlékeztető (jó üzlet?) */
 let piBzOk = false;
-const PI_KIND = { szallitas:'szállítási címke', erkezett:'megérkezett rendelés cetli', foglalo:'termékfoglaló cetli', visszaaru:'visszaáru cetli', szabad:'szabad cetli', ora:'óra garancia cetli', csjel:'csomagjelző címke', wolt:'Wolt cetli' };
+const PI_KIND = { felrak:'félrerakva cetli', kikuld:'kiküldős cetli', szallitas:'szállítási címke', erkezett:'megérkezett rendelés cetli', foglalo:'termékfoglaló cetli', visszaaru:'visszaáru cetli', szabad:'szabad cetli', ora:'óra garancia cetli', csjel:'csomagjelző címke', wolt:'Wolt cetli' };
 function piIsEmpty(){
   const tab = document.body.dataset.tab;
   if(tab === 'koszonet') return false;
@@ -59475,6 +59536,117 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
 /* szállítási díj: a felirat látszódjon (a kép-mentés fekete betűt tett a fekete címkére) */
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) .slip-disc .d-ln.d-ship span, html body.mode-ptouch :is(#printArea,.pv-stage,#piPrint) .postit-content:has(> .slip-header > .slip-tag) .slip-disc .d-ln.d-ship span{color:#fff !important;-webkit-text-fill-color:#fff !important;background:#000 !important;font-size:10px !important;font-weight:900 !important;letter-spacing:.08em !important;text-transform:uppercase;padding:3px 8px !important;}
 </style>
+<style id="frKkCss">
+/* ===== Félrerakva + Kiküldős (2026-12-11) ===== */
+.fr-list{display:grid;gap:10px;margin-bottom:10px}
+.fr-row{border:1.5px solid var(--border,#2c2c34);border-radius:14px;padding:10px;display:grid;gap:8px;background:rgba(255,255,255,.02)}
+.fr-row.w{border-style:dashed;border-color:rgba(251,146,60,.65)}
+.fr-row .fr-a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.fr-row .fr-x{border:0;background:none;color:var(--text-dim,#9c9ca6);font-size:16px;cursor:pointer;padding:4px 8px}
+.fr-seg,.kk2-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fr-seg button,.kk2-seg button{border:1.5px solid var(--border,#2c2c34);background:rgba(255,255,255,.04);color:inherit;border-radius:12px;padding:9px 6px;font:800 13px inherit;font-family:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.fr-seg button.on{background:#fb923c;border-color:#fb923c;color:#1a1005}
+.fr-seg button.on[data-h="1"]{background:#3ad07a;border-color:#3ad07a;color:#04220f}
+.kk2-seg button.on{background:#d9ad46;border-color:#d9ad46;color:#1a1405}
+.fr-qk{display:flex;gap:6px;flex-wrap:wrap}
+.fr-qk button{border:1px solid var(--border,#2c2c34);background:rgba(255,255,255,.04);color:inherit;border-radius:99px;padding:4px 10px;font:800 12px inherit;font-family:inherit;cursor:pointer}
+.fr-qk button.on{background:#fb923c;color:#1a1005;border-color:#fb923c}
+/* a cetlin */
+.postit-content .fr-items{margin:6px 0 2px}
+.postit-content .fr-items:empty{display:none}
+.postit-content .fr-h{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.12em;padding:2px 7px;border-radius:5px;margin:6px 0 3px}
+.postit-content .fr-h.a{background:#000;color:#fff}
+.postit-content .fr-h.b{border:1.6px dashed #000}
+.postit-content .fr-ln{display:flex;gap:6px;font-size:13px;font-weight:800;line-height:1.2;margin:3px 0;word-break:break-word}
+.postit-content .fr-ln i{font-style:normal;width:14px;flex:none;text-align:center}
+.postit-content .fr-ln small{display:block;font-size:10.5px;font-weight:700;margin-top:1px}
+.postit-content .fr-foot{margin-top:8px;border-radius:99px;padding:6px 8px;text-align:center;font-weight:900;font-size:12px;letter-spacing:.05em}
+.postit-content .fr-foot:empty{display:none}
+.postit-content .fr-foot.k1{background:#000;color:#fff}
+.postit-content .fr-foot.k0{border:2px solid #000;color:#000}
+html body :is(#printArea,.pv-stage,#piPrint) .postit-content :is(.fr-foot.k1,.fr-h.a),html body :is(#printArea,.pv-stage,#piPrint) .postit-content :is(.fr-foot.k1,.fr-h.a) *{color:#fff !important;-webkit-text-fill-color:#fff !important;background:#000 !important}
+/* ===== Cetli generátor 1-es elrendezés (új kinézet, Martin 2026-12-11): típusok felül egy sorban, alatta mezők | élő előnézet ===== */
+html.ui-uj body #app-cetli#app-cetli{grid-template-columns:minmax(0,1fr) !important;grid-template-areas:"hdr" "nav" "main" !important}
+html.ui-uj body #app-cetli#app-cetli > .cl-gal{position:static !important;margin:0 0 4px !important}
+html.ui-uj body #app-cetli#app-cetli > .cl-gal::before{display:none !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;gap:7px !important;overflow:visible !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-ind{display:none !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn{width:auto !important;flex:0 0 auto !important;min-height:0 !important;height:auto !important;padding:5px 15px 5px 5px !important;border-radius:99px !important;gap:9px !important;border:1px solid var(--u4,rgba(255,255,255,.1)) !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn .tb-ic{width:34px !important;height:34px !important;min-width:34px !important;font-size:17px !important;border-radius:50% !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn .tb-tx > :not(b){display:none !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn .tb-tx b{font-size:13.5px !important;line-height:18px !important;white-space:nowrap !important;overflow:visible !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn.active{box-shadow:0 8px 20px -10px rgba(251,172,1,.9) !important}
+html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="wolt"]{order:7} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="ora"]{order:8} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="szabad"]{order:9} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="csjel"]{order:10} html.ui-uj body #app-cetli#app-cetli #cetliTabs .tab-btn[data-tab="koszonet"]{order:11}
+@media (min-width:1000px){ html.ui-uj body.cl2 #app-cetli#app-cetli .cl-main .grid.grid{grid-template-columns:minmax(0,1fr) minmax(360px,.8fr) !important} }
+@media (max-width:700px){ html.ui-uj body #app-cetli#app-cetli #cetliTabs{flex-wrap:nowrap !important;overflow-x:auto !important;scrollbar-width:none;padding-bottom:2px !important} }
+</style>
+<script>
+(function(){
+  const $ = id=> document.getElementById(id);
+  const esc = s=> String(s == null ? '' : s).replace(/[&<>"]/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fit = k=> requestAnimationFrame(()=> fitContent($('slip-' + k), $('slipContent-' + k)));
+  const note = (wrapId, v)=>{ const w = $(wrapId); if(w) w.innerHTML = v ? `<div class="slip-note">${esc(v)}</div>` : ''; };
+  /* boltkódok a „honnan?” mezőhöz */
+  let ST = [];
+  try{ ST = ((window.parent && parent.FP_STORES) || window.FP_STORES || []).map(s=> s.id + ' · ' + s.label); }catch(e){}
+  if(ST.length){ const dl = document.createElement('datalist'); dl.id = 'frStores'; dl.innerHTML = ['Központi raktár','Webshop'].concat(ST).map(x=> `<option value="${esc(x)}">`).join(''); document.body.appendChild(dl); }
+  const QK = ['Központi raktár','Webshop'];
+  /* ---------- Félrerakva ---------- */
+  let IT = [{ n:'', h:1, fr:'' }];
+  function frDraw(){
+    $('fr-list').innerHTML = IT.map((x, i)=> `<div class="fr-row ${x.h ? '' : 'w'}"><div class="fr-a"><input data-frn="${i}" value="${esc(x.n)}" placeholder="Termék neve" autocomplete="off"><button type="button" class="fr-x" data-frd="${i}" title="Sor törlése">✕</button></div>
+      <div class="fr-seg"><button type="button" data-frh="${i}" data-h="1" class="${x.h ? 'on' : ''}">✓ Itt van</button><button type="button" data-frh="${i}" data-h="0" class="${x.h ? '' : 'on'}">⏳ Még érkezik</button></div>
+      ${x.h ? '' : `<input data-frf="${i}" value="${esc(x.fr)}" placeholder="Honnan jön? boltkód (pl. DEBF) vagy város" list="frStores" autocomplete="off"><div class="fr-qk">${QK.map(q=> `<button type="button" data-frq="${i}" data-v="${q}" class="${x.fr === q ? 'on' : ''}">${q}</button>`).join('')}</div>`}</div>`).join('');
+    frPv();
+  }
+  function frPv(){
+    const v = id=> ($(id).value || '').trim();
+    $('fr-pOrder').textContent = v('fr-order') || '-';
+    $('fr-pName').textContent = v('fr-name') || '-';
+    $('fr-pPhone').textContent = v('fr-phone') || '-';
+    const H = IT.filter(x=> x.h && x.n.trim()), W = IT.filter(x=> !x.h && x.n.trim());
+    $('fr-cnt').textContent = H.length + W.length;
+    let b = '';
+    if(H.length) b += `<span class="fr-h a">✓ ITT VAN</span>` + H.map(x=> `<div class="fr-ln"><i>✓</i><span>${esc(x.n.trim())}</span></div>`).join('');
+    if(W.length) b += `<div></div><span class="fr-h b">⏳ MÉG ÉRKEZIK</span>` + W.map(x=> `<div class="fr-ln"><i>⏳</i><span>${esc(x.n.trim())}${x.fr.trim() ? `<small>honnan: ${esc(x.fr.trim())}</small>` : ''}</span></div>`).join('');
+    $('fr-pItems').innerHTML = b;
+    const f = $('fr-pFoot');
+    if(!H.length && !W.length){ f.textContent = ''; f.className = 'fr-foot'; }
+    else if(W.length){ f.textContent = `NE ADD KI — MÉG HIÁNYZIK ${W.length} TERMÉK`; f.className = 'fr-foot k1'; }
+    else { f.textContent = 'MINDEN MEGVAN — ÁTADHATÓ'; f.className = 'fr-foot k0'; }
+    note('fr-pNoteWrap', v('fr-note'));
+    fit('felrak');
+  }
+  window.frClear = function(){ ['fr-order','fr-name','fr-phone','fr-note'].forEach(id=> $(id).value = ''); IT = [{ n:'', h:1, fr:'' }]; frDraw(); };
+  ['fr-order','fr-name','fr-phone','fr-note'].forEach(id=> $(id).addEventListener('input', frPv));
+  $('fr-add').addEventListener('click', ()=>{ IT.push({ n:'', h:0, fr:'' }); frDraw(); const a = document.querySelectorAll('[data-frn]'); if(a.length) a[a.length - 1].focus(); });
+  $('fr-list').addEventListener('input', e=>{ const t = e.target, d = t.dataset;
+    if(d.frn !== undefined){ IT[+d.frn].n = t.value; frPv(); }
+    if(d.frf !== undefined){ IT[+d.frf].fr = t.value; frPv(); t.closest('.fr-row').querySelectorAll('[data-frq]').forEach(b=> b.classList.toggle('on', b.dataset.v === t.value)); } });
+  $('fr-list').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; const d = b.dataset;
+    if(d.frh !== undefined){ IT[+d.frh].h = +d.h; frDraw(); }
+    else if(d.frq !== undefined){ IT[+d.frq].fr = d.v; frDraw(); }
+    else if(d.frd !== undefined){ IT.splice(+d.frd, 1); if(!IT.length) IT.push({ n:'', h:1, fr:'' }); frDraw(); } });
+  frDraw();
+  /* ---------- Kiküldős ---------- */
+  let PAY = 1;
+  function kkPv(){
+    const v = id=> ($(id).value || '').trim();
+    $('kk2-pOrder').textContent = v('kk2-order') || '-';
+    $('kk2-pName').textContent = v('kk2-name') || '-';
+    const L = v('kk2-prod').split(/\n+/).map(s=> s.trim()).filter(Boolean);
+    $('kk2-pItems').innerHTML = L.length ? `<span class="fr-h a">TERMÉK</span>` + L.map(x=> `<div class="fr-ln"><i>•</i><span>${esc(x)}</span></div>`).join('') : '';
+    const any = v('kk2-order') || v('kk2-name') || L.length;
+    const f = $('kk2-pPay'); f.textContent = any ? (PAY ? 'FIZETNI KELL' : 'NEM KELL FIZETNI') : ''; f.className = 'fr-foot ' + (PAY ? 'k1' : 'k0');
+    note('kk2-pNoteWrap', v('kk2-note'));
+    fit('kikuld');
+  }
+  window.kk2Clear = function(){ ['kk2-order','kk2-name','kk2-prod','kk2-note'].forEach(id=> $(id).value = ''); PAY = 1; $('kk2-pay').querySelectorAll('button').forEach(b=> b.classList.toggle('on', b.dataset.p === '1')); kkPv(); };
+  ['kk2-order','kk2-name','kk2-prod','kk2-note'].forEach(id=> $(id).addEventListener('input', kkPv));
+  $('kk2-pay').addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b) return; PAY = +b.dataset.p; $('kk2-pay').querySelectorAll('button').forEach(x=> x.classList.toggle('on', x === b)); kkPv(); });
+  kkPv();
+})();
+<\/script>
 </body>
 </html>
 </script>
@@ -59740,6 +59912,7 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
   const EX_SECOND_M = ["Zsolt","András","Péter","Gábor","László","István"];
   // FirstPhone üzletek — forrás: https://firstphone.hu/stores (Smart & Go tartozékautomaták nélkül)
   const FP_STORES = [{"id":"BGYT","label":"Balassagyarmat TESCO","location":"Balassagyarmat","detail":"TESCO","address":"2660 Balassagyarmat, Mikszáth Kálmán út 56.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"BCST","label":"Békéscsaba TESCO","location":"Békéscsaba","detail":"TESCO","address":"5600 Békéscsaba, Szarvasi út 68.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"BONT","label":"Bonyhád TESCO","location":"Bonyhád","detail":"TESCO","address":"7150 Bonyhád, Völgység u. 8.","hours":[{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"19:00"},{"closed":false,"open":"09:00","close":"17:00"}]},{"id":"DUNP","label":"Budapest XIII – Duna Plaza","location":"Budapest Duna Plaza","detail":"2. emelet","address":"1138 Budapest XIII., Váci út 178. 2 em.","hours":[{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"PESTT","label":"Budapest XVII – Pesti út TESCO","location":"Budapest Pesti út","detail":"TESCO","address":"1173 Budapest XVII., Pesti út 5-7.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"18:00"}]},{"id":"CEGT","label":"Cegléd TESCO","location":"Cegléd","detail":"TESCO","address":"2700 Cegléd, Malomtó szél 29-30.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"DEBP","label":"Debrecen Pláza – Mobil Pláza","location":"Debrecen Pláza","detail":"Mobil Pláza, földszint","address":"4026 Debrecen, Péterfia út 18. Debrecen Plaza fszt.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"DEBT","label":"Debrecen TESCO","location":"Debrecen","detail":"TESCO","address":"4031 Debrecen, Kishegyesi út 1-11.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"DEBF","label":"Debrecen FORUM","location":"Debrecen Fórum","detail":"1. emelet","address":"4024 Debrecen, Csapó utca 30. 1 em.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"DUKET","label":"Dunakeszi TESCO","location":"Dunakeszi","detail":"TESCO","address":"2120 Dunakeszi, Fóti út 120.","hours":[{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"10:00","close":"19:00"},{"closed":false,"open":"09:00","close":"17:00"}]},{"id":"EGRT","label":"Eger TESCO","location":"Eger","detail":"TESCO","address":"3300 Eger, Rákóczi út 100.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"GYONT","label":"Gyöngyös TESCO","location":"Gyöngyös","detail":"TESCO","address":"3200 Gyöngyös, Vásár út 2.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"GYORP","label":"Győr Plaza","location":"Győr Plaza","detail":"","address":"9024 Győr, Vasvári Pál u. 1-A","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"HBOSZ","label":"Hajdúböszörmény","location":"Hajdúböszörmény","detail":"","address":"4220 Hajdúböszörmény, Kossuth Lajos u. 5.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"HSZOT","label":"Hajdúszoboszló TESCO","location":"Hajdúszoboszló","detail":"TESCO","address":"4200 Hajdúszoboszló, Kabai útfél 0228/2 hrsz.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"18:00"}]},{"id":"HMVT","label":"Hódmezővásárhely TESCO","location":"Hódmezővásárhely","detail":"TESCO","address":"6800 Hódmezővásárhely, Hódtó u. 17-19.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"KAPT","label":"Kaposvár TESCO","location":"Kaposvár","detail":"Tesco üzletsor","address":"7400 Kaposvár, Berzsenyi u. 13. TESCO üzletsor","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"KARC","label":"Karcag","location":"Karcag","detail":"","address":"5300 Karcag, Kossuth tér 15.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"KAZB","label":"Kazincbarcika","location":"Kazincbarcika","detail":"","address":"3700 Kazincbarcika, Egressy Béni út 22.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"KECA","label":"Kecskemét Auchan","location":"Kecskemét","detail":"Auchan","address":"6000 Kecskemét, Dunaföldvári út 2.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"18:00"}]},{"id":"KISV","label":"Kisvárda","location":"Kisvárda","detail":"Belváros","address":"4600 Kisvárda, Flórián tér 1.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"KISVT","label":"Kisvárda TESCO","location":"Kisvárda","detail":"TESCO","address":"4600 Kisvárda, Városmajor u. 72.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"KOML","label":"Komló","location":"Komló","detail":"","address":"7300 Komló, Kossuth Lajos utca 99.","hours":[{"closed":false,"open":"09:00","close":"18:00"},{"closed":false,"open":"10:00","close":"18:00"},{"closed":false,"open":"10:00","close":"18:00"},{"closed":false,"open":"10:00","close":"18:00"},{"closed":false,"open":"09:00","close":"18:00"},{"closed":true,"open":"09:00","close":"17:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"MSZT","label":"Mátészalka TESCO","location":"Mátészalka","detail":"TESCO","address":"4700 Mátészalka, Alkotmány út 1/A.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"MISA","label":"Miskolc Auchan Borsod (Észak)","location":"Miskolc","detail":"Auchan Borsod (Észak)","address":"3527 Miskolc, József Attila utca 87.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"NYBAT","label":"Nyírbátor","location":"Nyírbátor","detail":"","address":"4300 Nyírbátor, Szabadság tér 25.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"NYIRT","label":"Nyíregyháza TESCO","location":"Nyíregyháza","detail":"TESCO","address":"4400 Nyíregyháza, Pazonyi út 36.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"NYIRP","label":"Nyíregyháza Pláza","location":"Nyíregyháza Pláza","detail":"NyírPlaza, földszint","address":"4400 Nyíregyháza, Szegfű út 75. NyírPlaza fszt.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"NYIRF","label":"Nyíregyháza Belváros","location":"Nyíregyháza Belváros","detail":"","address":"4400 Nyíregyháza, Zrínyi Ilona u. 9.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"NYIRK","label":"Nyíregyháza Korzó","location":"Nyíregyháza Korzó","detail":"Korzó B (Spar) épület, földszint","address":"4400 Nyíregyháza, Nagy Imre tér 1. Korzó B (Spar) épület fszt.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"10:00","close":"18:00"}]},{"id":"SOPT","label":"Sopron TESCO","location":"Sopron","detail":"TESCO","address":"9400 Sopron, Ipar krt. 30.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"SZEGA","label":"Szeged Auchan","location":"Szeged","detail":"Auchan","address":"6728 Szeged, Zápor út 4.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}],"note":"A firstphone.hu üzletlistájában (2026.10.17.) ez az üzlet már nem szerepel — kérlek ellenőrizd az adatokat."},{"id":"SZOLT","label":"Szolnok TESCO","location":"Szolnok","detail":"TESCO","address":"5000 Szolnok, Téglagyár út 30.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"SZOMT","label":"Szombathely TESCO","location":"Szombathely","detail":"TESCO","address":"9700 Szombathely, Zanati út 70.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"TISZT","label":"Tiszaújváros TESCO","location":"Tiszaújváros","detail":"TESCO","address":"3580 Tiszaújváros, Örösi út 1/A.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"VACT","label":"Vác TESCO","location":"Vác","detail":"TESCO","address":"2600 Vác, Deres út 2.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]},{"id":"VASN","label":"Vásárosnamény","location":"Vásárosnamény","detail":"","address":"4800 Vásárosnamény, Kossuth út 2.","hours":[{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"17:00"},{"closed":false,"open":"09:00","close":"13:00"},{"closed":true,"open":"09:00","close":"17:00"}]},{"id":"ZEGT","label":"Zalaegerszeg TESCO","location":"Zalaegerszeg","detail":"TESCO","address":"8900 Zalaegerszeg, Sport u. 1.","hours":[{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"20:00"},{"closed":false,"open":"09:00","close":"19:00"}]}];
+  try{ window.FP_STORES = window.FP_STORES || FP_STORES; }catch(e){}
   // súgó-példák: a valódi üzletekből, Kaposvár nélkül
   const EX_PLACES = FP_STORES.filter(x=>x.id!=="KAPT").map(x=>({ name:x.location, mall:x.label, addr:x.address }));
   function pick(arr, avoid){ const pool = arr.filter(x=>!(avoid||[]).includes(x)); return pool[Math.floor(Math.random()*pool.length)]; }
@@ -73938,7 +74111,7 @@ html body.light-theme .fg-offer.fg-offer,html body.light-theme .fg-card.fg-card{
       ["#clearMonthBtn", "Hónap törlése", "Ha elölről kezdenéd: az egész hónap beosztását törli (előtte rákérdez).", "look"]
     ]},
     cetli:{ t:"Cetli generátor", ic:"🏷️", s:[
-      [C + "#cetliTabs", "Cetlitípusok", "Bal oldalt választod, mit nyomtatsz: <b>szállítási címke</b>, <b>megérkezett rendelés</b>, <b>termék foglaló</b>, <b>visszaáru</b>, <b>szabad cetli</b>, <b>köszönő cetli</b>…", "tap"],
+      [C + "#cetliTabs", "Cetlitípusok", "Felül választod, mit nyomtatsz: <b>szállítási címke</b>, <b>megérkezett rendelés</b>, <b>félrerakva</b>, <b>termék foglaló</b>, <b>kiküldős</b>, <b>visszaáru</b>, <b>szabad cetli</b>, <b>köszönő cetli</b>…", "tap"],
       [C + "#s-pdfDrop", "Webshop rendelés PDF-ből", "A webshopos rendelés PDF-jét ide húzva <b>minden adat magától kitöltődik</b>.", "look"],
       [C + "#customer", "Vevő adatai", "Írd be a vevő nevét és telefonszámát (a rendelésszám és az átjel szám fölötte).", "type:Kovács Anna"],
       [C + "#productList", "Termékek", "Termék neve, darab, ár — vonalkódolvasóval <b>beolvasva</b> a név és az ár magától beíródik.", "scan"],
@@ -74345,10 +74518,12 @@ html body.light-theme .fg-offer.fg-offer,html body.light-theme .fg-card.fg-card{
       html:'<div class="hd"><div><small>Cetli generátor</small><h2 id="ttl">Megérkezett <i>rendelés</i></h2></div><div class="row"><span class="bt" id="pdfb">📄 Webshop PDF</span><span class="bt" id="adj">📐 Nyomtatás igazítása</span></div></div><div class="row" style="flex:1"><div class="ty"><span class="ch" id="t1">🚚 Szállítási címke</span><span class="ch" id="t2">📥 Megérkezett rendelés</span><span class="ch" id="t3">📦 Termék foglaló</span><span class="ch" id="t4">↩️ Visszaáru</span><span class="ch" id="t5">✏️ Szabad cetli</span><span class="ch">💚 Köszönő cetli</span></div>'
         + '<div class="cd col" style="flex:1"><div><span class="lb">Vevő neve</span><div class="in ph" id="nm">pl. Kovács János</div></div><div><span class="lb">Termék — olvasd be a vonalkódot</span><div class="row" style="align-items:center"><div class="in ph" id="pr" style="flex:1">Termék neve</div><span class="bc" id="bc"></span></div></div><div class="row"><div style="flex:1"><span class="lb">Szállítási díj</span><div class="row"><span class="ch on" id="sn">Nincs</span><span class="ch" id="sv">Van</span><div class="in ph fx hide" id="sf" style="width:110px">Ft</div></div></div><div><span class="lb">Fizetés</span><div class="row"><span class="ch" id="pb">💵 Boltban</span><span class="ch" id="pf">✅ Fizetve</span></div></div></div><div class="row" style="margin-top:auto"><span class="bt p" id="ok">✅ Kész</span></div></div>'
         + '<div class="paper sl fx" id="sl"><div class="h">FirstPhone · <span id="sh">Megérkezett rendelés</span></div><div class="r" id="s1"></div><div class="r" id="s2"></div><div class="r" id="s5"></div><div class="r">Átvehető: 5 munkanapig</div><div class="tot" id="s3">— Ft</div><div class="st fx hide" id="s4">FIZETVE</div></div></div>',
-      sc:[["Cetlitípus választása", [["cap","Bal oldalt választod ki, <b>milyen cetli</b> kell — szállítási címke, megérkezett rendelés, foglaló, visszaáru, szabad cetli…"],["click","#t1"],["on","#t1"],["text","#sh","Szállítási címke"],["click","#t3"],["off","#t1"],["on","#t3"],["text","#sh","Termék foglaló"],["click","#t2"],["off","#t3"],["on","#t2"],["text","#sh","Megérkezett rendelés"],["wait",900]]],
+      sc:[["Cetlitípus választása", [["cap","Felül választod ki, <b>milyen cetli</b> kell — szállítási címke, megérkezett rendelés, félrerakva, foglaló, kiküldős, visszaáru, szabad cetli…"],["click","#t1"],["on","#t1"],["text","#sh","Szállítási címke"],["click","#t3"],["off","#t1"],["on","#t3"],["text","#sh","Termék foglaló"],["click","#t2"],["off","#t3"],["on","#t2"],["text","#sh","Megérkezett rendelés"],["wait",900]]],
           ["Kitöltés + vonalkód", [["cap","Írd be a <b>vevő nevét</b> — jobbra azonnal látod a cetlit."],["click","#t2"],["on","#t2"],["type","#nm","Kovács Anna"],["text","#s1","Vevő: Kovács Anna"],["cap","A terméket <b>vonalkóddal</b> olvasd be: a név és az ár magától beíródik."],["scan","#bc"],["text","#pr","iPhone 15 tok · 9.990 Ft"],["text","#s2","iPhone 15 tok — 9.990 Ft"],["text","#s3","9.990 Ft"],["wait",1000]]],
           ["Szállítási díj", [["cap","Ha van szállítás: <b>Van</b>, és írd be az összeget — hozzáadja a végösszeghez."],["text","#s3","9.990 Ft"],["click","#sv"],["on","#sv"],["off","#sn"],["show","#sf"],["type","#sf","1.990 Ft"],["text","#s5","Szállítás: 1.990 Ft"],["text","#s3","11.980 Ft"],["wait",1200]]],
           ["Fizetve / boltban", [["cap","Válaszd ki, <b>fizetett-e</b> már — nagyban rákerül a cetlire."],["click","#pf"],["on","#pf"],["show","#s4"],["wait",1200]]],
+          ["Félrerakva (még érkezik termék)", [["cap","A <b>🧺 Félrerakva</b> cetli olyan rendeléshez, amihez <b>még érkezik termék</b>."],["text","#sh","Félrerakva"],["cap","Termékenként jelöld: <b>✓ Itt van</b> vagy <b>⏳ Még érkezik</b> — ha még érkezik, írd be, <b>honnan</b> (boltkód, pl. DEBF, vagy Központi raktár / Webshop)."],["cap","A cetli alján nagyban: <b>„Ne add ki — még hiányzik”</b>, vagy ha minden megvan: <b>„Átadható”</b>."],["wait",800]]],
+          ["Kiküldős", [["cap","A <b>📤 Kiküldős</b> cetlire: <b>rendelésszám</b>, <b>kinek</b> és a <b>termék(ek)</b> — soronként egy."],["text","#sh","Kiküldős"],["cap","Válaszd ki: <b>Fizetni kell</b> vagy <b>Nem kell fizetni</b> — nagyban rákerül a cetlire."],["wait",800]]],
           ["Több cetli egyben", [["cap","<b>✅ Kész</b> után megkérdezi: van még? Ha igen, elteszi, és jöhet a következő (akár más típus)."],["click","#ok"],["show","#q"],["click","#qy"],["on","#qy"],["hide","#q"],["cap","A végén <b>egyben nyomtatja</b> mindet, „1/3, 2/3…” jelöléssel."],["click","#ok"],["show","#q"],["click","#qn"],["on","#qn"],["hide","#q"],["show","#ts"],["wait",1400]], pop("q", 330, 200, 300, "Van még cetli ehhez a nyomtatáshoz?", o("qy", "＋ Igen, jöhet a következő") + o("qn", "🖨 Nem, nyomtatás (2 cetli)")) + toast("2 cetli kinyomtatva (1/2, 2/2)")],
           ["Webshop rendelés PDF-ből", [["cap","A webshopos rendelés <b>PDF-jét</b> betöltve minden adat magától kitöltődik."],["click","#pdfb"],["text","#nm","Szabó Péter"],["text","#pr","Galaxy A56 tok · 7.990 Ft"],["text","#s1","Vevő: Szabó Péter"],["text","#s2","Galaxy A56 tok — 7.990 Ft"],["text","#s3","7.990 Ft"],["wait",1300]]],
           ["Nyomtatás igazítása", [["cap","Ha a nyomtató <b>levágja a szélét</b>: 📐 Nyomtatás igazítása — eltolás és méret gépenként."],["click","#adj"],["show","#pa"],["click","#pa1"],["click","#pa1"],["wait",1200]], pop("pa", 520, 80, 280, "📐 Nyomtatás igazítása", '<div class="row" style="align-items:center">Le <span class="bt" id="pa1">＋1 mm</span></div><div class="row" style="align-items:center">Méret <span class="bt">98%</span></div>')]] },
