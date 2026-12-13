@@ -179,7 +179,35 @@ body.v6 .cR .btn.a,body.v6 .cR .opt button.on{background:#1b1813;color:#f5c84b;b
 body.v6 .cR .bar i{background:#1b1813}
 body.v6 .lr .v{color:var(--acc)}
 
-@media(max-width:900px){.g,body.v3 .g,body.v4 .g,body.v5 .g{grid-template-columns:minmax(0,1fr);grid-template-areas:"P" "K" "R" "L"}body.v2 .g{grid-template-areas:"R" "P" "K" "L"}body .cR{position:relative!important;top:0!important}body.v5 .cR{grid-template-columns:minmax(0,1fr)}body.v5 .cR > *{grid-column:1!important;grid-row:auto!important}.mbar{display:flex}body{padding-bottom:76px}.toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.v2 .mbar{display:none}body.v2{padding-bottom:0}}
+
+/* Munkaasztal-változatok (mind a v1 üveg-stílusra épül) */
+body.lB .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"R R" "P K" "L L"}
+body.lB .cR{position:relative;top:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 28px;align-items:center}
+body.lB .cR > *{grid-column:1}body.lB .cR .dh{grid-column:2;grid-row:1;margin:0}body.lB .cR .pile{grid-column:2;grid-row:2 / span 2;justify-content:flex-start}
+body.lB .cR .auto,body.lB .cR .opt,body.lB .cR .row{grid-column:1 / -1}
+body.lB .big{font-size:clamp(60px,8vw,104px)}
+body.lC .g{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.1fr);grid-template-areas:"P K R" "L L L"}
+body.lC .cP{align-self:stretch}
+body.lC .bills{grid-template-columns:repeat(2,minmax(0,1fr))}body.lC .coins{grid-template-columns:repeat(3,minmax(0,1fr))}body.lC .cn{max-height:none;max-width:64px;justify-self:center;width:100%}
+body.lC .big{font-size:clamp(44px,4.6vw,66px)}
+body.lD .wrap{max-width:900px}
+body.lD .g{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"R R" "P P" "K K" "L L"}
+body.lD .cR{position:relative;top:0;text-align:center;padding:28px 18px}
+body.lD .big{font-size:clamp(70px,12vw,130px)}
+body.lD .pile,body.lD .cR .row,body.lD .opt{justify-content:center}
+body.lD .cP{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 12px;align-items:end}body.lD .cP .lab{grid-column:1/-1}body.lD .cP .note{margin:0}body.lD .cP .rnd{grid-column:1/-1}
+body.lD .bills{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.lE .wrap{max-width:1400px}
+body.lE .g{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.9fr);grid-template-areas:"P R L" "K R L"}
+body.lE .cL{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+body.lE .big{font-size:clamp(48px,5vw,76px)}
+body.lF .g{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"P R" "K R" "L L"}
+body.lF .cP{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
+body.lF .cP .lab{grid-column:1/-1}body.lF .cP .rnd{grid-column:1/-1}body.lF .cP .note{margin:0;height:100%}
+body.lF .bills{grid-template-columns:repeat(6,minmax(0,1fr))}body.lF .bn{height:62px;font-size:15px}
+body.lF .cR{background:linear-gradient(160deg,#2a2208,#120f08)!important;border:1px solid rgba(251,172,1,.5)!important}
+body.lF .big{text-shadow:0 0 26px rgba(251,172,1,.4)}
+@media(max-width:900px){body[class*=l] .g{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"P" "K" "R" "L"!important}body[class*=l] .cR,body[class*=l] .cL{position:relative!important;top:0!important;max-height:none!important}body.lB .cR{grid-template-columns:minmax(0,1fr)}body.lB .cR > *{grid-column:1!important;grid-row:auto!important}body.lD .bills,body.lF .bills{grid-template-columns:repeat(3,minmax(0,1fr))}body.lF .cP,body.lD .cP{display:block}body.lF .cP .note,body.lD .cP .note{margin-top:10px}.g,body.v3 .g,body.v4 .g,body.v5 .g{grid-template-columns:minmax(0,1fr);grid-template-areas:"P" "K" "R" "L"}body.v2 .g{grid-template-areas:"R" "P" "K" "L"}body .cR{position:relative!important;top:0!important}body.v5 .cR{grid-template-columns:minmax(0,1fr)}body.v5 .cR > *{grid-column:1!important;grid-row:auto!important}.mbar{display:flex}body{padding-bottom:76px}.toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body.v2 .mbar{display:none}body.v2{padding-bottom:0}}
 @media(max-width:520px){.bills{grid-template-columns:repeat(3,minmax(0,1fr))}.nt{width:76px;height:40px;font-size:14px}.ci{width:40px;height:40px}.sw span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -187,8 +215,8 @@ body.v6 .lr .v{color:var(--acc)}
 <body>
 
 <div class="wrap">
-  <div class="sw" id="sw"><b>Kinézet:</b>
-    <button data-v="1">1 · Munkaasztal</button><button data-v="2">2 · Egyszerű</button><button data-v="3">3 · Világos app</button><button data-v="4">4 · Számológép</button><button data-v="5">5 · Sárga sáv</button><button data-v="6">6 · Blokk</button>
+  <div class="sw" id="sw"><b>Munkaasztal-változatok:</b>
+    <button data-v="A">A · Alap</button><button data-v="B">B · Kijelző felül</button><button data-v="C">C · Három oszlop</button><button data-v="D">D · Középen nagyban</button><button data-v="E">E · Napló oldalt</button><button data-v="F">F · Kompakt</button>
     <span>PRÓBA · semmi nem kerül a boltba</span>
   </div>
   <h1>Visszajáró számoló</h1>
@@ -296,7 +324,7 @@ function drawLog(hl){
   $('rows').innerHTML=L.length?L.map(x=>{const d=new Date(x.at);const tm=(filt==='het'?d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+' ':'')+d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
     const pc=x.v>0?split(x.v).map(q=>q.n+'×'+q.d.toLocaleString('hu-HU')).join(' + '):'nincs visszajáró';
     return `<div class="lr ${x.id===hl?'lnew':''}"><span class="t">${esc(tm)}</span><span>${esc(x.nt||'—')}${x.demo?'<span class="tag">minta</span>':''}</span><span class="v">vissza ${ft(x.v)}</span><span class="m">Fizetendő ${ft(x.r)} · kapott ${ft(x.k)}</span><span class="d"><span>${esc(pc)}</span><button class="del" data-id="${x.id}">törlés</button></span></div>`}).join(''):'<div class="empty">Erre a napra még nincs mentett vásárlás.</div>'}
-function look(v){document.body.className='v'+v;document.querySelectorAll('#sw [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));ls(KEY+'_v',v);if(location.hash!=='#v'+v)history.replaceState(null,'','#v'+v)}
+function look(v){if(!/^[A-F]$/.test(v))v='A';document.body.className='v1 l'+v;document.querySelectorAll('#sw [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==v));ls(KEY+'_v',v);if(location.hash!=='#v'+v)history.replaceState(null,'','#v'+v)}
 document.addEventListener('click',e=>{
   const sv=e.target.closest('#sw [data-v]');if(sv){look(sv.dataset.v);return}
   const b=e.target.closest('[data-v]');if(b&&b.closest('#notes,#coins')){const v=+b.dataset.v;hist.push(v);$('paid').value=num($('paid').value)+v;edited();return}
@@ -313,8 +341,8 @@ $('clearPaid').onclick=()=>{$('paid').value='';hist=[];edited()};
 $('saveNow').onclick=()=>save(false);
 $('newBtn').onclick=()=>{if(valid()&&!$('auto').classList.contains('ok'))save(true);['price','paid','note'].forEach(i=>$(i).value='');hist=[];savedId=null;draw();tick();$('price').focus()};
 function opt(){document.querySelectorAll('.opt [data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s===secs))}
-addEventListener('hashchange',()=>{const m=location.hash.match(/^#v([1-6])$/);if(m)look(m[1])});
-const hm=location.hash.match(/^#v([1-6])$/);look(hm?hm[1]:(ls(KEY+'_v')||1));
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#v([A-F])$/);if(m)look(m[1])});
+const hm=location.hash.match(/^#v([A-F])$/);look(hm?hm[1]:(ls(KEY+'_v')||'A'));
 $('price').value='89990';$('paid').value='100000';$('note').value='Telefon (példa)';
 opt();draw();arm();drawLog();
 }
