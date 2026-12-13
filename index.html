@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261213-222706";</script>
+<script>window.FP_BUILD="20261213-223638";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -25519,7 +25519,7 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
   const CFG = { apiKey:"AIzaSyA5RFVunlrXqX1NalKdQcbjUMoFhYCveM0", authDomain:"firstphone-munkaasztal.firebaseapp.com", projectId:"firstphone-munkaasztal",
     storageBucket:"firstphone-munkaasztal.firebasestorage.app", messagingSenderId:"992346625761", appId:"1:992346625761:web:fad4af05009a20574fc9a0" };
   /* ezek a bolt közös adatai — a többi (téma, animáció, utolsó oldal, nyomtatási mód) gépenként marad */
-  const SYNC = ["firstphone_beosztas_tervezo_v2","firstphone_specko","firstphone_specko_logos","firstphone_leltar_last","firstphone_leltar_prog","firstphone_leltar_by","firstphone_leltar_sig","firstphone_leltar_hist",
+  const SYNC = ["firstphone_beosztas_tervezo_v2","firstphone_visszajaro","firstphone_specko","firstphone_specko_logos","firstphone_leltar_last","firstphone_leltar_prog","firstphone_leltar_by","firstphone_leltar_sig","firstphone_leltar_hist",
     "firstphone_kassza","firstphone_csomag","firstphone_csomag_logo","firstphone_selejt","firstphone_kedvezmeny","firstphone_termekek","firstphone_admin_msg","firstphone_admin_news","firstphone_news_seen","firstphone_prognews_seen","firstphone_admin_cfg","firstphone_admin_docs","firstphone_docs_dl","firstphone_admin_train","firstphone_eladas"];
   const MSG_KEY = "firstphone_admin_msg", NEWS_KEY = "firstphone_admin_news", NSEEN_KEY = "firstphone_news_seen", ACFG_KEY = "firstphone_admin_cfg";
   const DOCS_KEY = "firstphone_admin_docs", DDL_KEY = "firstphone_docs_dl", ST_KEY = "firstphone_beosztas_tervezo_v2";
@@ -79151,6 +79151,46 @@ html.sx13.sx13.sx13 body.page-selejt #sxPage#sxPage#sxPage #sxSecAdd .sx-foot .s
   window.fpSx13 = draw;
   addEventListener("resize", function(){ draw(); });
   setInterval(function(){ if(document.getElementById("sxPage") && document.getElementById("sxPage").offsetParent){ var o = on(); if(o !== document.documentElement.classList.contains("sx13")) draw(); fit(); } }, 1000);
+})();
+</script>
+<style id="vjCss">
+/* Visszajáró számoló (Martin, 2026-12-13): csak Szombathelyen, a Kassza oldalon nyitható, teljes képernyős keretben (visszajaro.html) */
+#vjBtn{display:none;align-items:center;justify-content:center;gap:10px;border:0;border-radius:99px;padding:10px 20px;font:800 14.5px/1.1 inherit;font-family:inherit;cursor:pointer;color:#1b1300;background:linear-gradient(135deg,#ffd24d,#FBAC01);box-shadow:0 8px 22px rgba(251,172,1,.28);}
+#vjBtn small{font-weight:700;opacity:.75;font-size:12.5px;}
+html.vj-on #vjBtn{display:inline-flex;}
+#ksPage > #vjBtn{width:100%;margin:0 0 12px;padding:13px 18px;font-size:15px;}
+html.m-app #vjBtn small{display:none;}
+#vjMod{position:fixed;inset:0;z-index:2147483000;background:#0f0d0a;display:flex;flex-direction:column;animation:vjIn .25s ease both;}
+#vjMod iframe{flex:1;width:100%;border:0;background:#0f0d0a;}
+#vjMod .vj-x{position:absolute;right:14px;top:12px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(20,17,12,.92);color:#f6efe0;font:700 18px/1 inherit;cursor:pointer;}
+@keyframes vjIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media print{#vjBtn,#vjMod{display:none !important;}}
+</style>
+<script id="vjJs">
+(function(){
+  function loc(){ try{ var st = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return (st && st.settings && st.settings.location) || ""; }catch(e){ return ""; } }
+  function ok(){ return /^\s*(firstphone\s+)?szombathely/i.test(loc()) && !(window.FP_CLOUD && FP_CLOUD.admin && document.getElementById("fcAdmin") && document.getElementById("fcAdmin").offsetParent); }
+  function open(){
+    if(document.getElementById("vjMod")) return;
+    var d = document.createElement("div"); d.id = "vjMod"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Visszajáró számoló");
+    d.innerHTML = '<button type="button" class="vj-x" title="Bezárás (Esc)">✕</button><iframe src="visszajaro.html?v=' + encodeURIComponent(window.FP_BUILD || "") + '" title="Visszajáró számoló"></iframe>';
+    document.body.appendChild(d);
+    var close = function(){ d.remove(); document.removeEventListener("keydown", esc, true); };
+    var esc = function(e){ if(e.key === "Escape"){ e.preventDefault(); close(); } };
+    d.querySelector(".vj-x").onclick = close; document.addEventListener("keydown", esc, true);
+    var f = d.querySelector("iframe"); f.addEventListener("load", function(){ try{ f.contentWindow.addEventListener("keydown", esc, true); f.contentWindow.focus(); }catch(e){} });
+  }
+  window.fpVisszajaro = open;
+  function tick(){
+    var on = ok(); document.documentElement.classList.toggle("vj-on", on);
+    if(!on) return;
+    var b = document.getElementById("vjBtn");
+    if(!b){ b = document.createElement("button"); b.type = "button"; b.id = "vjBtn"; b.innerHTML = '🪙 Visszajáró számoló <small>ár → kapott → visszajár</small>'; b.onclick = open; }
+    var w = document.querySelector("#ksPage .ks-reset-wrap"), pg = document.getElementById("ksPage");
+    var host = w && getComputedStyle(w).display !== "none" ? w : pg;
+    if(host && b.parentNode !== host){ if(host === pg) pg.prepend(b); else host.prepend(b); }
+  }
+  tick(); setInterval(tick, 1500); addEventListener("resize", tick);
 })();
 </script>
 </body>
