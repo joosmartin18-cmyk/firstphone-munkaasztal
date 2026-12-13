@@ -5,112 +5,123 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Visszajáró számoló</title>
-<meta name="claude:search" content="Próba készpénzes visszajáró számoló egy telefonbolt pultjához. Beírod a termék árát és a vevőtől kapott összeget, a program kiírja, mennyit kell visszaadni, és milyen bankjegyekből és érmékből. Kerekítés 5 forintra, automatikus mentés naplóba visszaszámlálóval. Sötét, sárga kiemelésű kasszagép-szerű felület.">
+<meta name="claude:search" content="Próba készpénzes visszajáró számoló egy telefonbolt pultjához, kasszagép stílusban. Beírod az árat és a vevőtől kapott pénzt a pénzfiók címleteire koppintva, a nagy sárga kijelző mutatja a visszajárót és hogy milyen bankjegyekből és érmékből add vissza. 5 forintos kerekítés, automatikus mentés, napló blokkszalag formában.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@500;700;800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work, pult melletti eszköz
-   IDEA kasszagép kijelzője + pénzfiók: a visszajáró a fiókból kiugró címletekként jelenik meg
-   PICTURE nagy kijelző óriás visszajáró összeggel, alatta a kiszámolt bankjegyek és érmék sorban
-   COLOUR mély barna-fekete alap, FirstPhone sárga #FBAC01, zöld a mentéshez, piros a hiányhoz
-   TYPE Manrope 800 + Manrope
-   LAYOUT laptopon bal: ár + kapott, jobb: kijelző; alatta napló. Telefonon: kijelző felül tapad */
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0f0d0a);--pan:light-dark(#fff,#1a1712);--pan2:light-dark(#f1ece1,#24201a);--ink:light-dark(#1b1813,#f5efe2);--dim:light-dark(#6d6658,#a89f8d);--line:light-dark(#e2dac9,#332d24);--y:#FBAC01;--y2:light-dark(#b97c00,#f0c766);--ok:light-dark(#178a4a,#3ad07a);--bad:light-dark(#c4321f,#ff6b55)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE work, pult melletti eszköz, egy saját világ (kasszagép éjjel)
+   IDEA kasszagép: felül háromablakos LED-kijelző, alatta a pénzfiók rekeszei, a napló a kinyomtatott blokkszalag
+   PICTURE a sárgán világító kijelző óriás visszajáróval + a fiókból kicsúszó bankjegyek
+   COLOUR grafit #121110, fém #1f1d1a, FirstPhone sárga #FBAC01, LED-zöld #3ad07a, piros #ff6b55, blokkpapír #fbf8f1
+   TYPE Chakra Petch (kijelző) + Manrope (szöveg) + Courier Prime (blokk)
+   LAYOUT laptopon: kijelző teljes szélesség, alatta fiók | visszajáró, alul blokk; telefonon egymás alatt, alul tapadó visszajáró-sáv */
+:root{color-scheme:dark;--bg:#121110;--met:#1f1d1a;--met2:#2a2723;--ink:#f6efe0;--dim:#a39a86;--y:#FBAC01;--y2:#ffd35c;--ok:#3ad07a;--bad:#ff6b55;--lcd:#0c0f08}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1240px;margin:0 auto;padding-block:22px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px;margin-bottom:18px}
-h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
-.sub{color:var(--dim);font-size:14px;margin-top:6px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:color-mix(in srgb,var(--y) 16%,transparent);color:var(--y2);font-weight:800;font-size:13px}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:18px}
-.lab{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:10px}
-.lab small{color:var(--dim);font-weight:600;font-size:13px}
-.money{display:flex;align-items:center;background:var(--pan2);border:1.5px solid var(--line);border-radius:16px;padding:4px 16px}
-.money:focus-within{border-color:var(--y);box-shadow:0 0 0 4px color-mix(in srgb,var(--y) 22%,transparent)}
-.money input{flex:1;font:800 clamp(28px,3.4vw,38px)/1.2 Manrope,sans-serif;background:none;border:0;color:var(--ink);outline:none;padding:8px 0;width:100%;font-variant-numeric:tabular-nums}
-.money span{color:var(--dim);font-weight:800;font-size:20px}
-.note{margin-top:10px;width:100%;font:600 16px Manrope,sans-serif;background:var(--pan2);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--ink);outline:none}
-.note:focus{border-color:var(--y)}
-.round{margin-top:8px;font-size:13px;color:var(--dim);min-height:20px}
+body{background:radial-gradient(1200px 500px at 50% -10%,rgba(251,172,1,.13),transparent 70%),var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 i{font-style:normal;color:var(--y)}
+.sub{color:var(--dim);font-size:14px;margin-top:4px}
+.pill{padding:6px 12px;border-radius:99px;border:1px solid rgba(251,172,1,.4);color:var(--y2);font-weight:800;font-size:13px}
+/* kijelző */
+.reg{background:linear-gradient(180deg,#2b2824,#181614);border-radius:28px;padding:14px;border:1px solid #3b362f;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 50px rgba(0,0,0,.45)}
+.win{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr);gap:12px}
+.lcd{position:relative;background:var(--lcd);border-radius:18px;padding:14px 16px 12px;border:1px solid #2c3220;box-shadow:inset 0 2px 14px rgba(0,0,0,.7);overflow:hidden}
+.lcd::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.lt{font:700 13px Manrope,sans-serif;color:#8f9a78;display:flex;justify-content:space-between;gap:8px}
+.lcd input{width:100%;background:none;border:0;outline:none;font:700 clamp(30px,3.6vw,44px)/1.15 "Chakra Petch",monospace;color:#dfe8c8;letter-spacing:.02em;padding:4px 0 0;font-variant-numeric:tabular-nums}
+.lcd input::placeholder{color:#3c4430}
+.lcd:focus-within{border-color:var(--y);box-shadow:inset 0 2px 14px rgba(0,0,0,.7),0 0 0 3px rgba(251,172,1,.25)}
+.lcd.res{background:radial-gradient(120% 140% at 30% 0%,#1c1a08,#0b0a05);border-color:#4a3d10}
+.big{font:700 clamp(46px,6.4vw,80px)/1 "Chakra Petch",monospace;color:var(--y);text-shadow:0 0 24px rgba(251,172,1,.45);white-space:nowrap;margin-top:6px;font-variant-numeric:tabular-nums}
+.big.neg{color:var(--bad);text-shadow:0 0 22px rgba(255,107,85,.4)}.big.zero{color:var(--ok);text-shadow:0 0 22px rgba(58,208,122,.4)}
+.big.flash{animation:fl .45s ease}
+@keyframes fl{from{transform:scale(1.06);filter:brightness(1.4)}to{transform:none;filter:none}}
+.lcd input.note{margin-top:8px;width:100%;font:600 14px Manrope,sans-serif;letter-spacing:0;background:rgba(255,255,255,.05);border:1px solid #2c3220;border-radius:10px;padding:8px 10px;color:#dfe8c8;outline:none}
+.lcd input.note::placeholder{color:#59614a}
+.round{font-size:12.5px;color:#8f9a78;margin-top:6px;min-height:19px}
 .round b{color:var(--y2)}
-.gap{height:16px}
-.notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.bn{position:relative;height:50px;border-radius:9px;border:0;cursor:pointer;font:800 15px Manrope,sans-serif;color:#fff;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 2px 0 rgba(0,0,0,.25);overflow:hidden;transition:transform .12s}
-.bn::before{content:"";position:absolute;right:8px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;border:2px solid rgba(255,255,255,.35)}
-.bn:active{transform:translateY(2px) scale(.97)}
-.coins{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cn{width:50px;height:50px;border-radius:50%;border:0;cursor:pointer;font:800 14px Manrope,sans-serif;color:#2a2108;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d6a73b 70%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.25);transition:transform .12s}
-.cn.s{background:radial-gradient(circle at 35% 30%,#f3f3f3,#a9adb3 70%);color:#222}
-.cn:active{transform:translateY(2px) scale(.95)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.btn{font:800 15px Manrope,sans-serif;border-radius:99px;padding:11px 18px;border:1.5px solid var(--line);background:var(--pan2);color:var(--ink);cursor:pointer;min-height:44px}
-.btn.y{background:var(--y);border-color:var(--y);color:#1b1300}
-.btn:hover{border-color:var(--y)}
-.disp{position:sticky;top:12px;background:linear-gradient(160deg,#1d1a14,#0b0a08);color:#f8f1e1;border-radius:26px;padding:22px;border:1px solid #3a3226;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.screen{background:#11130d;border-radius:16px;padding:16px 18px;border:1px solid #2e3322;box-shadow:inset 0 0 30px rgba(251,172,1,.06)}
-.k{font-size:14px;color:#b9b19c;font-weight:700}
-.big{font-weight:800;font-size:clamp(52px,7vw,84px);line-height:1;letter-spacing:-.03em;color:var(--y);font-variant-numeric:tabular-nums;white-space:nowrap;margin:6px 0 4px}
-.big.neg{color:#ff6b55}.big.zero{color:#3ad07a}
-.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.sum3 div{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 10px}
-.sum3 b{display:block;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sum3 span{font-size:12.5px;color:#b9b19c}
-.drawer{margin-top:16px;min-height:130px}
-.dh{font-size:14px;color:#b9b19c;font-weight:700;margin-bottom:8px}
-.pile{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
-.it{display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
-.it .x{font-weight:800;font-size:15px}
-.stk{position:relative}
-.nt{width:84px;height:44px;border-radius:7px;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
-.ci{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#2a2108;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d6a73b 70%)}
-.ci.s{background:radial-gradient(circle at 35% 30%,#f3f3f3,#a9adb3 70%);color:#222}
-.stk>*+*{position:absolute;left:0;top:0}
-@keyframes pop{from{opacity:0;transform:translateY(-18px) scale(.9)}to{opacity:1;transform:none}}
-.empty{color:#8f8774;font-size:15px;padding:18px 0}
-.auto{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.05)}
-.ring{width:44px;height:44px;flex:none}
-.ring circle{fill:none;stroke-width:5}
-.at{flex:1;font-size:14px;color:#d8cfbb}
-.at b{color:#fff}
-.auto.ok{background:rgba(58,208,122,.12)}.auto.ok .at b{color:#3ad07a}
-.auto .btn{padding:8px 14px;min-height:40px;background:#2a251c;border-color:#433a2b;color:#f8f1e1}
-.opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:#b9b19c}
-.opt button{font:700 13px Manrope,sans-serif;border-radius:99px;padding:5px 11px;border:1px solid #433a2b;background:none;color:#d8cfbb;cursor:pointer}
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px;padding:4px 6px 2px}
+.fuse{flex:1 1 220px;height:10px;border-radius:99px;background:#0c0b09;border:1px solid #3b362f;overflow:hidden}
+.fuse i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b97c00,var(--y));transform-origin:left;transition:transform 1s linear}
+.fuse.ok i{background:var(--ok)}
+.at{font-size:14px;color:#d9cfb9}.at b{color:#fff}.strip.ok .at b{color:var(--ok)}
+.opt{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--dim)}
+.opt button{font:700 13px Manrope,sans-serif;border-radius:99px;padding:5px 10px;border:1px solid #433a2b;background:none;color:#d8cfbb;cursor:pointer}
 .opt button.on{background:var(--y);color:#1b1300;border-color:var(--y)}
-.log{margin-top:18px}
-.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.lh h2{font-size:24px;margin:0;letter-spacing:-.01em}
+.btn{font:800 15px Manrope,sans-serif;border-radius:99px;padding:10px 18px;border:1px solid #4a4236;background:var(--met2);color:var(--ink);cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--y)}
+.btn.y{background:var(--y);border-color:var(--y);color:#1b1300}
+/* alsó rész */
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:stretch}
+.main .panel{display:flex;flex-direction:column}.main .panel .out{flex:1}
+.panel{background:var(--met);border:1px solid #34302a;border-radius:24px;padding:16px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:2px 2px 12px}
+.ph h2{font-size:19px;margin:0}
+.ph small{color:var(--dim);font-size:13px}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#0f0e0c;border-radius:16px;padding:8px;box-shadow:inset 0 3px 12px rgba(0,0,0,.6)}
+.bn{position:relative;height:74px;border:0;border-radius:10px;cursor:pointer;background:linear-gradient(180deg,#26231f,#1a1815);box-shadow:inset 0 0 0 1px #3a342c;padding:0;overflow:hidden;transition:transform .12s}
+.bn:active{transform:translateY(2px)}
+.bn .bill{position:absolute;left:10px;right:10px;top:12px;bottom:-14px;border-radius:6px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 -3px 0 -1px color-mix(in srgb,var(--c) 60%,#000),0 -6px 0 -2px color-mix(in srgb,var(--c) 45%,#000);display:flex;align-items:flex-start;justify-content:space-between;padding:7px 10px;color:#fff;font:700 18px "Chakra Petch",sans-serif}
+.bn .bill::after{content:"";width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.45)}
+.bn .cnt{position:absolute;right:6px;bottom:6px;font:800 12px Manrope;background:var(--y);color:#1b1300;border-radius:99px;padding:1px 7px;animation:pop .3s both}
+.wells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:8px;background:#0f0e0c;border-radius:16px;padding:10px;box-shadow:inset 0 3px 12px rgba(0,0,0,.6)}
+.cn{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;font:700 15px "Chakra Petch",sans-serif;color:#2a2108;background:radial-gradient(circle at 35% 30%,#ffeeb5,#d6a73b 65%,#8d6a1c);box-shadow:0 3px 0 #5b4410,inset 0 0 0 3px rgba(255,255,255,.15);transition:transform .12s}
+.cn.s{background:radial-gradient(circle at 35% 30%,#fff,#b9bdc3 65%,#6f747b);box-shadow:0 3px 0 #4a4e54,inset 0 0 0 3px rgba(255,255,255,.2);color:#1b1b1b}
+.cn:active{transform:translateY(3px);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.out{min-height:250px;border-radius:16px;background:radial-gradient(120% 90% at 50% 0%,rgba(251,172,1,.1),transparent 70%),#0f0e0c;box-shadow:inset 0 3px 12px rgba(0,0,0,.6);padding:16px;display:flex;flex-direction:column}
+.pile{display:flex;flex-wrap:wrap;gap:18px 16px;align-items:flex-end;justify-content:center;flex:1;align-content:center}
+.it{display:flex;flex-direction:column;align-items:center;gap:8px;animation:up .5s cubic-bezier(.2,1.3,.4,1) both}
+.it .x{font:700 16px "Chakra Petch";color:var(--y2)}
+.stk{position:relative}
+.stk>*+*{position:absolute;left:0;top:0}
+.nt{width:112px;height:56px;border-radius:7px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font:700 19px "Chakra Petch";color:#fff}
+.ci{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font:700 15px "Chakra Petch";color:#2a2108;background:radial-gradient(circle at 35% 30%,#ffeeb5,#d6a73b 65%,#8d6a1c);box-shadow:0 4px 0 #5b4410}
+.ci.s{background:radial-gradient(circle at 35% 30%,#fff,#b9bdc3 65%,#6f747b);box-shadow:0 4px 0 #4a4e54;color:#1b1b1b}
+@keyframes up{from{opacity:0;transform:translateY(40px) rotate(-4deg)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.empty{color:#8f8774;font-size:15px;text-align:center;padding:10px}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.sum3 div{background:rgba(255,255,255,.04);border-radius:12px;padding:8px 10px}
+.sum3 b{display:block;font:700 18px "Chakra Petch";white-space:nowrap}
+.sum3 span{font-size:12.5px;color:var(--dim)}
+/* napló = blokkszalag */
+.logw{margin-top:16px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+.lside h2{font-size:24px;margin:0 0 10px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{font:700 14px Manrope,sans-serif;border-radius:99px;padding:7px 14px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
-.tot div{background:var(--pan2);border-radius:14px;padding:10px 14px}
-.tot b{display:block;font-size:22px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tot span{font-size:13px;color:var(--dim)}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:left;font-size:13px;color:var(--dim);font-weight:700;padding:8px;border-bottom:1px solid var(--line)}
-td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td.v{font-weight:800;color:var(--y2)}
-.cm{font-size:13px;color:var(--dim)}
-.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--pan2);color:var(--dim);margin-left:6px}
-.del{background:none;border:0;color:var(--dim);cursor:pointer;font:700 13px Manrope,sans-serif;padding:4px 6px}
-.del.sure{color:var(--bad)}
-.lnew{animation:hl 1.6s ease}
-@keyframes hl{from{background:color-mix(in srgb,var(--ok) 25%,transparent)}to{background:transparent}}
-.mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:8;align-items:center;justify-content:space-between;gap:12px;background:#0f0d0a;color:#f8f1e1;border-top:2px solid var(--y);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.mbar span{font-size:14px;color:#b9b19c;font-weight:700}.mbar b{font-size:28px;color:var(--y);white-space:nowrap;font-variant-numeric:tabular-nums}.mbar b.neg{color:#ff6b55}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:#163d27;color:#d9ffe8;font-weight:800;padding:12px 20px;border-radius:99px;transition:.3s;z-index:9;white-space:nowrap}
+.tabs button{font:700 14px Manrope,sans-serif;border-radius:99px;padding:7px 14px;border:1px solid #4a4236;background:none;color:var(--ink);cursor:pointer}
+.tabs button.on{background:var(--y);color:#1b1300;border-color:var(--y)}
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.tot div{background:var(--met);border:1px solid #34302a;border-radius:14px;padding:10px 12px}
+.tot b{display:block;font:700 21px "Chakra Petch";white-space:nowrap}
+.tot span{font-size:12.5px;color:var(--dim)}
+.paper{position:relative;background:#fbf8f1;color:#25211a;font:15px/1.45 "Courier Prime",monospace;padding:22px 20px 26px;border-radius:2px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.paper::before,.paper::after{content:"";position:absolute;left:0;right:0;height:10px;background:radial-gradient(circle at 5px 0,transparent 5px,#fbf8f1 5.5px) 0 0/10px 10px repeat-x}
+.paper::before{top:-10px;transform:scaleY(-1)}.paper::after{bottom:-10px}
+.ptitle{text-align:center;font-weight:700;letter-spacing:.06em;border-bottom:1px dashed #b9b19c;padding-bottom:8px;margin-bottom:6px}
+.rc{padding:8px 0;border-bottom:1px dashed #cfc7b4}
+.rc .a{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.rc .a span:first-child{flex:1;min-width:0}.rc .a span:last-child{white-space:nowrap}
+.rc .b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13.5px;color:#5d564a;margin-top:2px}
+.rc .b b{color:#25211a;white-space:nowrap}
+.rc .b .v b{color:#9a6400}
+.rc .c{font-size:12.5px;color:#7a7364;margin-top:2px;display:flex;justify-content:space-between;gap:8px}
+.tag{font-size:11px;border:1px solid #b9b19c;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
+.del{background:none;border:0;color:#7a7364;cursor:pointer;font:700 12.5px "Courier Prime",monospace;padding:0 2px;text-decoration:underline}
+.del.sure{color:#c4321f}
+.lnew{animation:pr .8s ease both}
+@keyframes pr{from{opacity:0;transform:translateY(-12px);background:#fff2c9}to{opacity:1;transform:none;background:transparent}}
+.foot{font-size:12.5px;color:var(--dim);margin-top:10px}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:8;align-items:center;justify-content:space-between;gap:12px;background:#0b0a08;border-top:2px solid var(--y);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.mbar span{font-size:14px;color:var(--dim);font-weight:700}.mbar b{font:700 30px "Chakra Petch";color:var(--y);white-space:nowrap}.mbar b.neg{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:#163d27;color:#d9ffe8;font-weight:800;padding:12px 20px;border-radius:99px;transition:.3s;z-index:9;white-space:nowrap}
 .toast.on{transform:translate(-50%,0);opacity:1}
-.foot{margin-top:14px;font-size:13px;color:var(--dim)}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.disp{position:relative;top:0}.mbar{display:flex}body{padding-bottom:76px}.notes{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.bn::before{display:none}.notes{grid-template-columns:repeat(3,minmax(0,1fr))}.nt{width:70px;height:38px;font-size:13px}.ci{width:42px;height:42px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 4px;display:flex;flex-direction:column;text-align:left}.stack td::before{content:attr(data-l);font-size:12px;color:var(--dim);font-weight:700}.stack td.n{text-align:left}}
+@media(max-width:900px){.win{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lcd.res{grid-column:1/-1}.main,.logw{grid-template-columns:minmax(0,1fr)}.mbar{display:flex}body{padding-bottom:78px}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:520px){.win{grid-template-columns:minmax(0,1fr)}.bn .bill::after{display:none}.cn{font-size:13px}.paper{padding-inline:14px;font-size:14px}.rc .b{grid-template-columns:1fr 1fr}.nt{width:92px;height:46px;font-size:16px}.bn{height:64px}.bn .bill{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -118,71 +129,53 @@ td.v{font-weight:800;color:var(--y2)}
 
 <div class="wrap">
   <div class="top">
-    <div><h1>Visszajáró számoló</h1><div class="sub">Beírod az árat és amennyit a vevő adott: kiírja, mennyit és milyen címletekben adj vissza.</div></div>
+    <div><h1>Visszajáró <i>számoló</i></h1><div class="sub">Ár és kapott pénz be, a kijelző megmondja, mennyit és milyen címletekben adj vissza.</div></div>
     <span class="pill">PRÓBA · semmi nem kerül a boltba</span>
   </div>
 
-  <div class="main">
-    <div>
-      <div class="card">
-        <div class="lab">Fizetendő <small>a termék ára</small></div>
-        <div class="money"><input id="price" inputmode="numeric" autocomplete="off" placeholder="0"><span>Ft</span></div>
-        <input id="note" class="note" placeholder="Mit vett? (nem kötelező, pl. Samsung A15)" autocomplete="off">
-        <div class="round" id="round"></div>
-      </div>
-      <div class="gap"></div>
-      <div class="card">
-        <div class="lab">Ennyit adott a vevő <small>koppints a címletekre, vagy írd be</small></div>
-        <div class="money"><input id="paid" inputmode="numeric" autocomplete="off" placeholder="0"><span>Ft</span></div>
-        <div class="notes" id="notes"></div>
-        <div class="coins" id="coins"></div>
-        <div class="row">
-          <button class="btn" id="exact">Pontosan fizetett</button>
-          <button class="btn" id="undo">↩ Utolsó vissza</button>
-          <button class="btn" id="clearPaid">Kapott törlése</button>
-        </div>
-      </div>
+  <div class="reg">
+    <div class="win">
+      <div class="lcd"><div class="lt"><span>FIZETENDŐ</span><span>Ft</span></div><input id="price" inputmode="numeric" autocomplete="off" placeholder="0"><input id="note" class="note" placeholder="Mit vett? (nem kötelező)" autocomplete="off"><div class="round" id="round"></div></div>
+      <div class="lcd"><div class="lt"><span>KAPOTT</span><span>Ft</span></div><input id="paid" inputmode="numeric" autocomplete="off" placeholder="0"><div class="round">Koppints lent a pénzfiókra, vagy írd be.</div></div>
+      <div class="lcd res"><div class="lt"><span id="kLab">VISSZAJÁR</span><span id="sN">0 db</span></div><div class="big" id="big">0 Ft</div></div>
     </div>
-
-    <div class="disp" id="disp">
-      <div class="screen">
-        <div class="k" id="kLab">Visszajár</div>
-        <div class="big" id="big">0 Ft</div>
-        <div class="sum3">
-          <div><span>Fizetendő</span><b id="sP">0 Ft</b></div>
-          <div><span>Kapott</span><b id="sK">0 Ft</b></div>
-          <div><span>Címlet</span><b id="sN">0 db</b></div>
-        </div>
-      </div>
-      <div class="drawer">
-        <div class="dh">Ezt add vissza a kasszából</div>
-        <div class="pile" id="pile"></div>
-      </div>
-      <div class="auto" id="auto">
-        <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" stroke="#3a3226"/><circle id="arc" cx="22" cy="22" r="18" stroke="#FBAC01" stroke-linecap="round" transform="rotate(-90 22 22)" stroke-dasharray="113.1" stroke-dashoffset="0"/></svg>
-        <div class="at" id="at"></div>
-        <button class="btn" id="saveNow">Mentés most</button>
-      </div>
-      <div class="opt">Automatikus mentés:
-        <button data-s="10">10 mp (próbához)</button><button data-s="60">1 perc</button><button data-s="120">2 perc</button>
-      </div>
-      <div class="row"><button class="btn y" id="newBtn">＋ Új vásárlás</button></div>
+    <div class="strip" id="auto">
+      <svg width="0" height="0" style="position:absolute"><circle id="arc"/></svg>
+      <div class="fuse" id="fuse"><i id="fuseI"></i></div>
+      <div class="at" id="at"></div>
+      <button class="btn" id="saveNow">Mentés most</button>
+      <div class="opt">Mentés: <button data-s="10">10 mp (próba)</button><button data-s="60">1 perc</button><button data-s="120">2 perc</button></div>
+      <button class="btn y" id="newBtn">＋ Új vásárlás</button>
     </div>
   </div>
 
-  <div class="card log">
-    <div class="lh">
+  <div class="main">
+    <div class="panel">
+      <div class="ph"><h2>Pénzfiók</h2><small>Amit a vevő ad</small></div>
+      <div class="tray" id="notes"></div>
+      <div class="wells" id="coins"></div>
+      <div class="row"><button class="btn" id="exact">Pontosan fizetett</button><button class="btn" id="undo">↩ Utolsó vissza</button><button class="btn" id="clearPaid">Kapott törlése</button></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><h2>Ezt add vissza</h2><small>a legkevesebb címlettel</small></div>
+      <div class="out"><div class="pile" id="pile"></div>
+        <div class="sum3"><div><span>Fizetendő</span><b id="sP">0 Ft</b></div><div><span>Kapott</span><b id="sK">0 Ft</b></div><div><span>Visszajár</span><b id="sV">0 Ft</b></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="logw">
+    <div class="lside">
       <h2>Napló</h2>
       <div class="tabs" id="tabs"><button data-f="ma" class="on">Ma</button><button data-f="tegnap">Tegnap</button><button data-f="het">7 nap</button></div>
+      <div class="tot" id="tot"></div>
+      <div class="foot">7 napig marad meg ezen a gépen. A „minta” jelű sorok bemutatók.</div>
     </div>
-    <div class="tot" id="tot"></div>
-    <div class="scroll"><table class="stack"><thead><tr><th>Idő</th><th>Mit vett</th><th class="n">Fizetendő</th><th class="n">Kapott</th><th class="n">Visszaadva</th><th>Címletek</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
-    <div class="foot">A napló 7 napig marad meg ezen a gépen. A „minta” jelű sorok csak bemutatók.</div>
+    <div class="paper"><div class="ptitle" id="ptitle">VISSZAJÁRÓ NAPLÓ</div><div id="rows"></div></div>
   </div>
 </div>
 <div class="mbar" id="mbar"><span id="mbL">Visszajár</span><b id="mbV">0 Ft</b></div>
 <div class="toast" id="toast"></div>
-
 <script>
 {
 const NOTES=[[20000,'#5b6f8f'],[10000,'#8a4f8f'],[5000,'#b07a2e'],[2000,'#7a5a3a'],[1000,'#3f7fae'],[500,'#a2423b']];
@@ -203,8 +196,9 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(LOG))}catch(e){}};
 let hist=[],cur=null,secs=60,left=0,savedId=null,timer=null,filt='ma';
 try{secs=+localStorage.getItem(KEY+'_s')||60}catch(e){}
 
-$('notes').innerHTML=NOTES.map(([v,c])=>`<button class="bn" style="--c:${c}" data-v="${v}">${v.toLocaleString('hu-HU')}</button>`).join('');
-$('coins').innerHTML=COINS.map(v=>`<button class="cn ${SILVER[v]?'s':''}" data-v="${v}">${v}</button>`).join('');
+function drawTray(){const cnt={};hist.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+$('notes').innerHTML=NOTES.map(([v,c])=>`<button class="bn" style="--c:${c}" data-v="${v}" aria-label="${v} forint"><span class="bill">${v.toLocaleString('hu-HU')}</span>${cnt[v]?`<span class="cnt">${cnt[v]}×</span>`:''}</button>`).join('');
+$('coins').innerHTML=COINS.map(v=>`<button class="cn ${SILVER[v]?'s':''}" data-v="${v}">${v}</button>`).join('');}
 
 function split(v){const out=[];let rest=v;for(const [d,c] of NOTES){const n=Math.floor(rest/d);if(n){out.push({d,c,n});rest-=n*d}}for(const d of COINS){const n=Math.floor(rest/d);if(n){out.push({d,n,coin:1});rest-=n*d}}return out}
 function state(){const p=num($('price').value),k=num($('paid').value),r=r5(p);return{p,k,r,v:k-r}}
@@ -214,7 +208,7 @@ function draw(anim){
   $('price').value=s.p?s.p.toLocaleString('hu-HU'):'';$('paid').value=s.k?s.k.toLocaleString('hu-HU'):'';
   $('round').innerHTML=s.p&&s.r!==s.p?`Készpénznél kerekítve: <b>${ft(s.r)}</b> (5 Ft-ra)`:(s.p?'Kerekítés nem kell.':'');
   $('sP').textContent=ft(s.r);$('sK').textContent=ft(s.k);
-  const big=$('big');big.className='big';
+  const big=$('big');const prevT=big.textContent;big.className='big';
   const parts=s.v>0?split(s.v):[];
   if(!s.p){$('kLab').textContent='Visszajár';big.textContent='0 Ft';$('pile').innerHTML='<div class="empty">Írd be az árat, utána hogy mennyit adott a vevő.</div>'}
   else if(!s.k){$('kLab').textContent='Visszajár';big.textContent='–';$('pile').innerHTML='<div class="empty">Koppints a kapott bankjegyekre, vagy írd be az összeget.</div>'}
@@ -224,26 +218,28 @@ function draw(anim){
     if(anim!==false)$('pile').innerHTML=parts.map((x,i)=>{const one=x.coin?`<div class="ci ${SILVER[x.d]?'s':''}">${x.d}</div>`:`<div class="nt" style="--c:${x.c}">${x.d.toLocaleString('hu-HU')}</div>`;
       const stack=Array.from({length:Math.min(x.n,3)},(_,j)=>j?one.replace('class="','style="transform:translate('+j*4+'px,'+(-j*4)+'px)" class="'):one).join('');
       return `<div class="it" style="animation-delay:${i*70}ms"><div class="stk">${stack}</div><div class="x">${x.n} ×</div></div>`}).join('')}
-  $('mbL').textContent=$('kLab').textContent;$('mbV').textContent=big.textContent;$('mbV').className=big.classList.contains('neg')?'neg':'';
+  $('sV').textContent=s.p&&s.k?ft(Math.max(0,s.v)):'0 Ft';if(anim!==false&&big.textContent!==prevT){void big.offsetWidth;big.classList.add('flash')}
+  $('kLab').textContent=$('kLab').textContent.toUpperCase();drawTray();
+  $('mbL').textContent=$('kLab').textContent.charAt(0)+$('kLab').textContent.slice(1).toLowerCase();$('mbV').textContent=big.textContent;$('mbV').className=big.classList.contains('neg')?'neg':'';
   $('sN').textContent=parts.reduce((a,x)=>a+x.n,0)+' db';
 }
 function valid(){const s=state();return s.p>0&&s.k>=s.r}
 function arm(){left=secs;tick()}
 function tick(){
-  clearTimeout(timer);const a=$('auto'),arc=$('arc');a.classList.remove('ok');
-  if(!valid()){$('at').innerHTML='Ha megvan az ár és a kapott összeg, magától elmenti a naplóba.';arc.style.strokeDashoffset=113.1;$('saveNow').hidden=true;return}
+  clearTimeout(timer);const a=$('auto'),arc=$('arc'),fu=$('fuse');a.classList.remove('ok');fu.classList.remove('ok');
+  if(!valid()){$('at').innerHTML='Ha megvan az ár és a kapott összeg, magától elmenti a naplóba.';$('fuseI').style.transform='scaleX(0)';$('saveNow').hidden=true;return}
   $('saveNow').hidden=false;
   if(left<=0){save(true);return}
   const m=Math.floor(left/60),s=left%60;
   $('at').innerHTML=`Mentés a naplóba <b>${m?m+':'+String(s).padStart(2,'0'):s+' mp'}</b> múlva`+(savedId?' (javítás)':'');
-  arc.style.strokeDashoffset=113.1*(1-left/secs);left--;timer=setTimeout(tick,1000);
+  $('fuseI').style.transform='scaleX('+(left/secs)+')';left--;timer=setTimeout(tick,1000);
 }
 function save(auto){
   clearTimeout(timer);const s=state();if(!valid())return;
   const e={id:savedId||Date.now(),at:Date.now(),nt:$('note').value.trim(),p:s.p,k:s.k,r:s.r,v:s.v};
   const i=LOG.findIndex(x=>x.id===e.id);if(i>=0)LOG[i]=e;else LOG.unshift(e);
   savedId=e.id;store();filt='ma';drawLog(e.id);
-  const a=$('auto');a.classList.add('ok');$('arc').style.strokeDashoffset=0;$('arc').style.stroke='#3ad07a';
+  const a=$('auto');a.classList.add('ok');$('fuse').classList.add('ok');$('fuseI').style.transform='scaleX(1)';
   $('at').innerHTML=`<b>✓ Elmentve a naplóba</b> · ${new Date(e.at).toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'})}`;$('saveNow').hidden=true;
   toast(auto?'✓ Automatikusan elmentve a naplóba':'✓ Elmentve a naplóba');
 }
@@ -264,7 +260,7 @@ $('price').addEventListener('input',()=>{draw(false);clearTimeout(window.__d);wi
 $('paid').addEventListener('input',()=>{hist=[];draw(false);clearTimeout(window.__d);window.__d=setTimeout(()=>{draw();arm()},350)});
 $('note').addEventListener('input',()=>{if(valid())arm()});
 $('exact').onclick=()=>{$('paid').value=state().r;hist=[];edited()};
-$('undo').onclick=()=>{const v=hist.pop();if(v){$('paid').value=Math.max(0,num($('paid').value)-v);edited()}};
+$('undo').onclick=()=>{const v=hist.pop();if(v){$('paid').value=Math.max(0,num($('paid').value)-v);edited()}else drawTray()};
 $('clearPaid').onclick=()=>{$('paid').value='';hist=[];edited()};
 $('saveNow').onclick=()=>save(false);
 $('newBtn').onclick=()=>{if(valid()&&!$('auto').classList.contains('ok'))save(true);$('price').value='';$('paid').value='';$('note').value='';hist=[];savedId=null;$('arc').style.stroke='#FBAC01';draw();tick();$('price').focus()};
@@ -276,10 +272,11 @@ function drawLog(hl){
   const td=dayKey(Date.now()),y=new Date();y.setDate(y.getDate()-1);const yd=dayKey(y);
   const L=LOG.filter(x=>filt==='het'||dayKey(x.at)===(filt==='ma'?td:yd)).sort((a,b)=>b.at-a.at);
   const sum=(f)=>L.reduce((a,x)=>a+f(x),0);
-  $('tot').innerHTML=`<div><span>Vásárlás</span><b>${L.length} db</b></div><div><span>Befolyt (kerekítve)</span><b>${ft(sum(x=>x.r))}</b></div><div><span>Kapott összesen</span><b>${ft(sum(x=>x.k))}</b></div><div><span>Visszaadva összesen</span><b>${ft(sum(x=>x.v))}</b></div>`;
+  $('tot').innerHTML=`<div><span>Vásárlás</span><b>${L.length} db</b></div><div><span>Befolyt</span><b>${ft(sum(x=>x.r))}</b></div><div><span>Kapott</span><b>${ft(sum(x=>x.k))}</b></div><div><span>Visszaadva</span><b>${ft(sum(x=>x.v))}</b></div>`;
+  $('ptitle').textContent='VISSZAJÁRÓ NAPLÓ · '+({ma:'MA',tegnap:'TEGNAP',het:'7 NAP'})[filt];
   $('rows').innerHTML=L.length?L.map(x=>{const d=new Date(x.at);const tm=(filt==='het'?d.toLocaleDateString('hu-HU',{month:'short',day:'numeric'})+' ':'')+d.toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit'});
-    const pc=x.v>0?split(x.v).map(q=>q.n+'×'+q.d.toLocaleString('hu-HU')).join(', '):'–';
-    return `<tr class="${x.id===hl?'lnew':''}"><td data-l="Idő">${esc(tm)}</td><td data-l="Mit vett">${esc(x.nt||'—')}${x.demo?'<span class="tag">minta</span>':''}</td><td class="n" data-l="Fizetendő">${ft(x.r)}</td><td class="n" data-l="Kapott">${ft(x.k)}</td><td class="n v" data-l="Visszaadva">${ft(x.v)}</td><td class="cm" data-l="Címletek">${esc(pc)}</td><td><button class="del" data-id="${x.id}">Törlés</button></td></tr>`}).join(''):`<tr><td colspan="7" class="cm">Erre a napra még nincs mentett vásárlás.</td></tr>`;
+    const pc=x.v>0?split(x.v).map(q=>q.n+'×'+q.d.toLocaleString('hu-HU')).join(' + '):'nincs visszajáró';
+    return `<div class="rc ${x.id===hl?'lnew':''}"><div class="a"><span>${esc(tm)} · ${esc(x.nt||'—')}${x.demo?'<span class="tag">minta</span>':''}</span><span>${ft(x.r)}</span></div><div class="b"><span>Kapott <b>${ft(x.k)}</b></span><span class="v">Vissza <b>${ft(x.v)}</b></span><span></span></div><div class="c"><span>${esc(pc)}</span><button class="del" data-id="${x.id}">törlés</button></div></div>`}).join(''):`<div class="rc">Erre a napra még nincs mentett vásárlás.</div>`;
 }
 $('price').value='89990';$('paid').value='100000';$('note').value='Telefon (példa)';hist=[];
 markOpt();draw();arm();drawLog();
