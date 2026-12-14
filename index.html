@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-175837";</script>
+<script>window.FP_BUILD="20261214-181508";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -60808,16 +60808,20 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
 
   function renderPrevBanner(){
     const wrap = document.getElementById("prevBannerWrap");
+    /* Martin (2026-12-14): a sáv a lap alján, a magyarázó szöveg egy hónapig (2027-01-14-ig) */
+    try{ const mp = document.getElementById("mainPanel"); if(mp && wrap && wrap.parentNode === mp && mp.lastElementChild !== wrap) mp.appendChild(wrap); }catch(e){}
+    const fpbLong = new Date() < new Date(2027, 0, 15);
     if(activeTab === "planner"){
       const ym = curYm(), fin = fpMonthFinal(ym), F = (state.fin || {})[ym], mn = HU_MONTHS[state.month - 1];
       document.body.classList.toggle("fp-fin", fin); document.body.classList.toggle("fp-draft", !fin);
       if(fin){
         const at = F && F.at ? new Date(F.at).toLocaleString("hu-HU", { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
         const how = F ? (F.auto ? `magától véglegesítődött (22-én)${at ? " · " + at : ""}` : `véglegesítve${at ? ": " + at : ""}${F.by ? " · " + esc(F.by) : ""}`) : "";
+        if(!fpbLong){ wrap.innerHTML = ""; return; }
         wrap.innerHTML = `<div class="fpb4 fin"><div class="ic">🔒</div><div class="tx"><b>Tervezett beosztás — ezt látják a dolgozók a telefonjukon</b><small>${how ? how[0].toUpperCase() + how.slice(1) + ". " : ""}Ha egy napra kattintasz, megkérdezi, biztosan módosítod-e — a változásról a dolgozók értesítést kapnak.</small></div></div>`;
       } else {
         const dl = fpFinDeadline(ym), days = Math.max(0, Math.ceil((dl - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5));
-        wrap.innerHTML = `<div class="fpb4 dr"><div class="ic">✏️</div><div class="tx"><b>Piszkozat — a dolgozók még NEM látják</b><small>Nyugodtan tervezz: kattints egy napra, és add meg, ki dolgozik. Ha kész, nyomd meg a <b>„Kész — mehet élesbe”</b> gombot. Ha addig nem véglegesíted, <b>${HU_MONTHS[dl.getMonth()].toLowerCase()} ${dl.getDate()}-én magától véglegesítődik</b>.</small></div><div class="cd"><b>${days}</b><small>nap ${dl.getDate()}-ig</small></div><button type="button" class="fpb4-go" id="fpFinBtn">✅ Kész — mehet élesbe</button></div>`;
+        wrap.innerHTML = `<div class="fpb4 dr"><div class="ic">✏️</div><div class="tx"><b>Piszkozat — a dolgozók még NEM látják</b>${fpbLong ? `<small>Nyugodtan tervezz: kattints egy napra, és add meg, ki dolgozik. Ha kész, nyomd meg a <b>„Kész — mehet élesbe”</b> gombot. Ha addig nem véglegesíted, <b>${HU_MONTHS[dl.getMonth()].toLowerCase()} ${dl.getDate()}-én magától véglegesítődik</b>.</small>` : ""}</div><div class="cd"><b>${days}</b><small>nap ${dl.getDate()}-ig</small></div><button type="button" class="fpb4-go" id="fpFinBtn">✅ Kész — mehet élesbe</button></div>`;
         const b = document.getElementById("fpFinBtn"); if(b) b.onclick = fpFinalize;
       }
       return;
@@ -79673,6 +79677,8 @@ html.fp-lite .fpb4-go{animation:none;}
 .fpf-ft button{border:0;border-radius:14px;padding:11px 18px;font:800 14px inherit;cursor:pointer;background:rgba(255,255,255,.08);color:#fff;}
 .fpf-ft .fpf-yes{background:linear-gradient(180deg,#f7c95a,#FBAC01);color:#1a1000;}
 .fpf-box.ok .fpf-yes{background:#34C38F;color:#03160d;}
+html.fp-cal2.fp-cal2.fp-cal2.fp-cal2.fp-compact.ui-uj:not(.m-app) body #mainPanel#mainPanel#mainPanel > #prevBannerWrap{ grid-column:1 / -1 !important; grid-row:9 !important; }
+#prevBannerWrap .fpb4{margin:12px 0 0;}
 @media print{.fpb4,.fpf-bg{display:none !important;}}
 #fcAdmin .ax-b.fin4{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;}
 #fcAdmin .ax-b.fin4.ok{background:rgba(52,195,143,.16) !important;color:#5fd3a5 !important;}
