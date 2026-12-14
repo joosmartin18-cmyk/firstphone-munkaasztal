@@ -1,104 +1,124 @@
 <!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Felhő tájékoztató · vicces</title>
+<title>Felhő tájékoztató · híradós</title>
 <style>
-:root{--y:#FBAC01;--tx:#f3ece0;--mu:#b9ad97;--ok:#3ecf6a;--bad:#ff6b5a}
+:root{--y:#FBAC01;--tx:#f3ece0;--mu:#b9ad97;--ok:#3ecf6a;--red:#e03131}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0c0a08;color:var(--tx);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
-.pb{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(0,0,0,.75);font-size:13px}
+.pb{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(0,0,0,.8);font-size:13px}
 .pb b{color:var(--y)}.pb button{border:1px solid #5a4a2a;background:#221c12;color:#f3ece0;border-radius:999px;padding:5px 11px;font:600 12.5px system-ui;cursor:pointer}.pb button.on{background:var(--y);color:#1a1205;border-color:var(--y)}
-.ov{position:fixed;inset:0;z-index:40;overflow:auto;padding:96px 16px 24px;background:radial-gradient(900px 500px at 50% 0%,rgba(251,172,1,.12),transparent 65%),#0c0a08;display:grid;place-items:start center}
-@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
-@keyframes bob{50%{transform:translateY(-6px)}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes fade{from{opacity:0}}
+.ov{position:fixed;inset:0;z-index:40;overflow:auto;padding:96px 16px 24px;background:radial-gradient(900px 500px at 50% 0%,rgba(251,172,1,.1),transparent 65%),#0c0a08;display:grid;place-items:start center}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes bl{50%{opacity:.25}}@keyframes tk{to{transform:translateX(-100%)}}@keyframes fade{from{opacity:0}}@keyframes sl{from{transform:translateX(-110%)}}@keyframes slr{from{transform:translateX(110%)}}
 .d{--dl:0s;animation:up .5s var(--dl) both}
-.w{width:min(640px,100%);text-align:center}
-.art{height:150px;display:grid;place-items:center;margin-bottom:6px;position:relative}
+.w{width:min(680px,100%);text-align:center}
+.art{min-height:170px;display:grid;place-items:center;margin-bottom:8px;position:relative}
 h1{margin:6px 0 8px;font-size:clamp(23px,4.4vw,32px);letter-spacing:-.3px}h1 em{font-style:normal;color:var(--y)}
-.lead{color:var(--mu);margin:0 auto 16px;max-width:520px}
+.lead{color:var(--mu);margin:0 auto 16px;max-width:540px}
 .facts{display:grid;gap:8px;text-align:left;margin:0 0 18px}
 .f{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(251,172,1,.15)}
 .f i{flex:none;font-style:normal;font-size:20px;width:30px;text-align:center}.f b{display:block}.f span{color:var(--mu);font-size:14px}
 .btn{border:0;border-radius:999px;padding:14px 30px;font:800 16px system-ui;background:var(--y);color:#1a1205;cursor:pointer;box-shadow:0 10px 26px rgba(251,172,1,.25)}
 .sig{margin-top:10px;color:#7d725f;font-size:13px}
-/* 1 alvó felhő */
-.zz{font:800 22px system-ui;color:var(--y);position:absolute;opacity:0;animation:zz 2.4s infinite}
-@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(30px,-50px) scale(1.2)}}
-.cup{position:absolute;right:calc(50% - 120px);bottom:14px;font-size:40px;animation:pop .5s 1.4s both}
-/* 2 időjárás */
-.wx{display:flex;gap:18px;justify-content:center}.wx div{padding:10px 14px;border-radius:16px;background:rgba(255,255,255,.05);min-width:120px}.wx .ic{font-size:46px;display:block}.wx small{color:var(--mu)}
-.wx div:nth-child(1){animation:pop .5s .2s both}.wx div:nth-child(2){animation:pop .5s .5s both}
-/* 3 híradó */
-.tv{width:280px;height:140px;border:6px solid #3a3227;border-radius:16px;background:#141a26;position:relative;overflow:hidden}
-.tv .lv{position:absolute;left:10px;top:10px;background:#e03131;color:#fff;font:900 11px system-ui;padding:2px 7px;border-radius:4px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:.3}}
-.tv .an{position:absolute;left:50%;top:26px;font-size:48px;transform:translateX(-50%)}
-.tv .tk{position:absolute;left:0;right:0;bottom:0;background:var(--y);color:#1a1205;font:800 12px system-ui;white-space:nowrap;padding:4px 0;overflow:hidden}
-.tv .tk span{display:inline-block;padding-left:100%;animation:tk 9s linear infinite}@keyframes tk{to{transform:translateX(-100%)}}
-/* 4 orvosi */
-.doc{width:260px;padding:12px 16px;border-radius:12px;background:#f6f1e7;color:#221c14;text-align:left;font:13px/1.5 ui-monospace,Menlo,monospace;transform:rotate(-2deg);animation:pop .5s .2s both}
-.doc b{color:#b42318}.doc .st{display:inline-block;margin-top:6px;border:2px solid #2f9e44;color:#2f9e44;font-weight:900;padding:0 8px;transform:rotate(-8deg);animation:pop .4s 1.2s both}
-/* 5 akku */
-.bt{display:flex;align-items:center}.bt .b{width:190px;height:86px;border:5px solid var(--y);border-radius:20px;padding:6px;position:relative}
-.bt .b i{display:block;height:100%;border-radius:11px;background:linear-gradient(90deg,#ff6b5a,#f5c242 40%,#3ecf6a);transform-origin:left;animation:fl 2.4s .3s cubic-bezier(.4,0,.2,1) both}@keyframes fl{from{transform:scaleX(.03)}}
-.bt .b span{position:absolute;inset:0;display:grid;place-items:center;font:900 24px system-ui;color:#0c0a08;animation:fade .3s 2.6s both}.bt .t{width:12px;height:30px;background:var(--y);border-radius:0 6px 6px 0}
-/* 6 csomagkövetés */
-.pk{display:flex;align-items:center;gap:6px}.pk .s{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);font-size:20px;animation:pop .4s both}
-.pk .l{width:40px;height:4px;border-radius:4px;background:var(--y);transform-origin:left;animation:fl .4s both}
-.pk .s.ok{background:var(--ok)}
-/* 7 szerelő */
-.mc{font-size:70px;display:inline-block;animation:wr .5s ease-in-out 5 alternate;transform-origin:70% 70%}@keyframes wr{to{transform:rotate(-25deg)}}
-.spk{position:absolute;font-size:22px;animation:pop .4s both}
-/* 8 blokk */
-.rc{width:270px;padding:14px 16px 18px;background:#fbf8f1;color:#222;font:12.5px/1.6 ui-monospace,Menlo,monospace;text-align:left;clip-path:polygon(0 0,100% 0,100% 94%,95% 100%,90% 94%,85% 100%,80% 94%,75% 100%,70% 94%,65% 100%,60% 94%,55% 100%,50% 94%,45% 100%,40% 94%,35% 100%,30% 94%,25% 100%,20% 94%,15% 100%,10% 94%,5% 100%,0 94%);transform-origin:top;animation:pr 1.4s .2s steps(10) both}
-@keyframes pr{from{clip-path:inset(0 0 100% 0)}}.rc .r{display:flex;justify-content:space-between}.rc hr{border:0;border-top:1px dashed #999;margin:5px 0}.rc .c{text-align:center;font-weight:800}
-/* 9 chat */
-.ch{width:300px;display:grid;gap:6px;text-align:left}.ch p{margin:0;padding:8px 12px;border-radius:16px;max-width:85%;font-size:14px;animation:pop .35s both}
-.ch .a{background:#2a241b;justify-self:start;border-bottom-left-radius:4px}.ch .me{background:var(--y);color:#1a1205;justify-self:end;border-bottom-right-radius:4px}
-/* 10 diéta */
-.sc{width:170px;height:120px;position:relative}.sc .pl{position:absolute;left:10px;right:10px;bottom:0;height:46px;border-radius:12px 12px 6px 6px;background:#3a3227}
-.sc .nd{position:absolute;left:50%;bottom:20px;width:4px;height:34px;margin-left:-2px;background:var(--bad);transform-origin:bottom;animation:nd 1.6s .4s cubic-bezier(.3,1.6,.5,1) both}@keyframes nd{from{transform:rotate(70deg)}to{transform:rotate(-20deg)}}
-.sc .cl{position:absolute;left:50%;top:-6px;font-size:60px;transform:translateX(-50%);animation:sl 1.8s .3s both}@keyframes sl{from{transform:translateX(-50%) scale(1.5)}to{transform:translateX(-50%) scale(1)}}
+.live{display:inline-block;background:var(--red);color:#fff;font:900 11px system-ui;padding:2px 7px;border-radius:4px;letter-spacing:.06em}.live::before{content:"● ";animation:bl 1s steps(2) infinite}
+.tick{position:absolute;left:0;right:0;bottom:0;background:var(--y);color:#1a1205;font:800 12px system-ui;white-space:nowrap;overflow:hidden;padding:4px 0}.tick span{display:inline-block;padding-left:100%;animation:tk 10s linear infinite}
+/* 1 stúdió */
+.stu{width:330px;height:170px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#1b2338,#0f1424)}
+.stu .wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(251,172,1,.08) 0 2px,transparent 2px 40px)}
+.stu .an{position:absolute;left:40px;bottom:34px;font-size:64px;animation:pop .5s .2s both}
+.stu .desk{position:absolute;left:0;right:0;bottom:24px;height:26px;background:#2b2418;border-top:3px solid var(--y)}
+.stu .scr{position:absolute;right:16px;top:18px;width:120px;height:72px;border-radius:8px;background:#0c0a08;border:2px solid #3a4258;display:grid;place-items:center;font-size:36px;animation:pop .5s .6s both}
+.stu .live{position:absolute;left:10px;top:10px}
+/* 2 breaking */
+.brk{width:340px;position:relative;height:160px;overflow:hidden}
+.brk .r1{position:absolute;left:0;right:0;top:30px;background:var(--red);color:#fff;font:900 28px/1 system-ui;letter-spacing:.04em;padding:14px 0;transform:skewY(-4deg);animation:sl .5s .1s both}
+.brk .r2{position:absolute;left:20px;right:0;top:88px;background:#fff;color:#111;font:800 16px system-ui;padding:9px 0;transform:skewY(-4deg);animation:slr .5s .4s both}
+.brk .r3{position:absolute;left:40px;top:128px;background:var(--y);color:#1a1205;font:800 12px system-ui;padding:4px 10px;transform:skewY(-4deg);animation:sl .4s .7s both}
+/* 3 újság */
+.np{width:280px;padding:12px 14px;background:#f4efe3;color:#1b1712;text-align:left;font-family:Georgia,serif;box-shadow:0 20px 40px rgba(0,0,0,.5);animation:spin 1.1s .1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spin{from{opacity:0;transform:rotate(-720deg) scale(.1)}}
+.np .mh{font:900 22px Georgia,serif;text-align:center;border-bottom:3px double #1b1712;padding-bottom:4px}.np .dt{font:11px system-ui;display:flex;justify-content:space-between;border-bottom:1px solid #1b1712;margin-bottom:6px}
+.np .hl{font:900 19px/1.15 Georgia,serif;margin:4px 0}.np .cols{columns:2;column-gap:10px;font-size:10px;line-height:1.35;color:#3a332a}
+/* 4 időjárás */
+.wx{width:330px;height:170px;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(#1d3b63,#2f6aa1)}
+.wx .mp{position:absolute;left:30px;top:24px;width:170px;height:120px;border-radius:40% 55% 45% 60%;background:#4f9a5b;opacity:.9}
+.wx .c1{position:absolute;left:60px;top:40px;font-size:44px;animation:wxo 2.4s .3s forwards}@keyframes wxo{to{transform:translateX(220px);opacity:0}}
+.wx .s1{position:absolute;left:90px;top:50px;font-size:46px;opacity:0;animation:pop .5s 1.8s forwards}
+.wx .met{position:absolute;right:16px;bottom:0;font-size:70px;animation:up .5s .2s both}
+.wx .tmp{position:absolute;left:12px;top:10px;font:900 13px system-ui;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px}
+/* 5 helyszíni */
+.rep{width:330px;height:170px;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(#2a3a55,#121a2a)}
+.rep .cl{position:absolute;right:28px;top:22px;font-size:68px;animation:pop .5s .2s both}
+.rep .mic{position:absolute;left:44px;bottom:30px;font-size:62px;animation:up .5s .4s both}
+.rep .lt{position:absolute;left:0;right:0;bottom:0;text-align:left;background:rgba(0,0,0,.75);padding:6px 10px;animation:sl .5s .8s both}.rep .lt b{display:block;color:var(--y);font-size:13px}.rep .lt small{color:#ddd;font-size:11px}
+.rep .live{position:absolute;left:10px;top:10px}
+/* 6 rádió */
+.rad{display:flex;align-items:center;gap:16px}
+.rad .bx{width:180px;height:110px;border-radius:18px;background:#5b3a1d;border:4px solid #3a2410;position:relative;animation:pop .5s .1s both}
+.rad .gr{position:absolute;left:14px;top:16px;width:70px;height:70px;border-radius:50%;background:repeating-radial-gradient(#2a1a0b 0 3px,#4a3018 3px 6px)}
+.rad .sc{position:absolute;right:14px;top:18px;width:70px;height:26px;background:#f3e2b5;border-radius:4px;color:#3a2410;font:900 11px system-ui;display:grid;place-items:center}
+.rad .kn{position:absolute;right:28px;bottom:16px;width:26px;height:26px;border-radius:50%;background:var(--y);animation:kn 2s .4s both}@keyframes kn{from{transform:rotate(-120deg)}}
+.rad .wv{display:flex;gap:5px;align-items:center;height:80px}.rad .wv i{width:6px;border-radius:4px;background:var(--y);animation:eq .6s ease-in-out infinite alternate}@keyframes eq{from{height:12px}to{height:70px}}
+/* 7 sport */
+.sb{width:320px;border-radius:14px;background:#111;border:3px solid #333;padding:10px;font-family:ui-monospace,Menlo,monospace;animation:pop .5s .1s both}
+.sb .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.sb .tm{font:800 13px system-ui;color:#ddd}.sb .sc{font:900 40px ui-monospace,Menlo,monospace;color:var(--y);text-shadow:0 0 12px rgba(251,172,1,.6)}
+.sb .sc span{display:inline-block;animation:pop .4s 1.2s both}.sb .ft{margin-top:6px;font:800 11px system-ui;color:var(--ok);letter-spacing:.1em}
+/* 8 sztori-kártyák */
+.sto{display:flex;gap:10px}.sto div{width:92px;height:150px;border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font:800 12px/1.25 system-ui;color:#fff;animation:pop .45s both}
+.sto div:nth-child(1){background:linear-gradient(160deg,#e03131,#7a1414);animation-delay:.1s}.sto div:nth-child(2){background:linear-gradient(160deg,#f59f00,#8a5a00);animation-delay:.35s}.sto div:nth-child(3){background:linear-gradient(160deg,#2f9e44,#14532d);animation-delay:.6s}
+.sto i{font-style:normal;font-size:30px}
+/* 9 teletext */
+.tt{width:330px;background:#000;border:6px solid #2a2a2a;border-radius:10px;padding:8px;font:700 13px/1.35 ui-monospace,Menlo,monospace;text-align:left;animation:fade .3s both}
+.tt .h{color:#fff;display:flex;justify-content:space-between}.tt .h b{color:#ff0}.tt .t{background:#00f;color:#ff0;text-align:center;font-size:18px;padding:3px;margin:4px 0}
+.tt p{margin:0}.tt .g{color:#0f0}.tt .c{color:#0ff}.tt .m{color:#f0f}.tt .ln{opacity:0;animation:fade .01s steps(1) forwards}
+/* 10 útinform */
+.rd{width:340px;height:160px;border-radius:14px;position:relative;overflow:hidden;background:#2c3a2a}
+.rd .road{position:absolute;left:0;right:0;top:60px;height:50px;background:#3a3a3a}.rd .road::after{content:"";position:absolute;left:0;right:0;top:23px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 20px,transparent 20px 40px)}
+.rd .car{position:absolute;top:62px;font-size:34px;animation:drv 3s linear infinite}@keyframes drv{from{left:-50px}to{left:360px}}
+.rd .sign{position:absolute;right:16px;top:8px;background:var(--y);color:#1a1205;font:900 12px system-ui;padding:4px 8px;border-radius:6px;border:2px solid #1a1205;animation:pop .4s .3s both}
+.rd .ok{position:absolute;left:12px;top:10px;font:900 12px system-ui;background:var(--ok);color:#06210f;padding:3px 8px;border-radius:6px;animation:pop .4s .6s both}
+.rd .cl{position:absolute;left:150px;bottom:6px;font-size:30px}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
-@media (max-width:520px){.wx div{min-width:0}.tv{width:250px}}
+@media (max-width:520px){.stu,.wx,.rep,.rd,.tt{width:300px}.brk{width:300px}.sto div{width:84px}.rad .wv{display:none}}
 </style></head><body>
-<div class="pb">PRÓBA 3 · <b>vicces, de tájékoztató</b><span id="bb"></span><button id="re">↻ Újra</button></div>
+<div class="pb">PRÓBA 4 · <b>híradós változatok</b><span id="bb"></span><button id="re">↻ Újra</button></div>
 <div id="host"></div>
 <script>
-const Z=(x,y,d)=>`<span class="zz" style="left:calc(50% + ${x}px);top:${y}px;animation-delay:${d}s">Z</span>`;
 const fact=(i,b,s)=>`<div class="f"><i>${i}</i><div><b>${b}</b><span>${s}</span></div></div>`;
+const TK="RENDKÍVÜLI · A FELHŐ TEGNAP ESTE MEGTELT · ADAT NEM VESZETT EL · REGGEL 9 ÓTA MINDEN MŰKÖDIK · A PROGRAM TAKARÉKOSABB LETT ·";
 const V=[
-["Alvó felhő",`<div style="font-size:96px;animation:bob 2.4s ease-in-out infinite">☁️</div>${Z(40,40,0)}${Z(60,20,.8)}${Z(30,30,1.6)}<span class="cup">☕</span>`,
-"A felhő <em>elszundított</em> 😴","December 14-én este a Munkaasztal felhője úgy elfáradt, hogy reggel 9-ig aludt. Mi felébresztettük, kapott egy kávét, és most frissen dolgozik.",
-[["😴","Mikor aludt?","dec. 14. estétől dec. 15. reggel 9-ig."],["🚫","Mi nem ment közben?","Mentés a felhőbe, frissítés a gépek között, chat és a dolgozói app."],["💾","Elveszett valami?","Nem! Amit közben beírtatok, a gépen megvárta, és felébredéskor feltöltődött."],["🏋️","Mit tettünk?","Edzésprogramot kapott: mostantól sokkal kevésbé fárad el."],["🔍","Egy kérés","Ha tegnap este dolgoztatok, nézzétek meg, minden a helyén van-e. Ha nem, szóljatok chatben vagy hibajegyben."]]],
-["Időjárás",`<div class="wx"><div><span class="ic">⛈️</span><b>Tegnap este</b><br><small>felhőszakadás</small></div><div><span class="ic">☀️</span><b>Ma 9:00-tól</b><br><small>derült, napos</small></div></div>`,
-"Időjárás-jelentés: <em>kitisztult</em> ☀️","A Munkaasztal felett december 14-én este váratlan felhőszakadás vonult át, de reggel 9-re teljesen kiderült az ég.",
-[["⛈️","Mi történt?","A felhő napi kerete elfogyott, ezért egy ideig nem tudott menteni."],["🌧️","Érintett területek","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["☂️","Elázott valami?","Semmi! A közben beírt adatok a gépen szárazon megvárták a jó időt, és feltöltődtek."],["🌤️","Előrejelzés","A programot átalakítottuk, a következő napokra tartósan derült idő várható."],["🔍","Teendő","Ha tegnap este dolgoztatok, nézzétek meg, minden megvan-e. Ha nem: chat vagy hibajegy."]]],
-["Híradó",`<div class="tv"><span class="lv">ÉLŐ</span><span class="an">📰</span><div class="tk"><span>RENDKÍVÜLI · A FELHŐ MEGTELT · ADAT NEM VESZETT EL · REGGEL 9-TŐL MINDEN MŰKÖDIK · A STÚDIÓBÓL JELENTJÜK ·</span></div></div>`,
-"Rendkívüli <em>hírek</em> 📺","Jó reggelt, kedves nézőink! Tegnap este a Munkaasztal felhője megtelt — tudósítónk szerint ma reggel 9-re minden helyreállt.",
-[["🕘","Az eset","dec. 14. este – dec. 15. 9:00: elfogyott a felhő napi kerete."],["📡","Kiesett adások","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["🗂️","Áldozatok","Nincsenek! A közben beírt adatok a gépen megmaradtak és feltöltődtek."],["🛠️","Szakértőink","Átalakították a programot, hogy sokkal kevésbé terhelje a felhőt."],["📞","Nézőink figyelmébe","Ha tegnap este dolgoztatok, ellenőrizzétek az adatokat. Hiány esetén: chat vagy hibajegy."]]],
-["Orvosi lelet",`<div class="doc"><b>LELET</b> · Beteg: Felhő<br>Diagnózis: túlevés 🍔<br>Kezelés: diéta, pihenés<br>Állapot: <span class="st">MEGGYÓGYULT</span></div>`,
-"A doktor <em>gyógyultnak</em> nyilvánította 🩺","December 14-én este a felhő túl sokat evett (adatot), ezért egy kis ideig rosszul volt. Reggel 9-re felépült.",
-[["🤒","Tünetek","Nem mentett a felhőbe, a gépek nem frissültek, a chat és a dolgozói app nem ment."],["⏱️","Betegség ideje","dec. 14. estétől dec. 15. reggel 9-ig."],["💾","Szövődmény","Nem volt: a közben beírt adatok a gépen megmaradtak, és feltöltődtek."],["🥗","Kezelés","Szigorú diéta: a program mostantól sokkal kevesebbet olvas a felhőből."],["🔍","Kontroll","Ha tegnap este dolgoztatok, nézzétek meg, minden megvan-e. Ha nem: chat vagy hibajegy."]]],
-["Akkumulátor",`<div class="bt"><div class="b"><i></i><span>100%</span></div><div class="t"></div></div>`,
-"Feltöltve: <em>100%</em> 🔋","Tegnap este a Munkaasztal felhője lemerült, mint egy telefon zárás előtt. Reggel 9-re teljesen feltöltődött.",
-[["🪫","Mikor merült le?","dec. 14. este – dec. 15. 9:00 (elfogyott a napi felhő-keret)."],["📵","Mi nem ment","Mentés a felhőbe, gépek közti frissítés, chat, dolgozói app."],["💾","Elveszett valami?","Nem: a közben beírt adatok a gépen várták a töltőt, és feltöltődtek."],["⚡","Energiatakarékos mód","A programot átállítottuk, mostantól sokkal tovább bírja."],["🔍","Kérés","Ha tegnap este dolgoztatok, nézzétek meg, minden megvan-e. Ha nem: chat vagy hibajegy."]]],
-["Csomagkövetés",`<div class="pk"><span class="s" style="animation-delay:.2s">⛔</span><span class="l" style="animation-delay:.5s"></span><span class="s" style="animation-delay:.8s">🛠️</span><span class="l" style="animation-delay:1.1s"></span><span class="s ok" style="animation-delay:1.4s">✅</span></div>`,
-"A felhőd <em>kézbesítve</em> 📦","Mint egy csomag, ami egy éjszakát a raktárban töltött: a Munkaasztal felhője tegnap este elakadt, ma reggel 9-kor rendben megérkezett.",
-[["⛔","Elakadt","dec. 14. este: elfogyott a felhő napi kerete, a mentés megállt."],["📦","Mi várt a raktárban?","Mentés, gépek közti frissítés, chat, dolgozói app."],["🛠️","Átcsomagoltuk","A programot átalakítottuk, sokkal könnyebb lett a felhőnek."],["✅","Kézbesítve 9:00-kor","A közben beírt adatok a gépről magától feltöltődtek, semmi nem veszett el."],["🔍","Átvételkor","Ha tegnap este dolgoztatok, nézzétek meg a „csomag” tartalmát. Hiány esetén: chat vagy hibajegy."]]],
-["Szerelő",`<div><span class="mc">🔧</span><span class="spk" style="left:calc(50% + 40px);top:20px;animation-delay:2.6s">✨</span><span class="spk" style="left:calc(50% - 70px);top:50px;animation-delay:2.8s">✨</span></div>`,
-"Megszereltük! <em>Csavar a helyén</em> 🔧","Tegnap este a Munkaasztal felhőjében kilazult egy csavar (elfogyott a napi keret). A szerelő kijött, meghúzta, reggel 9 óta minden megy.",
-[["🔩","A hiba","dec. 14. este – dec. 15. 9:00: a felhő nem tudott menteni."],["🚧","Lezárt utak","Mentés a felhőbe, gépek közti frissítés, chat, dolgozói app."],["💾","Kár?","Nincs: a közben beírt adatok a gépen megvoltak, és feltöltődtek."],["🧰","Garanciális javítás","A programot átalakítottuk, sokkal kevésbé terheli a felhőt."],["🔍","Átadás-átvétel","Ha tegnap este dolgoztatok, nézzétek át az adatokat. Ha valami hiányzik: chat vagy hibajegy."]]],
-["Nyugta",`<div class="rc"><div class="c">FIRSTPHONE FELHŐ</div><hr><div class="r"><span>Kimaradás</span><span>1 éj</span></div><div class="r"><span>Elveszett adat</span><span>0 db</span></div><div class="r"><span>Javítás</span><span>KÉSZ</span></div><div class="r"><span>Türelmetek</span><span>❤️</span></div><hr><div class="r"><b>ÖSSZESEN</b><b>MINDEN OK</b></div></div>`,
-"Itt a <em>blokk</em> az éjszakáról 🧾","Tegnap este a Munkaasztal felhője „kifogyott a pénztárgépből” — elfogyott a napi kerete. Reggel 9-kor újra nyitott a kassza.",
-[["🕘","Időpont","dec. 14. este – dec. 15. 9:00."],["🧾","Tételek","Szünetelt: felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["💾","Visszajáró","Minden adat: a közben beírtak a gépen megmaradtak és feltöltődtek."],["🏷️","Akció","A program mostantól sokkal kevesebbet fogyaszt a felhőből."],["🔍","Kérjük, ellenőrizze a blokkot!","Ha tegnap este dolgoztatok, nézzétek meg, minden megvan-e. Ha nem: chat vagy hibajegy."]]],
-["Chat a felhővel",`<div class="ch"><p class="a" style="animation-delay:.2s">Szia! Itt a Felhő ☁️</p><p class="a" style="animation-delay:.7s">Bocsi, tegnap este kidőltem 😵</p><p class="me" style="animation-delay:1.2s">Minden adatunk megvan? 😱</p><p class="a" style="animation-delay:1.7s">Persze! Reggel 9 óta újra fitt vagyok 💪</p></div>`,
-"Üzenet a <em>Felhőtől</em> 💬","A Munkaasztal felhője szeretne elnézést kérni: december 14-én este elfogyott a napi ereje, és reggel 9-ig pihennie kellett.",
-[["😵","Mi történt?","Elfogyott a felhő napi kerete, ezért egy ideig nem tudott menteni."],["🚫","Ami közben nem ment","Mentés a felhőbe, gépek közti frissítés, chat, dolgozói app."],["💾","Megvan minden?","Igen! A közben beírt adatok a gépen vártak, és feltöltődtek."],["💪","Edzés","Átalakítottuk a programot, mostantól sokkal kevésbé fárad el."],["🔍","Kérés","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Ha valami hiányzik: írjatok chatben vagy hibajegyben."]]],
-["Fogyókúra",`<div class="sc"><span class="cl">☁️</span><div class="pl"></div><div class="nd"></div></div>`,
-"A felhő <em>fogyókúrába</em> kezdett 🥗","Tegnap este a Munkaasztal felhője túl sokat evett, és elfogyott a napi kerete. Reggel 9-re megemésztette, és mostantól diétázik.",
-[["🍔","A nagy evés","dec. 14. este – dec. 15. 9:00: a felhő nem tudott menteni."],["🚫","Kimaradt","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["💾","Hízott valami el?","Nem veszett el semmi: a közben beírt adatok a gépen megmaradtak és feltöltődtek."],["🥗","Diéta","A program mostantól sokkal kevesebbet „eszik” a felhőből."],["🔍","Mérlegelés","Ha tegnap este dolgoztatok, nézzétek meg, minden megvan-e. Ha nem: chat vagy hibajegy."]]]];
-const BTN=["Jó reggelt, értem! ☕","Szuper, derült idő! ☀️","Köszönjük a híreket! 📺","Jobbulást utólag is! 🩺","Töltve, értem! 🔋","Átvettem! 📦","Köszi, szerelő! 🔧","Blokk átvéve! 🧾","Örülök, Felhő! 💬","Jó étvágyat a diétához! 🥗"];
+["Stúdió",`<div class="stu"><div class="wall"></div><span class="live">ÉLŐ</span><span class="an">🧑‍💼</span><div class="scr">☁️</div><div class="desk"></div><div class="tick"><span>${TK}</span></div></div>`,
+"<em>FirstPhone Híradó</em> 📺","Jó reggelt, kedves nézőink! Főhírünk: a Munkaasztal felhője tegnap este megtelt, de reggel 9 óra óta ismét a régi formájában dolgozik.",
+[["🕘","A hír röviden","dec. 14. estétől dec. 15. reggel 9-ig a felhő nem tudott menteni (elfogyott a napi kerete)."],["📡","Kiesett adások","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["🗂️","Kárjelentés","Nincs kár: a közben beírt adatok a gépen megmaradtak, és feltöltődtek."],["🛠️","Szakértőink szerint","A program átalakítás után sokkal kevesebbet terheli a felhőt."],["📞","Nézőink figyelmébe","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: 💬 chat vagy 🐞 hibajegy."]],"Köszönjük a figyelmet! 📺"],
+["Breaking news",`<div class="brk"><div class="r1">RENDKÍVÜLI</div><div class="r2">A felhő megtelt — de már minden rendben!</div><div class="r3">FRISSÍTVE · 09:00</div></div>`,
+"<em>Rendkívüli</em> bejelentés 🚨","Most érkezett: a Munkaasztal felhője tegnap este váratlanul megtelt. A helyzet reggel 9-re teljesen rendeződött.",
+[["🚨","Mi történt?","dec. 14. este elfogyott a felhő napi kerete, ezért a mentés reggel 9-ig szünetelt."],["📵","Érintett szolgáltatások","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["✅","Jó hír","Adat nem veszett el — a közben beírtak a gépről magától feltöltődtek."],["🔧","Intézkedés","A program mostantól sokkal takarékosabban bánik a felhővel."],["📢","Felhívás","Ha tegnap este dolgoztatok, ellenőrizzétek az adatokat. Ha valami hiányzik: chat vagy hibajegy."]],"Vettem az adást! 🚨"],
+["Újság címlap",`<div class="np"><div class="mh">FIRSTPHONE HÍRLAP</div><div class="dt"><span>2026. dec. 15.</span><span>Rendkívüli kiadás</span></div><div class="hl">Megtelt a felhő — reggelre minden helyreállt!</div><div class="cols">Tegnap este a Munkaasztal felhőjének elfogyott a napi kerete. Szerkesztőségünk értesülései szerint adat nem veszett el, a közben beírtak a gépekről feltöltődtek. Reggel 9 óta minden működik, a program pedig takarékosabb lett.</div></div>`,
+"Megjelent a <em>rendkívüli kiadás</em> 🗞️","A FirstPhone Hírlap címlapján: a Munkaasztal felhője tegnap este megtelt — mostanra minden visszaállt a rendes kerékvágásba.",
+[["🗞️","Címlapsztori","dec. 14. este – dec. 15. 9:00: elfogyott a felhő napi kerete, nem volt mentés."],["📰","Belső oldalakon","Közben szünetelt a felhőbe mentés, a gépek közti frissítés, a chat és a dolgozói app."],["💾","Riportunk szerint","Semmi nem veszett el: a beírt adatok a gépen megvártak, és feltöltődtek."],["✍️","Vezércikk","Átalakítottuk a programot — mostantól sokkal kevésbé terheli a felhőt."],["📮","Olvasói levelek","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén írjatok chatben vagy hibajegyben."]],"Elolvastam a cikket! 🗞️"],
+["Időjárás-jelentés",`<div class="wx"><span class="tmp">MUNKAASZTAL · 09:00</span><div class="mp"></div><span class="c1">⛈️</span><span class="s1">☀️</span><span class="met">🧑‍🏫</span></div>`,
+"Időjárás: <em>derült, napos</em> ☀️","Meteorológusunk jelenti: tegnap este viharfelhő vonult át a Munkaasztal felett, de reggel 9-re teljesen kitisztult az ég.",
+[["⛈️","Tegnap este","Elfogyott a felhő napi kerete — a mentés reggel 9-ig szünetelt."],["🌧️","Érintett körzetek","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["☂️","Elázott valami?","Nem! A közben beírt adatok a gépen szárazon megvártak, és feltöltődtek."],["🌤️","Előrejelzés","A program átalakítás után a következő napokra tartósan szép idő várható."],["🧭","Ajánlás","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Köszi, meteorológus! ☀️"],
+["Helyszíni tudósítás",`<div class="rep"><span class="live">ÉLŐ</span><span class="cl">☁️</span><span class="mic">🎤</span><div class="lt"><b>HELYSZÍNI TUDÓSÍTÁS · A FELHŐBŐL</b><small>A helyzet rendeződött · Adat nem veszett el</small></div></div>`,
+"Élőben a <em>felhőből</em> 🎤","Tudósítónk most a helyszínen áll, a Munkaasztal felhőjében: „Itt minden nyugodt, a felhő reggel 9 óta újra rendesen dolgozik.”",
+[["📍","A helyszínen","dec. 14. este a felhő napi kerete elfogyott, a mentés reggel 9-ig állt."],["🚫","Lezárt területek","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["💾","Szemtanúk szerint","Semmi nem veszett el: a beírt adatok a gépen vártak, és feltöltődtek."],["🛠️","A mentőcsapat","Átalakította a programot, hogy sokkal kevésbé terhelje a felhőt."],["📞","Visszaadom a stúdiónak","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Köszönjük a tudósítást! 🎤"],
+["Rádió",`<div class="rad"><div class="bx"><div class="gr"></div><div class="sc">FP 9.00</div><div class="kn"></div></div><div class="wv">${Array.from({length:7},(_,i)=>`<i style="animation-delay:${i*.09}s"></i>`).join("")}</div></div>`,
+"<em>FirstPhone Rádió</em> — hírek 📻","9 óra van, hírek következnek. A Munkaasztal felhője tegnap este megtelt — mostanra azonban teljes adással újra a levegőben van.",
+[["📻","Hírek","dec. 14. este elfogyott a felhő napi kerete, a mentés reggel 9-ig szünetelt."],["🔇","Adásszünet volt","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["💾","Jó hír","Adat nem veszett el — a közben beírtak a gépről feltöltődtek."],["🎚️","Hangolás","A programot finomhangoltuk: mostantól sokkal kevésbé terheli a felhőt."],["☎️","Betelefonálós","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Hallottam a híreket! 📻"],
+["Sporthíradó",`<div class="sb"><div class="row"><span class="tm">FELHŐ ☁️</span><span class="sc"><span>0</span>:<span style="animation-delay:1.6s">1</span></span><span class="tm">💻 MUNKAASZTAL</span></div><div class="ft">VÉGEREDMÉNY · 09:00</div></div>`,
+"Sporthírek: <em>győzött a Munkaasztal!</em> 🏆","Izgalmas éjszakai mérkőzés: a felhő tegnap este vezetést szerzett, de reggel 9-kor a Munkaasztal fordított és megnyerte a meccset.",
+[["⏱️","Első félidő","dec. 14. este: elfogyott a felhő napi kerete, a mentés reggel 9-ig szünetelt."],["🟨","Sárga lapok","Szünetelt: felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["🥅","Kapott gól?","Egy sem: a közben beírt adatok a gépen maradtak, és feltöltődtek."],["🏋️","Edzői döntés","Új taktika: a program sokkal kevesebbet terheli a felhőt."],["📣","A szurkolóknak","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Hajrá Munkaasztal! 🏆"],
+["Hír-sztorik",`<div class="sto"><div><i>🚨</i>Tegnap este megtelt a felhő</div><div><i>🛠️</i>Éjjel kijavítottuk</div><div><i>✅</i>9:00 óta minden megy</div></div>`,
+"A nap <em>hírei</em> röviden 📱","Három sztoriban az elmúlt éjszaka: a Munkaasztal felhője megtelt, kijavítottuk, és reggel 9 óta minden rendben működik.",
+[["🚨","1. sztori","dec. 14. este elfogyott a felhő napi kerete — a mentés reggel 9-ig szünetelt."],["📵","Ami kiesett","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["🛠️","2. sztori","Átalakítottuk a programot: mostantól sokkal kevésbé terheli a felhőt."],["✅","3. sztori","Adat nem veszett el — a közben beírtak a gépről feltöltődtek."],["💬","Kommentek","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Megnéztem a sztorikat! 📱"],
+["Teletext",`<div class="tt"><div class="h"><span>P888</span><b>FP TELETEXT</b><span>09:00</span></div><div class="t">FELHŐ HÍREK</div>${["<p class='ln g'>▶ Tegnap este megtelt a felhő</p>","<p class='ln c'>▶ Mentés reggel 9-ig szünetelt</p>","<p class='ln'>▶ Adat nem veszett el</p>","<p class='ln m'>▶ A program takarékosabb lett</p>","<p class='ln g'>▶ 09:00 óta MINDEN MŰKÖDIK</p>"].map((x,i)=>x.replace("class='ln","style='animation-delay:"+(.3+i*.35)+"s' class='ln")).join("")}</div>`,
+"Teletext <em>888. oldal</em> 📟","A retro rovatból: a Munkaasztal felhője tegnap este megtelt. A teletext szerint reggel 9 óta minden a régi kerékvágásban fut.",
+[["📟","100. oldal · Hírek","dec. 14. este elfogyott a felhő napi kerete, a mentés reggel 9-ig szünetelt."],["📺","200. oldal · Műsorváltozás","Szünetelt: felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["💾","300. oldal · Jó hír","Adat nem veszett el — a beírtak a gépről magától feltöltődtek."],["🛠️","400. oldal · Technika","A program mostantól sokkal kevesebbet terheli a felhőt."],["☎️","500. oldal · Ügyfélszolgálat","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Lapozok tovább! 📟"],
+["Útinform",`<div class="rd"><span class="ok">FORGALOM ZAVARTALAN</span><span class="sign">☁️ FELHŐ · 9:00-tól</span><div class="road"></div><span class="car">🚗</span><span class="car" style="animation-delay:1.5s">🚚</span></div>`,
+"Útinform: <em>szabad az út</em> 🚦","Közlekedési hírek: tegnap este torlódás alakult ki a Munkaasztal felhőjében. Reggel 9 óta a forgalom zavartalan.",
+[["🚧","Torlódás volt","dec. 14. este elfogyott a felhő napi kerete, a mentés reggel 9-ig állt."],["⛔","Lezárt sávok","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["📦","Rakomány","Semmi nem veszett el: a beírt adatok a gépen vártak, és feltöltődtek."],["🛣️","Útfelújítás","A programot átalakítottuk, sokkal kevesebb forgalmat okoz a felhőben."],["📞","Ha elakadtatok","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: chat vagy hibajegy."]],"Szabad az út! 🚦"]];
 function show(i){document.querySelectorAll("#bb button").forEach((b,j)=>b.classList.toggle("on",j===i));
  const v=V[i];document.getElementById("host").innerHTML=`<div class="ov"><div class="w"><div class="art d">${v[1]}</div><h1 class="d" style="--dl:.2s">${v[2]}</h1><p class="lead d" style="--dl:.3s">${v[3]}</p>
  <div class="facts">${v[4].map((f,j)=>`<div class="d" style="--dl:${.4+j*.1}s">${fact(...f)}</div>`).join("")}</div>
- <button class="btn d" style="--dl:.95s" onclick="this.closest('.ov').remove()">${BTN[i]}</button><div class="sig d" style="--dl:1s">— Admin</div></div></div>`;}
+ <button class="btn d" style="--dl:.95s" onclick="this.closest('.ov').remove()">${v[5]}</button><div class="sig d" style="--dl:1s">— Admin</div></div></div>`;}
 document.getElementById("bb").innerHTML=V.map((v,i)=>`<button data-i="${i}">${i+1} · ${v[0]}</button>`).join("");
 document.querySelector(".pb").onclick=e=>{const b=e.target.closest("button");if(!b)return;show(b.id==="re"?+document.querySelector("#bb .on").dataset.i:+b.dataset.i)};
 show(0);
