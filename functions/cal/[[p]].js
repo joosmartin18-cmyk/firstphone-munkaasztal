@@ -493,6 +493,81 @@ html.ui-uj .tb button i svg{width:22px;height:22px;display:block;}
 html.ui-uj .tb button.on{background:#272727 !important;color:#FFFFFF !important;}
 html.ui-uj .tb button.on i{background:none !important;color:#FBAC01 !important;}
 html.ui-uj .tb button .dot{top:6px !important;box-shadow:0 0 0 2px #181818 !important;}
+
+/* ===== v3 app-kinézet (Martin, 2026-12-14) ===== */
+html.ui-uj body{background:radial-gradient(520px 320px at 100% -60px,rgba(251,172,1,.16),transparent 70%),#000 !important;}
+html.ui-uj .top{padding:calc(18px + env(safe-area-inset-top)) 16px 10px !important;}
+html.ui-uj .top img{width:46px !important;height:46px !important;border-radius:14px !important;box-shadow:0 0 0 2px #000,0 0 0 3.5px #FBAC01;}
+html.ui-uj .top .v3d{display:block;font-size:12px !important;line-height:16px;font-weight:700 !important;letter-spacing:.06em;text-transform:uppercase;color:#FBAC01 !important;margin-bottom:1px;}
+html.ui-uj .top h1{font-size:26px !important;line-height:30px !important;font-weight:700 !important;}
+/* nagy kártya */
+html.ui-uj body .hero{position:relative;overflow:hidden;border-radius:24px !important;padding:20px 20px 18px !important;background:linear-gradient(150deg,#FFC23A 0%,#FBAC01 45%,#E58F00 100%) !important;color:#140d00 !important;box-shadow:0 14px 34px -14px rgba(251,172,1,.55) !important;}
+html.ui-uj body .hero.now{background:linear-gradient(150deg,#5BE0A8 0%,#34C38F 45%,#1C9A6C 100%) !important;color:#02160d !important;box-shadow:0 14px 34px -14px rgba(52,195,143,.6) !important;}
+html.ui-uj body .hero.away{background:linear-gradient(150deg,#8DB8FF 0%,#5B9CF5 50%,#3A72D8 100%) !important;color:#03102a !important;box-shadow:0 14px 34px -14px rgba(91,156,245,.6) !important;}
+html.ui-uj body .hero.none{background:#141414 !important;color:#fff !important;border:1px solid #262626 !important;box-shadow:none !important;}
+html.ui-uj body .hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);pointer-events:none;}
+html.ui-uj body .hero.none::after{display:none;}
+html.ui-uj body .hero small{display:inline-flex !important;align-items:center;gap:7px;align-self:flex-start;padding:5px 11px !important;border-radius:99px;background:rgba(0,0,0,.14);font-size:11.5px !important;font-weight:800 !important;}
+html.ui-uj body .hero.now small::before{content:"";width:8px;height:8px;border-radius:50%;background:#02160d;animation:v3p 1.8s ease-in-out infinite;}
+html.ui-uj body .hero.none small{background:#262626;}
+@keyframes v3p{50%{opacity:.25;}}
+html.ui-uj body .hero b{font-size:42px !important;line-height:46px !important;font-weight:800 !important;letter-spacing:-.025em !important;margin:8px 0 0 !important;font-variant-numeric:tabular-nums;}
+html.ui-uj body .hero.none b{font-size:30px !important;}
+html.ui-uj body .hero span{font-size:15px !important;font-weight:700 !important;opacity:.82;}
+html.ui-uj body .hero em{background:rgba(0,0,0,.14) !important;font-weight:700 !important;}
+html.ui-uj .v3pr{margin-top:14px;} html.ui-uj .v3pr .bar{height:8px;border-radius:99px;background:rgba(0,0,0,.16);overflow:hidden;}
+html.ui-uj .v3pr .bar .fl{height:100%;border-radius:99px;background:rgba(0,0,0,.72);width:var(--w,0%);transition:width .6s ease;}
+html.ui-uj .v3pr .tx{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums;}
+/* kártyák */
+html.ui-uj body .card{background:#121212 !important;border:1px solid #232323 !important;border-radius:22px !important;padding:16px 14px !important;}
+html.ui-uj body h2{font-size:17px !important;font-weight:700 !important;margin:0 2px 10px !important;}
+/* naptár: kerek napok */
+html.ui-uj body .mh b{font-size:18px !important;font-weight:700 !important;padding-left:2px;}
+html.ui-uj body .mh{gap:8px !important;} html.ui-uj body #mp{order:2;} html.ui-uj body #mn{order:3;} html.ui-uj body .mh b{order:1;}
+html.ui-uj body .mh button{width:38px !important;height:38px !important;border-radius:50% !important;background:#1d1d1d !important;border:0 !important;color:#fff !important;font-size:18px !important;}
+html.ui-uj body .wk span{font-size:11px !important;font-weight:700 !important;color:#6d6d6d !important;letter-spacing:.03em;}
+html.ui-uj body .wk span:nth-child(n+6){color:#a07a1c !important;}
+html.ui-uj body .gr{gap:6px 0 !important;margin-top:4px;}
+html.ui-uj body .gr button{justify-self:center;width:40px !important;height:40px !important;border-radius:50% !important;font:700 14.5px/1 'Manrope',system-ui,sans-serif !important;color:#d4d4d4 !important;background:transparent !important;transition:transform .15s;}
+html.ui-uj body .gr button:active{transform:scale(.9);}
+html.ui-uj body .gr button.pa{color:#444 !important;}
+html.ui-uj body .gr button.w{background:#FBAC01 !important;color:#140d00 !important;box-shadow:0 4px 12px -4px rgba(251,172,1,.6) !important;}
+html.ui-uj body .gr button.w.am{background:linear-gradient(90deg,#FBAC01 50%,rgba(251,172,1,.32) 50%) !important;}
+html.ui-uj body .gr button.w.pm{background:linear-gradient(90deg,rgba(251,172,1,.32) 50%,#FBAC01 50%) !important;}
+html.ui-uj body .gr button.w.aw{background:#5B9CF5 !important;color:#03102a !important;box-shadow:0 4px 12px -4px rgba(91,156,245,.6) !important;}
+html.ui-uj body .gr button.w.pa{opacity:1 !important;background:transparent !important;color:#8a6a1c !important;box-shadow:inset 0 0 0 1.5px rgba(251,172,1,.35) !important;}
+html.ui-uj body .gr button.w.aw.pa{color:#4f6b9a !important;box-shadow:inset 0 0 0 1.5px rgba(91,156,245,.35) !important;}
+html.ui-uj body .gr button.t{box-shadow:0 0 0 2px #121212,0 0 0 4px #fff !important;color:#fff !important;}
+html.ui-uj body .gr button.w.t{color:#140d00 !important;}
+html.ui-uj body .gr button.sel{outline:0 !important;box-shadow:0 0 0 2px #121212,0 0 0 4px #FBAC01 !important;}
+html.ui-uj body .dsel{border-radius:14px !important;background:#1b1b1b !important;border-left:3px solid #FBAC01;}
+html.ui-uj body .lg{gap:8px !important;margin-top:14px !important;}
+html.ui-uj body .lg span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:11.5px;border-radius:99px;background:#1b1b1b;font-weight:600;color:#bdbdbd !important;}
+html.ui-uj body .lg i{width:9px !important;height:9px !important;border-radius:50% !important;margin:0 !important;background:#FBAC01 !important;}
+html.ui-uj body .lg i.b{background:#5B9CF5 !important;}
+/* műszak-lista */
+html.ui-uj body ul{gap:8px !important;}
+html.ui-uj body li{background:#1a1a1a !important;border-radius:16px !important;padding:10px 12px !important;box-shadow:none !important;border:1px solid transparent !important;}
+html.ui-uj body li.td{background:linear-gradient(120deg,rgba(52,195,143,.18),#1a1a1a 70%) !important;border-color:rgba(52,195,143,.45) !important;}
+html.ui-uj body .dd{width:48px !important;height:48px !important;border-radius:14px !important;background:#262626 !important;}
+html.ui-uj body .dd b{font-size:19px !important;font-weight:800 !important;}
+html.ui-uj body .dd small{font-size:10.5px !important;font-weight:700 !important;text-transform:uppercase;letter-spacing:.04em;}
+html.ui-uj body .dd.p-am{background:linear-gradient(180deg,#3a2c08 50%,#262626 50%) !important;} html.ui-uj body .dd.p-pm{background:linear-gradient(180deg,#262626 50%,#3a2c08 50%) !important;}
+html.ui-uj body .dx b{font-size:15px !important;font-weight:700 !important;}
+html.ui-uj body .dx b em{padding:3px 9px;border-radius:99px;background:#262626;color:#cfcfcf !important;font-weight:700 !important;font-size:11.5px !important;}
+html.ui-uj body li.td .dx b em{background:#34C38F;color:#02160d !important;}
+html.ui-uj body .dx span{font-size:13.5px !important;color:#9b9b9b !important;margin-top:1px;}
+html.ui-uj body .dx small{font-size:12.5px !important;margin-top:3px;}
+/* alsó menü: lebegő üveg */
+html.ui-uj body .tb{background:rgba(22,22,22,.82) !important;-webkit-backdrop-filter:saturate(1.6) blur(22px) !important;backdrop-filter:saturate(1.6) blur(22px) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:26px !important;box-shadow:0 18px 40px -10px rgba(0,0,0,.8) !important;padding:6px !important;}
+html.ui-uj body .tb button{border-radius:20px !important;transition:background .2s,color .2s;}
+html.ui-uj body .tb button.on{background:#FBAC01 !important;color:#140d00 !important;}
+html.ui-uj body .tb button.on i{color:#140d00 !important;}
+html.ui-uj body .pg.on > *{animation:v3in .35s cubic-bezier(.2,.8,.3,1) both;}
+html.ui-uj body .pg.on > :nth-child(2){animation-delay:.04s;} html.ui-uj body .pg.on > :nth-child(3){animation-delay:.08s;} html.ui-uj body .pg.on > :nth-child(4){animation-delay:.12s;}
+@keyframes v3in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@media (prefers-reduced-motion:reduce){html.ui-uj body .pg.on > *, html.ui-uj body .hero.now small::before{animation:none !important;}}
+@media (min-width:600px){html.ui-uj .c{max-width:480px;}}
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"></head><body><div class="c">
 <div class="uj-chip"><i>PRÓBA</i>új kinézet · <a href="?ui=regi">vissza a régire</a></div>
 <div class="top"><img src="/cal-icon.png" alt=""><div><h1>${first ? "Szia, " + esc(first) + "! 👋" : esc(o.name || "Beosztás")}</h1><small>${esc(o.shop ? o.shop + " · " : "FirstPhone · ")}${esc(nm || "a te műszakjaid")}</small></div></div>
@@ -627,6 +702,21 @@ ${dutyHtml}${hero}
   Array.prototype.forEach.call(document.querySelectorAll('h2'),function(h){ h.textContent=strip(h.textContent); });
   Array.prototype.forEach.call(document.querySelectorAll('#rqt button'),function(b){ b.textContent=strip(b.textContent); });
   var h1=document.querySelector('.top h1'); if(h1) h1.textContent=strip(h1.textContent);
+
+  /* v3: dátum a köszönés fölött + a mai műszak haladás-csíkja */
+  try{ var HDn=['Vasárnap','Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat'], HMn=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'], d0=new Date();
+    if(h1){ var dd=document.createElement('small'); dd.className='v3d'; dd.textContent=HDn[d0.getDay()]+' · '+HMn[d0.getMonth()]+' '+d0.getDate()+'.'; h1.parentNode.insertBefore(dd,h1); } }catch(e){}
+  try{ var hero=document.querySelector('.hero.now'), hb=hero&&hero.querySelector('b'), mt=hb&&hb.textContent.match(/(\\d{1,2}):(\\d{2})\\D+(\\d{1,2}):(\\d{2})/);
+    if(mt){ var s=+mt[1]*60+ +mt[2], e=+mt[3]*60+ +mt[4], pr=document.createElement('div'); pr.className='v3pr'; pr.innerHTML='<div class="bar"><div class="fl"></div></div><div class="tx"><span></span><span></span></div>';
+      var sp=hb.parentNode.querySelector('span'); (sp&&sp.nextSibling ? hero.insertBefore(pr, sp.nextSibling) : hero.appendChild(pr));
+      var bar=pr.querySelector('.fl'), t1=pr.querySelectorAll('.tx span');
+      var hm=function(x){ var h=Math.floor(x/60), mm=x%60; return (h?h+' óra ':'')+(mm||!h?mm+' perc':'').trim(); };
+      var up=function(){ var n=new Date(), c=n.getHours()*60+n.getMinutes(), w=Math.max(0,Math.min(100,(c-s)/(e-s)*100));
+        bar.style.setProperty('--w',w+'%'); bar.style.width=w+'%';
+        if(c<s){ t1[0].textContent='Még nem kezdődött'; t1[1].textContent=hm(s-c)+' múlva kezdesz'; }
+        else if(c<e){ t1[0].textContent=Math.round(w)+'% kész'; t1[1].textContent='még '+hm(e-c); }
+        else { t1[0].textContent='Vége a mai műszaknak'; t1[1].textContent='Szép munka! 👏'; } };
+      up(); setInterval(up,30000); } }catch(e){}
 })();
 </script></body></html>`;
 }
