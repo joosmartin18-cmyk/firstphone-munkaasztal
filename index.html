@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-000652";</script>
+<script>window.FP_BUILD="20261215-000802";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -70703,8 +70703,8 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     if(first === "SZ"){ if(same > 1) return { cls:"SZÁMLA", name:nm("SZÁMLÁK") }; const m = clsN(P[K.indexOf("SZ")]).match(/\b([A-Z]{3,6})\s?(\d{4})\s?\/\s?(\d{3,7})\b/); return { cls:"SZÁMLA", name:nm("SZÁMLA" + (m ? " " + m[1] + m[2] + "-" + m[3] : "")) }; }
     if(first === "Z") return { cls:"ZÁRÁS", name:nm("ZÁRÁS") };
     if(first === "TB") return { cls:"TÉVES_BEVITEL", name:nm("TÉVES_BEVITEL") };
-    if(first === "ST"){ const m = all.match(/<+\s*SZTORNO\s*>+\s*[\r\n]+\s*-*\s*([A-Z][A-Z ]{2,24}?)\s*-*\s*[\r\n]/); let r = m ? m[1].trim() : "";
-      const RM = { "VISSZARU":"VISSZÁRU", "VEVO ELALLASA":"VEVŐ_ELÁLLÁSA", "ELALLAS":"ELÁLLÁS" }; r = RM[r] || (/^[A-Z ]{3,24}$/.test(r) ? r : "");
+    if(first === "ST"){ const m = (all + "\n").match(/<+\s*SZTORNO\s*>+\s*[\r\n]*\s*[-–—]*\s*([A-Z][A-Z ]{2,24}?)\s*[-–—]*\s*[\r\n]/); let r = m ? m[1].trim() : "";
+      const RM = { "VISSZARU":"VISSZÁRU", "VEVO ELALLASA":"VEVŐ_ELÁLLÁSA", "UGYFEL ELALLASA":"ÜGYFÉL_ELÁLLÁSA", "ELALLAS":"ELÁLLÁS", "HIBAS TERMEK":"HIBÁS_TERMÉK", "GARANCIA":"GARANCIA", "CSERE":"CSERE", "ARVALTOZAS":"ÁRVÁLTOZÁS" }; r = RM[r] || (/^[A-Z ]{3,24}$/.test(r) ? r : "");
       return { cls:"SZTORNÓ", name:nm("SZTORNÓ" + (r ? " " + r : "")) }; }
     if(first === "KI") return { cls:"PÉNZ_KI", name:nm("PÉNZ_KI") };
     if(first === "BE") return { cls:"PÉNZ_BE", name:nm("PÉNZ_BE") };
