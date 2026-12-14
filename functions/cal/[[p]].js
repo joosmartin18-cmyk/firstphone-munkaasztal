@@ -514,6 +514,90 @@ html.ui-uj .tb button.on i{background:none !important;color:#FBAC01 !important;}
 html.ui-uj .tb button .dot{top:6px !important;box-shadow:0 0 0 2px #181818 !important;}
 
 
+
+/* ===== v4 Kérés (Martin, 2026-12-14) ===== */
+.rq4s,.rq4c,.rq4sum{display:none;}
+.rq-in{box-sizing:border-box;max-width:100%;width:100%;min-width:0;}
+html.ui-uj body .c{padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important;}
+html.ui-uj body #rqd,html.ui-uj body label[for="rqd"]{display:none !important;}
+html.ui-uj .rq4s{display:flex;align-items:center;gap:6px;margin:4px 0 16px;}
+html.ui-uj .rq4s > div{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#6b6252;transition:color .3s;}
+html.ui-uj .rq4s > div i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;background:rgba(255,255,255,.06);color:#9a8f7c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:all .35s cubic-bezier(.3,1.5,.5,1);}
+html.ui-uj .rq4s > div.on{color:#fff;} html.ui-uj .rq4s > div.on i{background:rgba(251,172,1,.18);color:#FBAC01;box-shadow:inset 0 0 0 2px #FBAC01;animation:rq4p 1.6s ease-in-out infinite;}
+html.ui-uj .rq4s > div.ok{color:#f0c766;} html.ui-uj .rq4s > div.ok i{background:#FBAC01;color:#1a1000;box-shadow:none;transform:scale(1.08);}
+html.ui-uj .rq4s > div.ok i{font-size:0;} html.ui-uj .rq4s > div.ok i::after{content:"✓";font-size:14px;}
+@keyframes rq4p{50%{box-shadow:inset 0 0 0 2px #FBAC01,0 0 0 6px rgba(251,172,1,.12);}}
+html.ui-uj .rq4s > b{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.08);position:relative;overflow:hidden;}
+html.ui-uj .rq4s > b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f0c766,#FBAC01);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.3,.8,.3,1);}
+html.ui-uj .rq4s[style*="--p:1"] > b:nth-of-type(1)::after,html.ui-uj .rq4s[style*="--p:2"] > b::after{transform:none;}
+@media (max-width:360px){html.ui-uj .rq4s > div span{display:none;}}
+html.ui-uj .rq4c{display:block;margin:6px 0 4px;padding:12px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(240,199,102,.14);}
+html.ui-uj .rq4h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+html.ui-uj .rq4h b{font-size:16px;font-weight:800;color:#fff;}
+html.ui-uj .rq4h button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:#fff;font-size:20px;line-height:1;cursor:pointer;}
+html.ui-uj .rq4h button:disabled{opacity:.25;}
+html.ui-uj .rq4w,html.ui-uj .rq4g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;justify-items:center;}
+html.ui-uj .rq4w span{font-size:11px;font-weight:800;color:#6b6252;padding:2px 0 4px;}
+html.ui-uj .rq4g button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;color:#e2dbcd;font:700 14.5px 'Manrope',system-ui,sans-serif;cursor:pointer;position:relative;transition:transform .2s;}
+html.ui-uj .rq4g button:active{transform:scale(.85);}
+html.ui-uj .rq4g button.pa{color:#3d372d;}
+html.ui-uj .rq4g button.w{box-shadow:inset 0 0 0 1.5px rgba(251,172,1,.55);color:#f0c766;}
+html.ui-uj .rq4g button.hf{box-shadow:inset 0 0 0 1.5px rgba(251,172,1,.4);background:linear-gradient(90deg,rgba(251,172,1,.22) 50%,transparent 50%);color:#f0c766;}
+html.ui-uj .rq4g button.aw{box-shadow:inset 0 0 0 1.5px rgba(91,156,245,.6);color:#b9d3ff;}
+html.ui-uj .rq4g button.t::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#34C38F;}
+html.ui-uj .rq4g button.sel{background:linear-gradient(180deg,#f7c95a,#FBAC01);color:#1a1000;box-shadow:0 6px 16px -6px rgba(251,172,1,.8);animation:rq4sel .45s cubic-bezier(.3,1.7,.5,1);}
+@keyframes rq4sel{0%{transform:scale(.6);}100%{transform:none;}}
+html.ui-uj .rq4g.an button{animation:h4pop .4s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--j) * 18ms);}
+html.ui-uj .rq4lg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:10px;font-size:11px;font-weight:700;color:#9a8f7c;}
+html.ui-uj .rq4lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;}
+html.ui-uj .rq4lg i.w{box-shadow:inset 0 0 0 1.5px #FBAC01;} html.ui-uj .rq4lg i.hf{background:linear-gradient(90deg,rgba(251,172,1,.5) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px rgba(251,172,1,.6);} html.ui-uj .rq4lg i.aw{box-shadow:inset 0 0 0 1.5px #5B9CF5;}
+/* választó csempék */
+html.ui-uj body .rq-t{gap:10px !important;}
+html.ui-uj body .rq-t button{position:relative;display:flex !important;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:96px !important;overflow:hidden;font-size:14.5px !important;line-height:1.25 !important;animation:h4in .5s cubic-bezier(.2,.9,.25,1.05) both;}
+html.ui-uj body .rq-t button:nth-child(2){animation-delay:.05s;} html.ui-uj body .rq-t button:nth-child(3){animation-delay:.1s;} html.ui-uj body .rq-t button:nth-child(4){animation-delay:.15s;} html.ui-uj body .rq-t button:nth-child(5){animation-delay:.2s;}
+html.ui-uj body .rq-t button::before{font-size:28px !important;margin-bottom:8px !important;transition:transform .4s cubic-bezier(.3,1.6,.5,1);}
+html.ui-uj body .rq-t button::after{content:"";position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18);transition:all .3s;}
+html.ui-uj body .rq-t button.on{background:linear-gradient(160deg,rgba(251,172,1,.26),rgba(251,172,1,.06)) !important;border-color:#FBAC01 !important;box-shadow:0 10px 26px -12px rgba(251,172,1,.7);}
+html.ui-uj body .rq-t button.on::before{transform:scale(1.18) rotate(-6deg);}
+html.ui-uj body .rq-t button.on::after{content:"✓";display:grid;place-items:center;background:#FBAC01;color:#1a1000;font-size:13px;font-weight:900;box-shadow:none;animation:rq4sel .4s cubic-bezier(.3,1.7,.5,1);}
+html.ui-uj body .rq-t [data-t="want"]{grid-column:1 / -1;min-height:70px !important;flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:10px;}
+html.ui-uj body .rq-t [data-t="want"]::before{margin:0 !important;}
+/* összegzés + küldés */
+html.ui-uj .rq4sum:not([hidden]){display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px;border-radius:18px;background:linear-gradient(120deg,rgba(251,172,1,.16),rgba(255,255,255,.03));border:1px solid rgba(240,199,102,.4);}
+html.ui-uj .rq4sum.pop{animation:rq4sm .5s cubic-bezier(.3,1.5,.5,1);}
+@keyframes rq4sm{from{opacity:0;transform:translateY(10px) scale(.96);}}
+html.ui-uj .rq4dt{width:50px;height:54px;flex:none;border-radius:14px;background:#FBAC01;color:#1a1000;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+html.ui-uj .rq4dt small{font-size:10.5px;font-weight:900;letter-spacing:.05em;} html.ui-uj .rq4dt b{font-size:22px;font-weight:900;line-height:1;}
+html.ui-uj .rq4sum > div:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+html.ui-uj .rq4sum > div:nth-child(2) b{font-size:15px;font-weight:800;color:#fff;} html.ui-uj .rq4sum small{font-size:12.5px;color:#cfc6b4;}
+html.ui-uj .rq4sum em{font-style:normal;color:#f0c766;font-weight:700;}
+html.ui-uj .rq4sum > i{font-style:normal;font-size:26px;}
+html.ui-uj body #rqs{display:flex !important;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:12px;border-radius:18px !important;opacity:.45;transition:opacity .3s,transform .2s;}
+html.ui-uj body #rqs > i{display:none !important;}
+html.ui-uj body #rqs::before{content:"";width:22px;height:22px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 2 11 13'/%3E%3Cpath d='M22 2 15 22l-4-9-9-4z'/%3E%3C/svg%3E") center/contain no-repeat;}
+html.ui-uj body #rqs span{display:flex;flex-direction:column;align-items:flex-start;font-weight:800;font-size:16px;line-height:1.2;}
+html.ui-uj body #rqs span small{font-size:11.5px;font-weight:600;opacity:.75;}
+html.ui-uj body #rqs.rdy{opacity:1;animation:rq4go 2.2s ease-in-out infinite;}
+html.ui-uj body #rqs:active{transform:scale(.97);}
+@keyframes rq4go{50%{box-shadow:0 0 0 7px rgba(251,172,1,.14),0 12px 30px -10px rgba(251,172,1,.7);}}
+/* elküldött kérések */
+html.ui-uj body .rq-li{display:flex !important;align-items:center;gap:10px;padding:12px !important;border:1px solid rgba(240,199,102,.14);animation:h4li .5s cubic-bezier(.2,.9,.25,1) both;}
+html.ui-uj body .rq-li span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+html.ui-uj body .rq-li span b{color:#fff;font-weight:800;}
+html.ui-uj body .rq-li button{flex:none;padding:8px 12px;border-radius:99px;border:1px solid rgba(255,90,95,.45);background:rgba(255,90,95,.1);color:#ffb3b5;font-weight:700;font-size:12.5px;}
+/* siker */
+.rq4ok{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(11,9,6,.86);color:#fff;font-family:'Manrope',system-ui,sans-serif;animation:rq4f .3s ease both;}
+.rq4ok.out{animation:rq4fo .45s ease forwards;}
+@keyframes rq4f{from{opacity:0;}} @keyframes rq4fo{to{opacity:0;}}
+.rq4ok .ck{width:96px;height:96px;margin-bottom:10px;animation:rq4sel .6s cubic-bezier(.3,1.7,.5,1);}
+.rq4ok svg{width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.rq4ok circle{stroke:#34C38F;stroke-width:3;fill:rgba(52,195,143,.15);stroke-dasharray:151;stroke-dashoffset:151;animation:rq4d .6s ease .1s forwards;}
+.rq4ok path{stroke:#34C38F;stroke-width:4;stroke-dasharray:40;stroke-dashoffset:40;animation:rq4d .4s ease .55s forwards;}
+@keyframes rq4d{to{stroke-dashoffset:0;}}
+.rq4ok b{font-size:26px;font-weight:800;} .rq4ok small{color:#cfc6b4;font-size:14px;}
+.rq4ok > i{position:absolute;left:50%;top:44%;width:8px;height:12px;border-radius:2px;background:var(--c);opacity:0;animation:rq4cf 1.1s cubic-bezier(.2,.8,.3,1) .35s forwards;}
+@keyframes rq4cf{0%{opacity:1;transform:rotate(var(--a)) translateY(0);}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(200deg);}}
+@media (prefers-reduced-motion:reduce){.rq4ok > i{display:none;}}
 /* ===== v4 app (Martin, 2026-12-14, proba/dolgozoi-app3.html): Munkaasztal-stílus ===== */
 .h4,.w4c,.h4i,.spl4,.sh4bg,.aur4,.hd4{display:none;}
 html.ui-uj{--d0:.05s;}
@@ -669,10 +753,11 @@ ${dutyHtml}${hero}${h4}${w4}
 <a class="b" id="oa" href="calshow:" hidden><i>📆</i><span>Naptár app megnyitása<small>ha már feliratkoztál</small></span></a>
 <a class="b" href="${esc(o.ics)}"><i>⬇️</i><span>Csak letöltés (.ics)<small>egyszeri, nem frissül magától</small></span></a></div></section>
 <section class="pg" data-pg="r"><div class="card"><h2>🙋 Kérés a beosztáshoz</h2><div class="nt">Jelezd előre, ha valamelyik napon nem tudsz jönni, csak félnapot tudsz, vagy szabadságot kérsz. A boltban a beosztás tervezésekor látni fogják.</div>
-<label class="rq-l" for="rqd">Melyik napra?</label><input class="rq-in" type="date" id="rqd" min="${esc(today)}">
+<div class="rq4s" id="rq4s"><div data-s="1"><i>1</i><span>Nap</span></div><b></b><div data-s="2"><i>2</i><span>Mit kérsz</span></div><b></b><div data-s="3"><i>3</i><span>Küldés</span></div></div>
+<label class="rq-l" for="rqd">Melyik napra?</label><input class="rq-in" type="date" id="rqd" min="${esc(today)}"><div class="rq4c" id="rq4c"></div>
 <label class="rq-l">Mit kérsz?</label><div class="rq-t" id="rqt"><button type="button" data-t="off">❌ Egész nap nem tudok jönni</button><button type="button" data-t="free">🏖️ Szabadságot kérek</button><button type="button" data-t="am">🌅 Csak délelőtt tudok</button><button type="button" data-t="pm">🌇 Csak délután tudok</button><button type="button" data-t="want">✋ Szeretnék dolgozni</button></div>
 <label class="rq-l" for="rqw">Indok <span style="text-transform:none;letter-spacing:0;font-weight:600">(nem kötelező)</span></label><input class="rq-in" id="rqw" maxlength="160" placeholder="Pl. orvos, iskola, családi program…">
-<button class="b p" id="rqs" type="button"><i>📨</i><span>Kérés elküldése<small>a bolt Munkaasztalában megjelenik</small></span></button><div class="st" id="rqo"></div></div>
+<div class="rq4sum" id="rq4sum" hidden></div><button class="b p" id="rqs" type="button"><i>📨</i><span>Kérés elküldése<small>a bolt Munkaasztalában megjelenik</small></span></button><div class="st" id="rqo"></div></div>
 <div class="card"><h2>Elküldött kéréseid</h2><div id="rql"></div></div></section>
 <div class="f">FirstPhone Munkaasztal</div></div>
 <div class="sh4bg" id="sh4bg"></div><nav class="tb" id="tb"><button type="button" class="on" data-to="m"><i>📅</i>Műszakok</button><button type="button" data-to="n"><i>🔔</i>Értesítés<span class="dot" id="tbd" hidden></span></button><button type="button" data-to="c"><i>🗓️</i>Naptárba</button><button type="button" data-to="r"><i>🙋</i>Kérés</button></nav>
@@ -691,6 +776,31 @@ ${dutyHtml}${hero}${h4}${w4}
     send({d:d,t:t,why:document.getElementById('rqw').value}).then(function(){ out.className='st ok'; out.textContent='✓ Elküldve — a boltban látják a beosztás tervezésekor.'; document.getElementById('rqw').value=''; }).catch(function(x){ out.className='st err'; out.textContent='Nem sikerült: '+x.message; }).then(function(){ sb.disabled=false; }); };
   lst.addEventListener('click',function(ev){ var b=ev.target.closest('[data-del]'); if(!b) return; b.disabled=true; send({del:b.dataset.del}).catch(function(x){ b.disabled=false; out.className='st err'; out.textContent='Nem sikerült: '+x.message; }); });
   draw();
+  /* v4 (Martin, 2026-12-14): naptáras napválasztó, lépéssor, összegzés, siker-animáció — csak az új kinézetben */
+  var R=document.documentElement; if(!R.classList.contains('ui-uj')) return;
+  var W=${JSON.stringify(all.map(x => [x[0], x[3], x[5] ? 1 : 0])).replace(/</g, "\\u003c")}, WD={}; W.forEach(function(x){ WD[x[0]]=x; });
+  var dIn=document.getElementById('rqd'), cal=document.getElementById('rq4c'), sum=document.getElementById('rq4sum'), st=document.getElementById('rq4s'), MN=['Január','Február','Március','Április','Május','Június','Július','Augusztus','Szeptember','Október','November','December'];
+  var t0=dIn.min.split('-').map(Number), cy=t0[0], cm=t0[1]-1, pad=function(n){ return (n<10?'0':'')+n; };
+  function cdraw(anim){ var first=new Date(cy,cm,1), off=(first.getDay()+6)%7, days=new Date(cy,cm+1,0).getDate(), h='', canPrev=(cy>t0[0]||cm>t0[1]-1);
+    h+='<div class="rq4h"><button type="button" data-cm="-1"'+(canPrev?'':' disabled')+'>‹</button><b>'+MN[cm]+' '+cy+'</b><button type="button" data-cm="1">›</button></div><div class="rq4w"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div><div class="rq4g'+(anim?' an':'')+'">';
+    for(var i=0;i<off;i++) h+='<i></i>';
+    for(var d=1;d<=days;d++){ var k=cy+'-'+pad(cm+1)+'-'+pad(d), x=WD[k], c=(k<dIn.min?'pa ':'')+(x?(x[2]?'aw ':x[1]==='am'||x[1]==='pm'?'hf ':'w '):'')+(k===dIn.min?'t ':'')+(k===dIn.value?'sel ':'');
+      h+='<button type="button" data-d="'+k+'" class="'+c+'" style="--j:'+(d%14)+'"'+(k<dIn.min?' disabled':'')+'>'+d+'</button>'; }
+    cal.innerHTML=h+'</div><div class="rq4lg"><span><i class="w"></i>munkanapod</span><span><i class="hf"></i>fél nap</span><span><i class="aw"></i>helyettesítés</span></div>'; }
+  cal.addEventListener('click',function(ev){ var n=ev.target.closest('[data-cm]'); if(n){ cm+= +n.dataset.cm; if(cm<0){cm=11;cy--;} if(cm>11){cm=0;cy++;} cdraw(true); return; }
+    var b=ev.target.closest('[data-d]'); if(!b||b.disabled) return; dIn.value=b.dataset.d; cdraw(false); upd(); if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){} });
+  rqt.addEventListener('click',function(){ setTimeout(upd,0); if(navigator.vibrate) try{ navigator.vibrate(8); }catch(e){} });
+  function upd(){ var d=dIn.value, ok1=!!d, ok2=!!t;
+    st.querySelector('[data-s="1"]').className=ok1?'ok':'on'; st.querySelector('[data-s="2"]').className=ok2?'ok':(ok1?'on':''); st.querySelector('[data-s="3"]').className=(ok1&&ok2)?'on':'';
+    st.style.setProperty('--p',(ok1?1:0)+(ok2?1:0));
+    if(ok1&&ok2){ var x=WD[d]; sum.hidden=false; sum.innerHTML='<div class="rq4dt"><small>'+MN[+d.slice(5,7)-1].slice(0,3).toUpperCase()+'</small><b>'+(+d.slice(8))+'</b></div><div><b>'+e(T[t].replace(/^\\S+\\s/,''))+'</b><small>'+e(dl(d))+(x?' · <em>beosztva vagy erre a napra</em>':'')+'</small></div><i>'+e(T[t].split(' ')[0])+'</i>'; sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop'); sb.classList.add('rdy'); }
+    else { sum.hidden=true; sb.classList.remove('rdy'); } }
+  function boom(){ var f=document.createElement('div'); f.className='rq4ok'; var s='<div class="ck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg></div><b>Elküldve!</b><small>A boltban látják a beosztás tervezésekor.</small>';
+    for(var i=0;i<18;i++) s+='<i style="--a:'+(i*20)+'deg;--c:'+['#FBAC01','#34C38F','#5B9CF5','#FF5A5F','#fff','#9B7CFF'][i%6]+';--r:'+(90+(i%3)*30)+'px"></i>';
+    f.innerHTML=s; document.body.appendChild(f); setTimeout(function(){ f.classList.add('out'); },1700); setTimeout(function(){ f.remove(); },2200); }
+  var mo=new MutationObserver(function(){ if(out.classList.contains('ok')){ boom(); t=''; Array.prototype.forEach.call(rqt.querySelectorAll('button'),function(x){ x.classList.remove('on'); }); dIn.value=''; cdraw(false); upd(); } });
+  mo.observe(out,{attributes:true,attributeFilter:['class']});
+  cdraw(true); upd();
 })();
 </script>
 <script>
