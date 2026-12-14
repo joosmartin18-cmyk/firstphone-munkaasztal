@@ -170,11 +170,39 @@ Object.keys(F).forEach(k=>vb.insertAdjacentHTML("beforeend",`<button data-v="${k
 vb.insertAdjacentHTML("beforeend",`<b>NEM TELJES</b>`);
 Object.keys(K).forEach(k=>vb.insertAdjacentHTML("beforeend",`<button data-v="${k}">${k.slice(1)}</button>`));
 vb.insertAdjacentHTML("beforeend",`<button class="play" id="show">▶ Újra + hang</button>`);
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const t0=c.currentTime+.05;[[659.25,0],[523.25,.42],[659.25,1.25],[523.25,1.67]].forEach(([f,t])=>{[1,2.01,3.02].forEach((h,k)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*h;const v=[.22,.06,.025][k];g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+t+1.1);o.connect(g).connect(c.destination);o.start(t0+t);o.stop(t0+t+1.15)})})}catch(e){}}
+let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+const M=document.createElement("i");let MV=1;
+function tn(f,t,d,o={}){const c=ac(),T=c.currentTime+.04+t,os=c.createOscillator(),g=c.createGain();os.type=o.w||"sine";os.frequency.setValueAtTime(f,T);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,T+(o.sd||d));if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=o.vib;lg.gain.value=f*.03;l.connect(lg).connect(os.frequency);l.start(T);l.stop(T+d+.05)}const v=(o.v||.2)*MV;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(v,T+(o.a||.008));g.gain.exponentialRampToValueAtTime(.0001,T+d);os.connect(g).connect(c.destination);os.start(T);os.stop(T+d+.05)}
+function bell(f,t,d=1.2,v=.2){[[1,1],[2.01,.35],[3.03,.15],[4.2,.08]].forEach(([h,a])=>tn(f*h,t,d*(1.1-h*.12),{v:v*a}))}
+function nz(t,d,o={}){const c=ac(),T=c.currentTime+.04+t,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;const fl=c.createBiquadFilter();fl.type=o.ty||"bandpass";fl.Q.value=o.q||1.2;fl.frequency.setValueAtTime(o.f||800,T);if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,T+d);const g=c.createGain(),v=(o.v||.25)*MV;g.gain.setValueAtTime(.0001,T);g.gain.exponentialRampToValueAtTime(v,T+(o.a||d*.3));g.gain.exponentialRampToValueAtTime(.0001,T+d);s.connect(fl).connect(g).connect(c.destination);s.start(T);s.stop(T+d+.05)}
+const C4=261.63,N=s=>C4*Math.pow(2,s/12);
+const SND={
+F1:[" szonár-pittyenés (mint a radar)",()=>{[0,.9,1.8].forEach(t=>{tn(1250,t,1.1,{v:.22});tn(1250,t+.28,.8,{v:.06})})}],
+F2:[" felfelé futó dallam, kétszer",()=>{[0,.7].forEach(b=>[0,4,7,12,16].forEach((s,i)=>tn(N(s+12),b+i*.09,.45,{w:"triangle",v:.18})))}],
+F3:[" bolti vonalkód-olvasó „bip-bip”",()=>{[0,.22,.7,.92].forEach(t=>tn(1850,t,.11,{w:"square",v:.09,a:.003}));bell(N(28),1.35,.9,.16)}],
+F4:[" dobozok puffanása + csengő",()=>{[0,.15,.3,.45].forEach(t=>{tn(150,t,.25,{to:55,v:.38});nz(t,.08,{f:300,v:.12,a:.005})});bell(N(19),.75,1.3,.2)}],
+F5:[" lüktető, hullámzó hang",()=>{[0,.85,1.7].forEach(t=>{tn(330,t,.8,{to:660,sd:.6,v:.16,a:.15,vib:7});tn(495,t,.8,{to:990,sd:.6,v:.08,a:.15})})}],
+F6:[" betűnként egy koppanás + nagy gong",()=>{[0,2,4,5,7,9].forEach((s,i)=>tn(N(s+12),i*.09,.18,{w:"triangle",v:.2,a:.003}));tn(98,.62,1.6,{v:.35});bell(N(12),.62,1.6,.18)}],
+F7:[" három pipa-kattanás + „kész” ding",()=>{[0,.3,.6].forEach((t,i)=>{tn(2400,t,.05,{w:"square",v:.06,a:.002});tn(N(19+i*2),t+.03,.25,{v:.15})});bell(N(24),1,1.2,.2)}],
+F8:[" csillogó, felfelé szaladó hangok",()=>{for(let i=0;i<16;i++)tn(N(14+i*1.5),i*.055,.6,{v:.07});bell(N(31),.95,1.4,.12)}],
+F9:[" tik-tak, majd ébresztőóra csörgés",()=>{[0,.4,.8,1.2].forEach((t,i)=>tn(i%2?900:1300,t,.06,{w:"square",v:.16,a:.002}));for(let i=0;i<16;i++)tn(i%2?2093:1760,1.6+i*.06,.07,{w:"square",v:.15,a:.002})}],
+F10:[" suhogás (ajtónyílás) + harsona-fanfár",()=>{nz(0,.9,{f:300,to:3000,v:.4,a:.4});[[7,0],[12,.16],[16,.32],[19,.48],[19,.62]].forEach(([s,t],i)=>{tn(N(s),.95+t,i==4?.9:.2,{w:"sawtooth",v:.14,a:.01});tn(N(s-12),.95+t,i==4?.9:.2,{w:"triangle",v:.14,a:.01})})}],
+K1:[" lágy, háromhangú telefonos értesítés",()=>{[[19,0],[24,.13],[28,.26]].forEach(([s,t])=>bell(N(s),t,.9,.15))}],
+K2:[" felfelé „szuúúp” csúszás",()=>{tn(380,0,.5,{to:1100,v:.18,w:"triangle"});tn(570,.02,.5,{to:1650,v:.06})}],
+K3:[" magas „ding-ding”",()=>{bell(N(31),0,.8,.18);bell(N(36),.22,1.1,.18)}],
+K4:[" kopogás az ajtón (kop-kop)",()=>{nz(0,.35,{f:500,to:1800,v:.12,a:.15});[.45,.62].forEach(t=>{tn(220,t,.12,{to:120,v:.4,a:.002});nz(t,.05,{f:1500,v:.15,a:.002})})}],
+K5:[" rugós „boing” háromszor",()=>{[0,.35,.7].forEach((t,i)=>tn(200+i*60,t,.32,{to:700+i*80,sd:.12,v:.2,vib:18}))}],
+K6:[" papírcsapás + pukkanás",()=>{nz(0,.12,{f:2500,ty:"highpass",v:.35,a:.004});tn(900,.14,.12,{to:300,v:.22,a:.003});tn(1400,.3,.15,{v:.12})}],
+K7:[" lüktető „bip” jelzés (mint egy monitor)",()=>{[0,.5,1].forEach(t=>{tn(988,t,.16,{v:.18,a:.004});tn(988,t+.18,.12,{v:.12,a:.004})})}],
+K8:[" buborék-pattogás",()=>{[0,.12,.24,.36,.5].forEach((t,i)=>tn(500+i*140,t,.12,{to:1400+i*200,sd:.06,v:.18,a:.003}))}],
+K9:[" fényes, akkordos csilingelés",()=>{[0,4,7,12].forEach((s,i)=>bell(N(s+19),i*.07,1.5,.13))}],
+K10:[" híradó-dallam (ta-da-da-DAMM)",()=>{[[12,0,.14],[12,.16,.14],[16,.32,.14],[19,.48,.7]].forEach(([s,t,d])=>{tn(N(s),t,d,{w:"square",v:.12,a:.005});tn(N(s-12),t,d,{w:"triangle",v:.2,a:.005})})}]};
+function beep(){try{SND[cur][1]()}catch(e){}}
+
 let cur="F1";const L=document.getElementById("L"),cap=document.getElementById("cap");
 function show(){L.innerHTML=ALL[cur][2]();}
-function set(k){cur=k;document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==k));cap.innerHTML=`<b>${k[0]=="F"?"Teljes képernyő":"Nem teljes"} ${k.slice(1)}. ${ALL[k][0]}</b> — ${ALL[k][1]}`;history.replaceState(0,"","#"+k);show();}
-vb.onclick=e=>{const b=e.target.closest("[data-v]");if(b)set(b.dataset.v);if(e.target.id=="show"){show();beep()}};
+function set(k){cur=k;document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==k));cap.innerHTML=`<b>${k[0]=="F"?"Teljes képernyő":"Nem teljes"} ${k.slice(1)}. ${ALL[k][0]}</b> — ${ALL[k][1]} &nbsp;🔊 <span style="color:#f0c766">Hang:${SND[k][0]}</span>`;history.replaceState(0,"","#"+k);show();}
+vb.onclick=e=>{const b=e.target.closest("[data-v]");if(b){set(b.dataset.v);beep()}if(e.target.id=="show"){show();beep()}};
 L.onclick=e=>{if(e.target.closest("[data-ok]")){L.innerHTML="";cap.innerHTML="<b style='color:#22c55e'>▶ Megnyílik a Leltár</b> — ha ott elkészül, ma már nem jelez többet. (▶ Újra: felső zöld gomb)";}else if(e.target.closest("[data-later]")){L.innerHTML="";cap.innerHTML="Később → a következő időpontban újra szól.";}};
 const h=location.hash.slice(1);set(ALL[h]?h:"F1");
 </script></body></html>
