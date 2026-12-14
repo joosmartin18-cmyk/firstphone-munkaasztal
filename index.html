@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-231116";</script>
+<script>window.FP_BUILD="20261214-233053";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -70780,9 +70780,17 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   function markSeen(){ const mx = items.reduce((a, x)=> Math.max(a, x.at || 0), 0); try{ localStorage.setItem(SEEN, String(mx)); }catch(e){} badge(); }
   function open(cam){
     if(panel){ if(cam) camGo(); return; }
-    panel = document.createElement("div"); panel.className = "sc-back" + (SOLO ? " solo" : ""); panel.id = "scPanel";
+    panel = document.createElement("div"); panel.className = "sc-back" + (SOLO ? " solo" : " fv1"); panel.id = "scPanel";
     const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
-    panel.innerHTML = `<div class="sc-c" role="dialog" aria-label="Fotók és dokumentumok"><div class="sc-h"><span class="ic">📷</span><div><b>${SOLO ? "Fotózás — " + E(shopNm()) : "Fotók és dokumentumok"}</b><small>Lefotózod → a bolt minden gépén azonnal megjelenik</small></div>${SOLO ? (window.fpScanLogout ? `<button type="button" class="sc-x sc-out" title="Kilépés — másik bolt">⎋ Kilépés</button>` : "") : `<button type="button" class="sc-x" title="Bezárás (Esc)">✕</button>`}</div>
+    /* Martin (2026-12-14): fotózni már csak a dolgozói appból lehet → 1-es elrendezés: balra nagy képek, jobbra app-kártya + éjféli törlés */
+    if(!SOLO) panel.innerHTML = `<div class="sc-c" role="dialog" aria-label="Fotók és dokumentumok"><div class="sc-h"><span class="ic">📷</span><div><b>Fotók és dokumentumok</b><small>Amit a dolgozók az appból fotóznak — itt azonnal megjelenik</small></div><span class="sc-cnt"></span><button type="button" class="sc-x" title="Bezárás (Esc)">✕</button></div>
+      <div class="fv1-hint"><i>📱</i><span>Fotózás: <b>dolgozói app</b> → fent a <b>📷</b> ikon · <em class="fv1-dl2"></em></span></div>
+      <div class="sc-drop" hidden>Engedd el — feltöltöm</div>
+      <div class="sc-tools"><input type="search" class="sc-q" placeholder="🔎 Keresés: név, dolgozó, szöveg…" value="${E(q)}" autocomplete="off"><div class="sc-flt">${[["all","Mind"],["img","Kép"],["doc","Dokumentum"],["pdf","PDF"]].map(([k, t])=> `<button type="button" data-f="${k}" class="${fk === k ? "on" : ""}">${t}</button>`).join("")}</div><label class="fv1-up" title="Fájl feltöltése erről a gépről (pl. CamScanner PDF)"><input type="file" accept="image/*,application/pdf,.pdf,.heic,.heif" multiple hidden data-in="up">📂 Fájl a gépről</label></div>
+      <div class="sc-grid"></div>
+      <div class="fv1-s"><div class="fv1-card ap"><h3>📱 Fotózni a dolgozói appból tudsz</h3><div class="fv1-ph" aria-hidden="true"><div class="tp"><i class="c"></i><i></i><i></i></div><div class="k"></div><div class="k"></div></div><p>Nyisd meg a telefonon a <b>FirstPhone dolgozói appot</b>, és koppints fent a <b class="y">📷 ikonra</b>. Amit ott fotózol, itt <b>azonnal</b> megjelenik — élesen, feljavítva.</p></div>
+        <div class="fv1-card del"><h3>🕛 Éjfélkor minden törlődik</h3><p>Ami kell, még ma töltsd le (⬇) vagy csatold (pl. a Leltárhoz).</p><div class="fv1-bar"><i></i></div><p class="sc-dl"></p></div></div></div>`;
+    else panel.innerHTML = `<div class="sc-c" role="dialog" aria-label="Fotók és dokumentumok"><div class="sc-h"><span class="ic">📷</span><div><b>${SOLO ? "Fotózás — " + E(shopNm()) : "Fotók és dokumentumok"}</b><small>Lefotózod → a bolt minden gépén azonnal megjelenik</small></div>${SOLO ? (window.fpScanLogout ? `<button type="button" class="sc-x sc-out" title="Kilépés — másik bolt">⎋ Kilépés</button>` : "") : `<button type="button" class="sc-x" title="Bezárás (Esc)">✕</button>`}</div>
       <div class="sc-del"><i>🕛</i><span><b>A nap végén minden fotó és dokumentum törlődik</b><small>éjfélkor magától — ami kell, még ma mentsd le (⬇) vagy csatold (pl. a Leltárhoz)</small></span><em class="sc-dl"></em></div>
       <div class="sc-top"><label class="sc-big cam"><input type="file" accept="image/*" capture="environment" hidden data-in="cam"><i>📄</i><span><b>Dokumentum fotózása</b><em class="sc-sh">Dokumentum</em><small>felismeri, kiegyenesíti, feljavítja · 🤖 szöveg · több oldal · PDF</small></span></label>
         <label class="sc-big img"><input type="file" accept="image/*" capture="environment" multiple hidden data-in="pic"><i>🖼️</i><span><b>Kép fotózása</b><em class="sc-sh">Kép</em><small>sima fotó — pl. a leltárhoz · többet is választhatsz</small></span></label>
@@ -70793,7 +70801,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       <div class="sc-grid"></div></div>`;
     document.body.appendChild(panel);
     panel.querySelectorAll("[data-in]").forEach(i=> i.onchange = ()=>{ const f = Array.from(i.files || []), k = i.dataset.in; i.value = ""; if(f.length) upload(f, k === "cam" ? "doc" : k === "pic" ? "img" : (upDoc() ? "doc" : "img")); });
-    panel.querySelector("[data-upd]").onchange = e=>{ try{ localStorage.setItem("fp_scan_updoc", e.target.checked ? "1" : ""); }catch(_){} const em = panel.querySelector(".sc-upm"); if(em) em.textContent = e.target.checked ? "· 📄 javítva" : ""; };
+    if(panel.querySelector("[data-upd]")) panel.querySelector("[data-upd]").onchange = e=>{ try{ localStorage.setItem("fp_scan_updoc", e.target.checked ? "1" : ""); }catch(_){} const em = panel.querySelector(".sc-upm"); if(em) em.textContent = e.target.checked ? "· 📄 javítva" : ""; };
     const qi = panel.querySelector(".sc-q"); qi.oninput = ()=>{ q = qi.value; draw(); };
     panel.addEventListener("click", e=>{ if(SOLO && e.target.closest(".sc-out")){ try{ window.fpScanLogout && fpScanLogout(); }catch(_){} return; } if((e.target === panel && !SOLO) || e.target.closest(".sc-x")){ shut(); return; } const fb = e.target.closest("[data-f]"); if(fb){ fk = fb.dataset.f; panel.querySelectorAll("[data-f]").forEach(x=> x.classList.toggle("on", x === fb)); draw(); return; } const c = e.target.closest("[data-id]"); if(c){ const it = items.find(x=> x.id === c.dataset.id); if(it) view(it); } });
     ["dragover","dragenter"].forEach(t=> panel.addEventListener(t, e=>{ e.preventDefault(); panel.querySelector(".sc-drop").hidden = false; }));
@@ -70811,10 +70819,12 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     panel.querySelector(".sc-cnt").textContent = `${items.length} db`;
     const now = Date.now();
     { const dl = panel.querySelector(".sc-dl"), mid = new Date(); mid.setHours(24, 0, 0, 0); const left = Math.max(0, mid - now), h = Math.floor(left / 36e5), mi = Math.floor(left % 36e5 / 6e4);
-      if(dl) dl.textContent = items.length ? `még ${h ? h + " óra " : ""}${mi} perc · ${items.length} db` : `még ${h ? h + " óra " : ""}${mi} perc`; }
+      if(dl) dl.textContent = items.length ? `még ${h ? h + " óra " : ""}${mi} perc · ${items.length} db` : `még ${h ? h + " óra " : ""}${mi} perc`;
+      const br = panel.querySelector(".fv1-bar > i"); if(br) br.style.width = Math.max(3, Math.min(100, 100 - left / 864000)) + "%";
+      const d2 = panel.querySelector(".fv1-dl2"); if(d2) d2.textContent = `🕛 éjfélkor törlődik (még ${h ? h + " ó " : ""}${mi} p)`; }
     g.innerHTML = ups.map(u=> `<div class="sc-it up"><div class="sc-tt"><span class="sp"></span></div><b>${E(u.name)}</b><small>feltöltés… ${Math.round(u.p * 100)}%</small><i class="pb" style="width:${Math.round(u.p * 100)}%"></i></div>`).join("")
       + L.map(x=> `<button type="button" class="sc-it${now - x.at < 15000 && x.dev !== dev() ? " nw" : ""}" data-id="${E(x.id)}"><div class="sc-tt">${x.th ? `<img src="${x.th}" alt="" loading="lazy">` : `<span class="ic">${x.kind === "pdf" ? "📄" : "🖼️"}</span>`}${x.kind === "pdf" ? `<em>PDF</em>` : x.kind === "doc" ? `<em class="dc">📄 ${fmtL(x.fmt)}${x.np > 1 ? " · " + x.np + " old." : ""}</em>` : ""}${x.txt ? `<em class="tx" title="Az AI kiolvasta a szövegét">📝</em>` : aiRunning(x) ? `<em class="tx run" title="Az AI olvassa…">🤖</em>` : ""}</div><b>${E(x.name)}</b><small>${when(x.at)}${x.by ? " · " + E(x.by) : ""}</small><span class="sc-ttl">🕛 ma éjfélkor törlődik</span></button>`).join("")
-      || (ups.length ? "" : `<div class="sc-empty"><span>📷</span><b>Még nincs fotó</b><small>${document.documentElement.classList.contains("m-app") ? "Nyomd meg lent a 📄 gombot, és fotózd le a papírt — itt és a bolt minden gépén azonnal megjelenik." : "Fotózz a telefonnal (📷 Fotózás most), vagy tölts fel egy CamScanner PDF-et — itt és a bolt minden gépén azonnal megjelenik."}</small></div>`);
+      || (ups.length ? "" : `<div class="sc-empty"><span>📷</span><b>Még nincs fotó</b><small>${document.documentElement.classList.contains("m-app") && SOLO ? "Nyomd meg lent a 📄 gombot, és fotózd le a papírt — itt és a bolt minden gépén azonnal megjelenik." : (SOLO ? "Fotózz a telefonnal (📷 Fotózás most), vagy tölts fel egy CamScanner PDF-et — itt és a bolt minden gépén azonnal megjelenik." : "Fotózz a dolgozói appból (fent a 📷 ikon) — itt és a bolt minden gépén azonnal megjelenik.")}</small></div>`);
   }
   /* 📱 QR-kód a telefonhoz: a könnyű FirstPhone Fotó app (/scan/) + egy 15 percig érvényes belépő kód → a telefonon nem kell jelszó */
   let qrC = null, qrT = null, qrBusy = false;
@@ -70886,6 +70896,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     if(/#scan\b/.test(location.hash)){ try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){} setTimeout(()=> open(true), 600); }
   };
   window.fpScanOpen = open;
+  window.__fpScanDemo = L=>{ items = L || []; open(); draw(); };   /* csak próbához (tools/shot.js) */
   /* 🖼️ választás a Fotókból (pl. a Leltárhoz): bejelölöd, melyik képek kellenek → File-ként visszaadja */
   window.fpScanPick = function(opt){
     opt = opt || {}; if(!col){ note("⚠ A Fotókhoz bolti belépés kell."); return; }
@@ -79749,6 +79760,81 @@ html body #fpdN .pp4h{font-size:12px;opacity:.6}
 html body #fpdN .pp4i{margin:8px 2px 0;font-size:12px;opacity:.7}
 body[data-theme="light"] #fpdN .pp4r input[type=time]{background:#fff;color:#111;color-scheme:light}
 @media(max-width:600px){html body #fpdN .pp4h{display:none}}
+</style>
+
+<style id="fv1Css">
+/* Fotók és dokumentumok — 1-es elrendezés (Martin, 2026-12-14): mindkét kinézet, telefon is */
+html body #scPanel#scPanel.fv1 > .sc-c{ width:min(1240px,calc(100vw - 40px)) !important; max-width:none !important; height:min(860px,calc(100vh - 40px)) !important; max-height:none !important; padding:0 !important;
+  display:grid !important; grid-template-columns:minmax(0,1fr) 300px !important; grid-template-rows:auto auto minmax(0,1fr) !important; grid-template-areas:"h h" "t s" "g s" !important; gap:0 !important; overflow:hidden !important;
+  border-radius:24px !important; border:1px solid rgba(255,255,255,.08) !important; background:#16140f !important; color:#eceae4 !important; font-family:'Manrope','Inter',system-ui,sans-serif !important; }
+html body #scPanel#scPanel.fv1 .sc-h{ grid-area:h; display:flex !important; align-items:center; gap:14px !important; margin:0 !important; padding:16px 20px !important; border-bottom:1px solid rgba(255,255,255,.07) !important; background:none !important; }
+html body #scPanel#scPanel.fv1 .sc-h .ic{ width:46px !important; height:46px !important; flex:none; border-radius:14px !important; display:grid !important; place-items:center; font-size:22px !important; background:linear-gradient(135deg,#FBAC01,#e9a000) !important; border:0 !important; box-shadow:0 8px 22px -10px rgba(251,172,1,.8); }
+html body #scPanel#scPanel.fv1 .sc-h > div{ flex:1; min-width:0; }
+html body #scPanel#scPanel.fv1 .sc-h b{ display:block; font:800 21px/1.15 'Manrope',sans-serif !important; color:#fff !important; letter-spacing:-.01em; }
+html body #scPanel#scPanel.fv1 .sc-h small{ display:block; margin-top:2px; font-size:13px !important; color:#a8a296 !important; }
+html body #scPanel#scPanel.fv1 .sc-cnt{ flex:none; padding:6px 12px !important; border-radius:999px !important; background:rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.1) !important; font:800 12px 'Manrope',sans-serif !important; color:#d8d3c8 !important; }
+html body #scPanel#scPanel.fv1 .sc-x{ flex:none; width:40px !important; height:40px !important; border-radius:12px !important; border:1px solid rgba(255,255,255,.12) !important; background:rgba(255,255,255,.05) !important; color:#eee !important; font-size:15px !important; cursor:pointer; }
+html body #scPanel#scPanel.fv1 .sc-tools{ grid-area:t; display:flex !important; flex-wrap:wrap !important; align-items:center; gap:8px !important; margin:0 !important; padding:12px 20px !important; border:0 !important; background:none !important; }
+html body #scPanel#scPanel.fv1 .sc-q{ flex:1; min-width:170px; max-width:380px; height:40px !important; padding:0 14px !important; border-radius:12px !important; border:1px solid rgba(255,255,255,.1) !important; background:#0c0b09 !important; color:#eee !important; font:500 14px 'Manrope',sans-serif !important; }
+html body #scPanel#scPanel.fv1 .sc-flt{ display:flex !important; gap:2px !important; padding:3px !important; border-radius:12px !important; background:#0c0b09 !important; border:1px solid rgba(255,255,255,.08) !important; }
+html body #scPanel#scPanel.fv1 .sc-flt button{ border:0 !important; border-radius:9px !important; padding:7px 12px !important; background:none !important; box-shadow:none !important; color:#bbb !important; font:600 13px 'Manrope',sans-serif !important; cursor:pointer; }
+html body #scPanel#scPanel.fv1 .sc-flt button.on{ background:#FBAC01 !important; color:#111 !important; }
+html body #scPanel#scPanel.fv1 .fv1-up{ margin-left:auto; display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 14px; border-radius:99px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#d8d3c8; font:700 12.5px 'Manrope',sans-serif; cursor:pointer; white-space:nowrap; }
+html body #scPanel#scPanel.fv1 .fv1-up:hover{ border-color:rgba(251,172,1,.6); color:#fff; }
+html body #scPanel#scPanel.fv1 .sc-grid{ grid-area:g; margin:0 !important; padding:4px 20px 20px !important; min-height:0 !important; overflow:auto !important; display:grid !important; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)) !important; grid-auto-rows:max-content !important; grid-template-rows:none !important; gap:14px !important; align-content:start; }
+html body #scPanel#scPanel.fv1 .sc-it{ display:flex !important; flex-direction:column; gap:0 !important; padding:0 !important; border-radius:16px !important; border:1px solid rgba(255,255,255,.08) !important; background:#1f1c16 !important; box-shadow:none !important; overflow:hidden; text-align:left; }
+html body #scPanel#scPanel.fv1 .sc-it:hover{ transform:translateY(-2px); border-color:rgba(251,172,1,.55) !important; }
+html body #scPanel#scPanel.fv1 .sc-it.nw{ border-color:#FBAC01 !important; box-shadow:0 0 0 3px rgba(251,172,1,.25) !important; }
+html body #scPanel#scPanel.fv1 .sc-it{ height:auto !important; min-height:max-content !important; max-height:none !important; overflow:clip !important; }
+html body #scPanel#scPanel.fv1 .sc-it .sc-tt{ flex:none !important; height:auto !important; aspect-ratio:4/3; border-radius:0 !important; background:#0e0d0a !important; }
+/* a kép egészben látszik (nem vágja le a papír szélét) */
+html body #scPanel#scPanel.fv1 .sc-it .sc-tt img{ width:100%; height:100%; object-fit:contain !important; image-rendering:auto; }
+html body #scPanel#scPanel.fv1 .sc-it > b{ display:block; margin:10px 12px 0 !important; font:800 14px/1.3 'Manrope',sans-serif !important; color:#fff !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #scPanel#scPanel.fv1 .sc-it > small{ display:block; margin:3px 12px 0 !important; font-size:12px !important; color:#a8a296 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html body #scPanel#scPanel.fv1 .sc-it .sc-ttl{ display:none !important; }
+html body #scPanel#scPanel.fv1 .sc-it > small:last-of-type{ margin-bottom:12px !important; }
+html body #scPanel#scPanel.fv1 .sc-it.up{ padding-bottom:12px !important; }
+html body #scPanel#scPanel.fv1 .sc-empty{ grid-column:1/-1; display:flex !important; flex-direction:column; align-items:center; gap:6px; padding:50px 20px !important; text-align:center; border-radius:20px !important; border:1.5px dashed rgba(255,255,255,.14) !important; background:none !important; }
+html body #scPanel#scPanel.fv1 .sc-empty b{ color:#fff !important; }
+html body #scPanel#scPanel.fv1 .sc-empty small{ color:#a8a296 !important; max-width:420px; }
+html body #scPanel#scPanel.fv1 .fv1-s{ grid-area:s; min-height:0; overflow:auto; padding:12px 18px 18px 0; display:flex; flex-direction:column; gap:14px; }
+html body #scPanel#scPanel.fv1 .fv1-card{ background:#1f1c16; border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:16px; animation:fv1In .4s ease both; }
+html body #scPanel#scPanel.fv1 .fv1-card.del{ border-color:rgba(239,90,90,.3); animation-delay:.08s; }
+html body #scPanel#scPanel.fv1 .fv1-card h3{ margin:0 0 8px; font:800 15px/1.3 'Manrope',sans-serif; color:#fff; }
+html body #scPanel#scPanel.fv1 .fv1-card p{ margin:0; font-size:13px; line-height:1.5; color:#a8a296; } html body #scPanel#scPanel.fv1 .fv1-card p b{ color:#fff; } html body #scPanel#scPanel.fv1 .fv1-card p b.y{ color:#f0c766; }
+html body #scPanel#scPanel.fv1 .fv1-card .sc-dl{ display:block !important; margin-top:8px !important; padding:0 !important; background:none !important; font:800 13px 'Manrope',sans-serif !important; color:#ffb0b0 !important; }
+html body #scPanel#scPanel.fv1 .fv1-bar{ height:6px; border-radius:9px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:12px; } html body #scPanel#scPanel.fv1 .fv1-bar i{ display:block; height:100%; width:3%; background:linear-gradient(90deg,#ef5a5a,#ff8a5c); transition:width .6s; }
+html body #scPanel#scPanel.fv1 .fv1-ph{ width:112px; margin:4px auto 12px; aspect-ratio:9/17; border-radius:22px; border:3px solid #3a342a; background:#0c0b09; overflow:hidden; }
+html body #scPanel#scPanel.fv1 .fv1-ph .tp{ display:flex; justify-content:flex-end; gap:5px; padding:12px 9px; } html body #scPanel#scPanel.fv1 .fv1-ph .tp i{ width:19px; height:19px; border-radius:50%; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.04); }
+html body #scPanel#scPanel.fv1 .fv1-ph .tp i.c{ border-color:#FBAC01; background:rgba(251,172,1,.25); animation:fv1Pu 1.6s ease-in-out infinite; }
+html body #scPanel#scPanel.fv1 .fv1-ph .k{ margin:6px 9px; height:42px; border-radius:10px; background:#1d1a14; } html body #scPanel#scPanel.fv1 .fv1-ph .k + .k{ height:24px; }
+html body #scPanel#scPanel.fv1 .fv1-hint{ display:none; }
+@keyframes fv1Pu{ 50%{ box-shadow:0 0 0 6px rgba(251,172,1,.14); } }
+@keyframes fv1In{ from{ opacity:0; transform:translateY(8px); } }
+html.fp-lite body #scPanel#scPanel.fv1 .fv1-ph .tp i.c{ animation:none; }
+/* világos téma */
+html body.light-theme #scPanel#scPanel.fv1 > .sc-c{ background:#f6f3ec !important; color:#1c1b22 !important; border-color:rgba(0,0,0,.08) !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-h b, html body.light-theme #scPanel#scPanel.fv1 .sc-it > b, html body.light-theme #scPanel#scPanel.fv1 .fv1-card h3, html body.light-theme #scPanel#scPanel.fv1 .fv1-card p b, html body.light-theme #scPanel#scPanel.fv1 .sc-empty b{ color:#1c1b22 !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-it, html body.light-theme #scPanel#scPanel.fv1 .fv1-card{ background:#fff !important; border-color:rgba(0,0,0,.09) !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-q, html body.light-theme #scPanel#scPanel.fv1 .sc-flt{ background:#fff !important; color:#1c1b22 !important; border-color:rgba(0,0,0,.12) !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-flt button{ color:#555 !important; } html body.light-theme #scPanel#scPanel.fv1 .sc-flt button.on{ color:#111 !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-x, html body.light-theme #scPanel#scPanel.fv1 .fv1-up, html body.light-theme #scPanel#scPanel.fv1 .sc-cnt{ color:#333 !important; border-color:rgba(0,0,0,.14) !important; background:#fff !important; }
+html body.light-theme #scPanel#scPanel.fv1 .sc-it .sc-tt{ background:#ebe7dd !important; }
+html body.light-theme #scPanel#scPanel.fv1 .fv1-card p.sc-dl{ color:#c03537 !important; }
+/* kisebb ablak / telefon: egy oszlop, az app-kártya helyett egy sor */
+@media (max-width:900px){
+  html body #scPanel#scPanel.fv1{ padding:0 !important; }
+  html body #scPanel#scPanel.fv1 > .sc-c{ width:100% !important; height:100% !important; border-radius:0 !important; grid-template-columns:minmax(0,1fr) !important; grid-template-rows:auto auto auto minmax(0,1fr) !important; grid-template-areas:"h" "hi" "t" "g" !important; }
+  html body #scPanel#scPanel.fv1 .fv1-s{ display:none !important; }
+  html body #scPanel#scPanel.fv1 .fv1-hint{ grid-area:hi; display:flex; align-items:center; gap:10px; margin:10px 14px 0; padding:10px 12px; border-radius:14px; background:rgba(251,172,1,.1); border:1px solid rgba(251,172,1,.3); font-size:13px; color:#d8d3c8; }
+  html body #scPanel#scPanel.fv1 .fv1-hint i{ font-style:normal; font-size:20px; } html body #scPanel#scPanel.fv1 .fv1-hint b{ color:#f0c766; } html body #scPanel#scPanel.fv1 .fv1-hint em{ display:block; font-style:normal; font-size:11.5px; color:#ff9c9c; margin-top:2px; }
+  html body.light-theme #scPanel#scPanel.fv1 .fv1-hint{ color:#333; } html body.light-theme #scPanel#scPanel.fv1 .fv1-hint b{ color:#9a6a00; }
+  html body #scPanel#scPanel.fv1 .sc-tools{ padding:10px 14px !important; } html body #scPanel#scPanel.fv1 .sc-q{ max-width:none; flex:1 1 100%; }
+  html body #scPanel#scPanel.fv1 .sc-grid{ padding:4px 14px 16px !important; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; gap:10px !important; }
+  html body #scPanel#scPanel.fv1 .sc-h{ padding:12px 14px !important; } html body #scPanel#scPanel.fv1 .sc-h small{ display:none; }
+}
+@media (max-width:520px){ html body #scPanel#scPanel.fv1 .sc-grid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } html body #scPanel#scPanel.fv1 .fv1-up{ margin-left:0; } html body #scPanel#scPanel.fv1 .sc-cnt{ display:none; } }
+html.m-app body #scPanel#scPanel.fv1 .sc-grid{ padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important; }
 </style>
 </body>
 </html>

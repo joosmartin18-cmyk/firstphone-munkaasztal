@@ -777,6 +777,8 @@ html.ui-uj.sh-n body .pg.sh4[data-pg="n"],html.ui-uj.sh-c body .pg.sh4[data-pg="
 .f4i svg{width:26px;height:26px;}
 .f4b b{font-size:15px;} .f4b small{font-size:11.5px;opacity:.7;}
 .f4nm{width:100%;box-sizing:border-box;margin:0 0 10px;}
+.f4fx{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(251,172,1,.08);border:1px solid rgba(251,172,1,.25);cursor:pointer;}
+.f4fx input{width:20px;height:20px;accent-color:#FBAC01;flex:none;} .f4fx b{display:block;font-size:14px;} .f4fx small{display:block;font-size:11.5px;opacity:.75;}
 #f4l{display:flex;flex-direction:column;gap:8px;}
 .f4r{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);animation:f4in .35s ease both;}
 .f4r img,.f4r .f4p{width:46px;height:46px;flex:none;border-radius:10px;object-fit:cover;background:#2a241a;display:grid;place-items:center;font-weight:800;font-size:11px;color:#f0c766;}
@@ -822,7 +824,7 @@ ${dutyHtml}${hero}${h4}${w4}
 <section class="pg sh4" data-pg="f"><div class="hd4"></div><div class="card"><h2>📷 Fotó a boltnak</h2><div class="nt">Amit itt lefotózol vagy kiválasztasz, az a bolt Munkaasztalában a <b>Fotók és dokumentumok</b> közé kerül — máshol nem jelenik meg.</div>
 <div class="f4g"><label class="f4b"><input type="file" accept="image/*" capture="environment" id="f4cam"><span class="f4i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span><b>Fotó készítése</b><small>a telefon kamerájával</small></label>
 <label class="f4b"><input type="file" accept="image/*,application/pdf" multiple id="f4pick"><span class="f4i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></span><b>Választás</b><small>galéria vagy PDF</small></label></div>
-<input class="rq-in f4nm" id="f4nm" maxlength="80" placeholder="Megnevezés (nem kötelező) — pl. szállítólevél"><div id="f4l"></div></div></section>
+<input class="rq-in f4nm" id="f4nm" maxlength="80" placeholder="Megnevezés (nem kötelező) — pl. szállítólevél"><label class="f4fx"><input type="checkbox" id="f4fx" checked><span><b>✨ Feljavítás</b><small>világosabb, élesebb, jobban olvasható kép</small></span></label><div id="f4l"></div></div></section>
 <section class="pg" data-pg="r"><div class="card"><h2>🙋 Kérés a beosztáshoz</h2><div class="nt">Jelezd előre, ha valamelyik napon nem tudsz jönni, csak félnapot tudsz, vagy szabadságot kérsz. A boltban a beosztás tervezésekor látni fogják.</div>
 <div class="rq4s" id="rq4s"><div data-s="1"><i>1</i><span>Nap</span></div><b></b><div data-s="2"><i>2</i><span>Mit kérsz</span></div><b></b><div data-s="3"><i>3</i><span>Küldés</span></div></div>
 <label class="rq-l" for="rqd">Melyik napra?</label><input class="rq-in" type="date" id="rqd" min="${esc(today)}"><div class="rq4c" id="rq4c"></div>
@@ -1027,18 +1029,34 @@ ${dutyHtml}${hero}${h4}${w4}
 })();
 </script><script>
 (function(){
-  var D=document, cam=D.getElementById('f4cam'), pk=D.getElementById('f4pick'), box=D.getElementById('f4l'), nm=D.getElementById('f4nm'); if(!cam||!box) return;
+  var D=document, cam=D.getElementById('f4cam'), pk=D.getElementById('f4pick'), box=D.getElementById('f4l'), nm=D.getElementById('f4nm'), fx=D.getElementById('f4fx'); if(!cam||!box) return;
+  try{ if(localStorage.getItem('fp_f4fx')==='0') fx.checked=false; fx.onchange=function(){ try{ localStorage.setItem('fp_f4fx', fx.checked?'1':'0'); }catch(e){} }; }catch(e){}
   var BASE=${JSON.stringify(o.base)}, list=[];
   function es(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||'')+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):'Küldés…')+'</small>'+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
-  function jpeg(src,max,q){ var w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h)), c=D.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return { url:c.toDataURL('image/jpeg',q), w:c.width, h:c.height }; }
+  function cvOf(src,max){ var w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h)), c=D.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); var g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c; }
+  /* ✨ feljavítás (Martin, 2026-12-14: „jó látható legyenek a képek”): szintek kifeszítése (a sötét/fakó kép kivilágosodik), enyhe világosítás, élesítés */
+  function fix(c){ try{ var w=c.width, h=c.height, g=c.getContext('2d'), id=g.getImageData(0,0,w,h), p=id.data, N=w*h, hs=new Uint32Array(256), hr=new Uint32Array(256), hg=new Uint32Array(256), hb=new Uint32Array(256), i, j;
+      for(i=0;i<p.length;i+=16){ hs[(p[i]*77+p[i+1]*150+p[i+2]*29)>>8]++; hr[p[i]]++; hg[p[i+1]]++; hb[p[i+2]]++; }
+      var tot=0; for(i=0;i<256;i++) tot+=hs[i];
+      function pc(H,f,top){ var s=0, k; if(top){ for(k=255;k>=0;k--){ s+=H[k]; if(s>tot*f) return k; } return 255; } for(k=0;k<256;k++){ s+=H[k]; if(s>tot*f) return k; } return 0; }
+      /* fekete pont a sötét 0,5%-ból, fehér pont csatornánként a világos 1%-ból → a sárgás / szürke papír fehér lesz, az írás fekete */
+      var lo=Math.min(pc(hs,.005,0),70), H3=[pc(hr,.01,1),pc(hg,.01,1),pc(hb,.01,1)], L3=[], a;
+      for(a=0;a<3;a++){ var hi=Math.max(H3[a],lo+70), T=new Uint8Array(256); for(i=0;i<256;i++){ var t=(i-lo)/(hi-lo); t=t<0?0:t>1?1:t; T[i]=Math.round(Math.pow(t,.92)*255); } L3.push(T); }
+      var Y=new Uint8Array(N); for(i=0,j=0;j<N;i+=4,j++){ p[i]=L3[0][p[i]]; p[i+1]=L3[1][p[i+1]]; p[i+2]=L3[2][p[i+2]]; Y[j]=(p[i]*77+p[i+1]*150+p[i+2]*29)>>8; }
+      /* élesítés: a világosság-különbség a 3×3-as átlagtól (a betűk széle tisztább) */
+      var B=new Uint8Array(N), x, y; for(y=1;y<h-1;y++){ var r=y*w; for(x=1;x<w-1;x++){ var q=r+x; B[q]=(Y[q-w-1]+Y[q-w]+Y[q-w+1]+Y[q-1]+Y[q]+Y[q+1]+Y[q+w-1]+Y[q+w]+Y[q+w+1])/9; } }
+      for(y=1;y<h-1;y++){ for(x=1;x<w-1;x++){ var q2=y*w+x, d=(Y[q2]-B[q2])*.8; if(d>-3&&d<3) continue; var k2=q2*4; p[k2]=Math.max(0,Math.min(255,p[k2]+d)); p[k2+1]=Math.max(0,Math.min(255,p[k2+1]+d)); p[k2+2]=Math.max(0,Math.min(255,p[k2+2]+d)); } }
+      g.putImageData(id,0,0); }catch(e){} return c; }
+  function jpeg(c,q){ return { url:c.toDataURL('image/jpeg',q), w:c.width, h:c.height }; }
+  function thumb(c){ var k=Math.min(1,640/Math.max(c.width,c.height)), t=D.createElement('canvas'); t.width=Math.max(1,Math.round(c.width*k)); t.height=Math.max(1,Math.round(c.height*k)); var g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,0,0,t.width,t.height); var u=t.toDataURL('image/jpeg',.8); if(u.length>250000) u=t.toDataURL('image/jpeg',.6); return u; }
   function loadImg(f){ return new Promise(function(ok,no){ var u=URL.createObjectURL(f), im=new Image(); im.onload=function(){ ok({im:im,u:u}); }; im.onerror=function(){ URL.revokeObjectURL(u); no(new Error('Ezt a képet nem tudom megnyitni.')); }; im.src=u; }); }
   function b64(f){ return new Promise(function(ok,no){ var r=new FileReader(); r.onload=function(){ ok(String(r.result).split(',')[1]||''); }; r.onerror=function(){ no(new Error('Nem olvasható a fájl.')); }; r.readAsDataURL(f); }); }
   function one(f){
     var isPdf=/pdf/i.test(f.type)||/[.]pdf$/i.test(f.name||''), x={ n:(nm.value.trim()||(isPdf?(f.name||'PDF'):'Fotó')), p:10 };
     list.unshift(x); draw();
     var job = isPdf ? (f.size>8*1024*1024 ? Promise.reject(new Error('Túl nagy PDF (legfeljebb 8 MB).')) : b64(f).then(function(d){ return { kind:'pdf', d:d, th:'', w:0, h:0 }; }))
-      : loadImg(f).then(function(r){ var big=jpeg(r.im,2200,.82), sm=jpeg(r.im,360,.7); URL.revokeObjectURL(r.u); x.th=sm.url; x.p=35; draw(); return { kind:'img', d:big.url.split(',')[1], th:sm.url, w:big.w, h:big.h }; });
+      : loadImg(f).then(function(r){ var c=cvOf(r.im,2600); URL.revokeObjectURL(r.u); if(fx&&fx.checked) fix(c); var big=jpeg(c,.88), sm={ url:thumb(c) }; if(big.url.length>11000000) big=jpeg(c,.7); c.width=c.height=0; x.th=sm.url; x.p=35; draw(); return { kind:'img', d:big.url.split(',')[1], th:sm.url, w:big.w, h:big.h }; });
     return job.then(function(b){ b.name=nm.value.trim(); x.p=60; draw();
       return fetch(BASE+'/photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'A szerver nem válaszolt.'}; }); }); })
       .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
@@ -1122,7 +1140,7 @@ export async function onRequest(context) {
       const kind = b.kind === "pdf" ? "pdf" : "img", data = String(b.d || "");
       if (!data || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ ok: false, error: "Hiányzik a kép." }, 400);
       if (data.length > 11500000) return json({ ok: false, error: "Túl nagy fájl (legfeljebb 8 MB)." }, 413);
-      const th = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(b.th || "")) && String(b.th).length < 120000 ? String(b.th) : "";
+      const th = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(b.th || "")) && String(b.th).length < 260000 ? String(b.th) : "";
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), CH = 700000, n = Math.ceil(data.length / CH), sp = `boltok/${uid}/scan/${id}`;
       const pad = v => String(v).padStart(2, "0"), bt = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Budapest" }));
       const nm0 = String(b.name || "").replace(/[<>\n\r]/g, " ").trim().slice(0, 80);
