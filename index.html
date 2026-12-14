@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-125325";</script>
+<script>window.FP_BUILD="20261214-135305";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -58056,6 +58056,20 @@ function sbPrint(items, force){
    menti le (html2canvas segítségével), amit a P-touch Editorba behúzva /
    beszúrva lehet a Brother QL-700-on kinyomtatni. */
 /* a képmentő (html2canvas) a ::before sorszámot üresen rajzolja → valódi elemre cseréljük a másolatban */
+function ptMailFit(root){
+  const doc = (root && root.ownerDocument) || document;
+  if(!doc.body || !doc.body.classList.contains('mode-ptouch')) return;
+  (root || doc).querySelectorAll('b[id$="pEmail"]').forEach(b=>{
+    if(!b.closest('.postit-content')) return;
+    b.style.removeProperty('font-size');
+    const w = b.clientWidth; if(!w) return;
+    let fs = parseFloat(doc.defaultView.getComputedStyle(b).fontSize) || 12;
+    let n = 0;
+    const rg = doc.createRange(); const tw = ()=>{ rg.selectNodeContents(b); return rg.getBoundingClientRect().width; };
+    while(tw() > w - 3 && fs > 4.5 && n++ < 40){ fs -= 0.5; b.style.setProperty('font-size', fs + 'px', 'important'); }
+  });
+}
+setInterval(()=>{ try{ ptMailFit(document); }catch(e){} }, 600);
 function ptNoFix(root){
   const doc = root.ownerDocument || root, w = doc.defaultView;
   if(!doc.body.classList.contains('mode-ptouch')) return;
@@ -58095,7 +58109,7 @@ async function saveCetliAsImage(){
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 
     const frame = document.getElementById('printFrame');
-    try{ ptNoFix(frame); }catch(e){}
+    try{ ptNoFix(frame); }catch(e){} try{ ptMailFit(frame); }catch(e){}
     const canvas = await html2canvas(frame, {
       scale: 4,               // kb. 300+ DPI a 62mm-es szalaghoz
       onclone: doc=> slipLogoBlack(doc),
@@ -59540,6 +59554,10 @@ html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-t
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .slip-products:has(.sp-imei-bc) > .sp-imei{display:block !important;width:max-content;margin:6px auto 1px !important;}
 /* szállítási díj: a felirat látszódjon (a kép-mentés fekete betűt tett a fekete címkére) */
 html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) .slip-disc .d-ln.d-ship span, html body.mode-ptouch :is(#printArea,.pv-stage,#piPrint) .postit-content:has(> .slip-header > .slip-tag) .slip-disc .d-ln.d-ship span{color:#fff !important;-webkit-text-fill-color:#fff !important;background:#000 !important;font-size:10px !important;font-weight:900 !important;letter-spacing:.08em !important;text-transform:uppercase;padding:3px 8px !important;}
+
+/* e-mail mindig egy sorban (Martin, 2026-12-14) */
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .cs-line:is(:has(#pEmail),:has(#e-pEmail),:has(#f-pEmail),:has(#o-pEmail)){grid-template-columns:26px minmax(0,1fr) !important;}
+html body.mode-ptouch .postit-frame .postit-content:has(> .slip-header > .slip-tag) > .cs-line:is(:has(#pEmail),:has(#e-pEmail),:has(#f-pEmail),:has(#o-pEmail)) b{white-space:nowrap !important;word-break:normal !important;overflow-wrap:normal !important;overflow:hidden !important;min-width:0 !important;letter-spacing:-.2px;}
 </style>
 <style id="frKkCss">
 /* ===== Félrerakva + Kiküldős (2026-12-11) ===== */
