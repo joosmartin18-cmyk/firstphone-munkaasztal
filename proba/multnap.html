@@ -1,0 +1,106 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Elmúlt napok — próba</title>
+<style>
+:root{--y:#FBAC01;--y2:#f0c766;--bg:#0f0d0a;--card:rgba(32,28,22,.92);--line:rgba(255,255,255,.08);--tx:#f5efe3;--mut:#a89f8e}
+*{box-sizing:border-box}html,body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,rgba(251,172,1,.10),transparent 60%),var(--bg);color:var(--tx);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.top{position:sticky;top:0;z-index:5;background:rgba(15,13,10,.94);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.top b{margin-right:8px;color:var(--y2)}
+.top button{border:1px solid rgba(240,199,102,.35);background:transparent;color:var(--tx);border-radius:999px;padding:6px 12px;font:700 13px system-ui;cursor:pointer}
+.top button.on{background:var(--y);color:#1a1408;border-color:var(--y)}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+.desc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.desc h2{margin:0 0 4px;font-size:18px}.desc p{margin:0;color:var(--mut)}
+.mh{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.mh h3{margin:0;font-size:22px}.mh span{color:var(--mut)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{text-align:center;color:var(--mut);font-weight:800;font-size:12px;letter-spacing:1px;padding:4px 0}
+.day{position:relative;min-height:104px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.day.empty{background:transparent;border-color:transparent}
+.num{font-weight:900;font-size:17px;display:flex;align-items:center;gap:6px}
+.num small{font-weight:700;color:var(--mut);font-size:11px}
+.b{border-radius:9px;padding:5px 8px;font-weight:800;font-size:12.5px;color:#111;display:flex;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b i{font-style:normal;font-weight:700;opacity:.75}
+.c1{background:#f6b73c}.c2{background:#7cc7ff}.c3{background:#c9a7ff}
+.day.today{border:2px solid var(--y);box-shadow:0 0 0 4px rgba(251,172,1,.15)}
+.day.today .num::after{content:"MA";background:var(--y);color:#1a1408;border-radius:6px;padding:1px 6px;font-size:10px;letter-spacing:1px}
+.day.we{background:rgba(40,34,24,.92)}
+.hol{background:rgba(220,60,60,.18);color:#ffb3b3;border:1px solid rgba(220,60,60,.5)}
+.light{--bg:#f4f1ea;--card:#fff;--line:rgba(0,0,0,.09);--tx:#1d1a15;--mut:#7a7263}
+.light body,.light{background:var(--bg)}
+/* ===== VÁLTOZATOK: .past ===== */
+/* 0 — mostani */
+.v0 .day.past{background:rgba(22,20,17,.72)}.v0 .day.past .num{color:var(--mut)}
+/* 1 — Halvány + szürke */
+.v1 .day.past{opacity:.42;filter:grayscale(1)}
+/* 2 — Ferde csíkozás */
+.v2 .day.past{background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 8px,transparent 8px 16px),var(--card)}
+.v2 .day.past .b{opacity:.6;filter:saturate(.4)}.v2 .day.past .num{color:var(--mut)}
+.light.v2 .day.past{background:repeating-linear-gradient(135deg,rgba(0,0,0,.045) 0 8px,transparent 8px 16px),#fff}
+/* 3 — Zöld pipa: ledolgozva */
+.v3 .day.past .num::after{content:"✓";margin-left:auto;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;display:grid;place-items:center;font-size:12px}
+.v3 .day.past .b{opacity:.7}.v3 .day.past{border-color:rgba(34,197,94,.35)}
+/* 4 — Áthúzott napszám */
+.v4 .day.past .num>span{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mut)}
+.v4 .day.past .b{background:transparent;color:var(--mut);border:1px dashed rgba(168,159,142,.5)}
+/* 5 — Pöttyök: összecsukva */
+.v5 .day.past{min-height:104px}
+.v5 .day.past .b{font-size:0;padding:0;width:14px;height:14px;border-radius:50%;flex:none}
+.v5 .day.past .bs{display:flex;gap:4px;flex-wrap:wrap}
+.v5 .day.past .num{color:var(--mut)}
+/* 6 — „Elmúlt” szalag */
+.v6 .day.past::before{content:"ELMÚLT";position:absolute;top:8px;right:-24px;transform:rotate(35deg);background:rgba(168,159,142,.35);color:var(--tx);font:900 9px/1 system-ui;letter-spacing:1.5px;padding:3px 26px}
+.v6 .day.past .b{opacity:.65}
+/* 7 — Sötét + vízjel pipa */
+.v7 .day.past{background:rgba(10,9,7,.85)}
+.v7 .day.past::after{content:"✓";position:absolute;right:6px;bottom:-14px;font:900 64px/1 system-ui;color:rgba(255,255,255,.06)}
+.light.v7 .day.past{background:#ece8df}.light.v7 .day.past::after{color:rgba(0,0,0,.07)}
+.v7 .day.past .b{opacity:.55}
+/* 8 — Szaggatott keret */
+.v8 .day.past{background:transparent;border:1.5px dashed rgba(168,159,142,.35)}
+.v8 .day.past .num{color:var(--mut)}.v8 .day.past .b{opacity:.75}
+/* 9 — Halvány kártya, színes bal csík */
+.v9 .day.past .b{background:rgba(255,255,255,.05);color:var(--mut);border-left:4px solid var(--bc);border-radius:6px}
+.light.v9 .day.past .b{background:rgba(0,0,0,.04)}
+.v9 .day.past .num{color:var(--mut)}
+/* 10 — Idővonal: elmúlt hét egy sávval áthúzva */
+.v10 .day.past{background:linear-gradient(to bottom,rgba(251,172,1,.08),transparent 40%),var(--card)}
+.v10 .day.past::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(251,172,1,.55)}
+.v10 .day.past .b{opacity:.6}.v10 .day.past .num{color:var(--mut)}
+@media(max-width:700px){.cal{gap:4px}.day{min-height:78px;padding:5px;border-radius:10px}.b{font-size:10.5px;padding:3px 5px}.b i{display:none}.num{font-size:14px}.wd{font-size:10px}}
+</style></head><body>
+<div class="top" id="top"><b>Elmúlt napok — próba</b></div>
+<div class="wrap"><div class="desc" id="desc"></div>
+<div class="mh"><h3>2026. december</h3><span>kitalált beosztás · ma: 14.</span></div>
+<div class="cal" id="cal"></div></div>
+<script>
+const V=[["Mostani","Így néz ki most: kicsit sötétebb háttér, halványabb napszám."],
+["1 · Halvány, szürke","Az elmúlt napok áttetszők és szürkék — a mai és a jövő nap rögtön kiugrik."],
+["2 · Ferde csíkozás","Finom ferde csíkos háttér, a nevek halványabbak — mint egy „lezárt” terület."],
+["3 · Zöld pipa","Minden elmúlt nap sarkában zöld pipa: „ledolgozva”. A színek megmaradnak, csak kicsit halványabbak."],
+["4 · Áthúzott nap","A napszám áthúzva, a nevek színes doboz helyett csak szaggatott keretben."],
+["5 · Pöttyök","Az elmúlt napokon a nevek helyett csak színes pöttyök — sokkal kevesebb zaj, a jövő nap jól olvasható."],
+["6 · „Elmúlt” szalag","Ferde kis szalag a sarokban „ELMÚLT” felirattal."],
+["7 · Sötét + vízjel","Sötétebb nap, a háttérben halvány nagy pipa-vízjel."],
+["8 · Szaggatott keret","Az elmúlt nap kitöltés nélkül, csak szaggatott kerettel — mintha „kiürült” volna."],
+["9 · Színes csík","A nevek színes doboz helyett szürke sávban, bal oldalon a dolgozó színével."],
+["10 · Sárga alsó csík","Az elmúlt napok alján vékony sárga csík fut végig, mint egy haladás-sáv a hónapon."]];
+const P=[["Kiss Anna","c1"],["Nagy Bence","c2"],["Tóth Csilla","c3"]];
+function day(d){ const wd=(new Date(2026,11,d).getDay()+6)%7, we=wd>=5;
+  if(d===24||d===25||d===26) return {hol:d===24?"Szenteste":d===25?"Karácsony":"Karácsony 2."};
+  if(wd===6) return {s:[]};
+  const r=(d*7)%5; return {s:r===0?[[0,"9–14:30"],[1,"14:30–20"]]:r===1?[[1,"egész nap"]]:r===2?[[2,"egész nap"]]:r===3?[[0,"egész nap"]]:[[1,"9–14:30"],[2,"14:30–20"]]}; }
+const cal=document.getElementById("cal");
+["H","K","SZE","CS","P","SZO","V"].forEach(w=>cal.insertAdjacentHTML("beforeend",`<div class="wd">${w}</div>`));
+const first=(new Date(2026,11,1).getDay()+6)%7; for(let i=0;i<first;i++) cal.insertAdjacentHTML("beforeend",`<div class="day empty"></div>`);
+for(let d=1;d<=31;d++){ const x=day(d), wd=(new Date(2026,11,d).getDay()+6)%7;
+  const cls=["day",d<14?"past":"",d===14?"today":"",wd>=5?"we":""].join(" ");
+  const body=x.hol?`<div class="b hol">🎉 ${x.hol}</div>`:x.s.length?x.s.map(([p,t])=>`<div class="b ${P[p][1]}" style="--bc:${getComputedStyle(document.documentElement).getPropertyValue('--y')}">${P[p][0]} <i>${t}</i></div>`).join(""):`<div style="color:var(--mut);font-size:12px">zárva</div>`;
+  cal.insertAdjacentHTML("beforeend",`<div class="${cls}"><div class="num"><span>${d}</span><small>${["hé","ke","sze","csü","pé","szo","va"][wd]}</small></div><div class="bs">${body}</div></div>`); }
+document.querySelectorAll(".b.c1").forEach(e=>e.style.setProperty("--bc","#f6b73c"));document.querySelectorAll(".b.c2").forEach(e=>e.style.setProperty("--bc","#7cc7ff"));document.querySelectorAll(".b.c3").forEach(e=>e.style.setProperty("--bc","#c9a7ff"));
+const tb=document.getElementById("top");
+V.forEach((v,i)=>tb.insertAdjacentHTML("beforeend",`<button data-v="${i}">${i===0?"Mostani":i}</button>`));
+tb.insertAdjacentHTML("beforeend",`<button data-th="1" style="margin-left:auto">☀️ / 🌙 téma</button>`);
+let cur=+(location.hash.slice(2)||1);
+function set(i){cur=i;const h=document.documentElement;h.className=h.className.replace(/\bv\d+\b/g,"").trim()+" v"+i;document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",+b.dataset.v===i));document.getElementById("desc").innerHTML=`<h2>${V[i][0]}</h2><p>${V[i][1]}</p>`;history.replaceState(0,"","#v"+i);}
+tb.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.th){document.documentElement.classList.toggle("light");return;}set(+b.dataset.v);};
+set(cur);
+</script></body></html>
