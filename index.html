@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261213-223638";</script>
+<script>window.FP_BUILD="20261214-092406";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -66785,7 +66785,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     toast(`⬇ Selejt letöltve Excelben: ${sxSum(LX)} db selejt · ${sxSum(LSU)} db ShieldUp fólia (külön lapon)${SOP ? " · érték: " + sxFt(sxVal(R.list)) : ""} ✓`);
   }
   /* ---------- cetli: fekete logó, SELEJT, mi és mikor ---------- */
-  let sxSlipItems = [], sxSlipCv = null;
+  let sxSlipItems = [], sxSlipCv = null, sxSlipCvs = [];
   /* P-touch csak FirstPhone Kaposvárban — máshol mindig post-it */
   function sxPiMode(){ if(!sxIsKap()) return "postit"; try{ return localStorage.getItem("firstphone_selejt_mode") || (localStorage.getItem("firstphone_cetli_mode") === "postit" ? "postit" : "ptouch"); }catch(e){ return "ptouch"; } }
   function sxWrap(c, text, maxW){
@@ -66794,69 +66794,52 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     if(cur) lines.push(cur);
     return lines.map(l=>{ if(c.measureText(l).width <= maxW) return l; let s = l; while(s.length > 1 && c.measureText(s + "…").width > maxW) s = s.slice(0, -1); return s + "…"; });
   }
-  function sxDrawSlip(c, W, items, logo){
-    /* c === null: csak méret számolás. Egység: 300 dpi-s pont. */
-    const P = 26, IW = W - 2*P, F = "Arial, 'Helvetica Neue', sans-serif";
+  /* 🏷️ Selejt cetli — „App-kártya” (Martin, 2026-12-14): egy cetli = egy darab termék, darabszám nélkül. Egység: 300 dpi-s pont. */
+  function sxDrawSlip(c, W, x, logo){
+    const P = 26, IW = W - 2*P, F = "Arial, 'Helvetica Neue', sans-serif", ctx = c || sxM;
     let y = P;
-    const font = (w, px)=>{ if(c) c.font = `${w} ${px}px ${F}`; else sxM.font = `${w} ${px}px ${F}`; };
-    const ctx = c || sxM;
-    const text = (t, x, yy, al)=>{ if(c){ c.textAlign = al || "left"; c.fillText(t, x, yy); } };
-    if(logo){ const lw = Math.min(IW * .78, 520), lh = lw * logo.height / logo.width; if(c) c.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 18; }
-    /* fekete sáv */
-    if(c){ c.fillStyle = "#000"; c.fillRect(P, y, IW, 92); c.fillStyle = "#fff"; }
-    { const allSu = items.every(x=> sxKindOf(x) === "su"), T = allSu ? "SHIELDUP FÓLIA" : "SELEJT"; let px = 62;
-      if(c && "letterSpacing" in c) c.letterSpacing = "10px";
-      font("900", px); while(px > 30 && ctx.measureText(T).width > IW - 40){ px -= 2; font("900", px); }
-      text(T, W / 2 + 5, y + 46 + px * .36, "center"); if(c && "letterSpacing" in c) c.letterSpacing = "0px"; }
-    if(c) c.fillStyle = "#000";
-    y += 92 + 26;
-    const d = items[0].date, sameDay = items.every(x=> x.date === d);
-    /* dátum */
-    font("800", 24); text("DÁTUM", P, y + 22); y += 32;
-    font("900", 50); text(sameDay ? sxHu(d) : `${sxHu(items[0].date)} – ${sxHu(items[items.length-1].date)}`, P, y + 46);
-    font("700", 28); if(sameDay) text(sxWd(d) + (items.length === 1 && items[0].time ? " · " + items[0].time : ""), W - P, y + 44, "right");
-    y += 66;
-    if(c){ c.fillRect(P, y, IW, 4); } y += 22;
-    if(items.length === 1){
-      const x = items[0];
-      font("800", 24); text("TERMÉK", P, y + 22); y += 34;
-      font("900", 46); const ls = sxWrap(ctx, x.name, IW).slice(0, 4); ls.forEach(l=>{ text(l, P, y + 44); y += 56; });
-      y += 6;
-      if(x.code){
-        const m = SXBC.modules(x.code);
-        if(m){ const bw = Math.min(IW, Math.max(m.bars.length * 3, 420)), bh = 120, x0 = P + (IW - bw) / 2, u = bw / m.bars.length;
-          if(c){ c.fillStyle = "#000"; let k = 0; while(k < m.bars.length){ if(m.bars[k] === "1"){ let w = 1; while(m.bars[k+w] === "1") w++; c.fillRect(Math.round(x0 + k*u), y, Math.round(x0 + (k+w)*u) - Math.round(x0 + k*u), bh); k += w; } else k++; } }
-          y += bh + 8; font("700", 26); text(m.text, W / 2, y + 24, "center"); y += 44; }
-      }
-      /* darab + ok egymás mellett */
-      const bx = 220, bh2 = 120;
-      if(c){ c.lineWidth = 6; c.strokeRect(P + 3, y + 3, bx - 6, bh2 - 6); }
-      font("800", 22); text("DARAB", P + bx / 2, y + 30, "center");
-      font("900", 64); text(`${x.qty}`, P + bx / 2, y + 100, "center");
-      const rx = P + bx + 22, rw = IW - bx - 22;
-      font("800", 22); text("OK", rx, y + 30);
-      font("800", 34); const rl = sxWrap(ctx, x.reason || "—", rw).slice(0, 2); rl.forEach((l, i)=> text(l, rx, y + 72 + i * 40));
-      y += bh2 + 18;
-      if(x.by){ font("700", 26); text(`Rögzítette: ${x.by}`, P, y + 26); y += 40; }
-    } else {
-      font("800", 24); text(`TERMÉKEK · ${items.length} TÉTEL`, P, y + 22); text("DB", W - P, y + 22, "right"); y += 36;
-      items.forEach(x=>{
-        font("800", 32); const ls = sxWrap(ctx, x.name, IW - 110).slice(0, 2);
-        ls.forEach((l, i)=>{ text(l, P, y + 32 + i * 38); });
-        font("900", 36); text(String(x.qty), W - P, y + 34, "right");
-        let hh = ls.length * 38;
-        const sub = [x.reason, x.code].filter(Boolean).join(" · ");
-        if(sub){ font("600", 22); text(sxWrap(ctx, sub, IW - 110)[0], P, y + hh + 26); hh += 30; }
-        y += hh + 12;
-        if(c){ c.fillRect(P, y, IW, 2); } y += 12;
-      });
-      font("900", 36); text("Összesen", P, y + 36); text(`${sxSum(items)} db`, W - P, y + 36, "right"); y += 54;
+    const font = (w, px)=>{ ctx.font = `${w} ${px}px ${F}`; };
+    const text = (t, xx, yy, al)=>{ if(c){ c.textAlign = al || "left"; c.fillText(t, xx, yy); } };
+    const rr = (x0, y0, w, h, r)=>{ ctx.beginPath(); ctx.moveTo(x0 + r, y0); ctx.lineTo(x0 + w - r, y0); ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); ctx.lineTo(x0 + w, y0 + h - r); ctx.quadraticCurveTo(x0 + w, y0 + h, x0 + w - r, y0 + h); ctx.lineTo(x0 + r, y0 + h); ctx.quadraticCurveTo(x0, y0 + h, x0, y0 + h - r); ctx.lineTo(x0, y0 + r); ctx.quadraticCurveTo(x0, y0, x0 + r, y0); ctx.closePath(); };
+    if(logo){ const lw = Math.min(IW * .72, 480), lh = lw * logo.height / logo.width; if(c) c.drawImage(logo, (W - lw) / 2, y, lw, lh); y += lh + 18; }
+    const cy = y, HH = 112, R = 34, pad = 28, BW = 7;
+    /* fejléc: fekete sáv, fehér ikon-csempe kukával, SELEJT felirat */
+    if(c){ c.save(); rr(P, cy, IW, HH + R, R); c.clip(); c.fillStyle = "#000"; c.fillRect(P, cy, IW, HH); c.restore();
+      const ix = P + pad, iy = cy + (HH - 72) / 2; c.fillStyle = "#fff"; rr(ix, iy, 72, 72, 18); c.fill();
+      c.strokeStyle = "#000"; c.lineWidth = 6; c.lineCap = "round"; c.lineJoin = "round";
+      c.beginPath(); c.moveTo(ix + 16, iy + 22); c.lineTo(ix + 56, iy + 22); c.moveTo(ix + 29, iy + 22); c.lineTo(ix + 29, iy + 14); c.lineTo(ix + 43, iy + 14); c.lineTo(ix + 43, iy + 22); c.stroke();
+      c.beginPath(); c.moveTo(ix + 21, iy + 28); c.lineTo(ix + 24, iy + 60); c.lineTo(ix + 48, iy + 60); c.lineTo(ix + 51, iy + 28); c.closePath(); c.stroke();
+      c.beginPath(); c.moveTo(ix + 31, iy + 34); c.lineTo(ix + 31, iy + 53); c.moveTo(ix + 41, iy + 34); c.lineTo(ix + 41, iy + 53); c.stroke(); c.lineCap = "butt";
+      c.fillStyle = "#fff"; if("letterSpacing" in c) c.letterSpacing = "8px"; font("900", 56); text("SELEJT", ix + 72 + 24, cy + HH / 2 + 20); if("letterSpacing" in c) c.letterSpacing = "0px"; c.fillStyle = "#000"; }
+    y = cy + HH + 26;
+    /* kapszulák: dátum (teli), nap, idő */
+    const chips = (L, yy)=>{ let xx = P + pad, row = 0; font("800", 28);
+      L.forEach(([t, fill])=>{ const w = ctx.measureText(t).width + 40; if(xx + w > W - P - pad && xx > P + pad){ xx = P + pad; row++; }
+        const top = yy + row * 62;
+        if(c){ rr(xx, top, w, 50, 25); if(fill){ c.fillStyle = "#000"; c.fill(); c.fillStyle = "#fff"; } else { c.lineWidth = 4; c.strokeStyle = "#000"; c.stroke(); } text(t, xx + 20, top + 35); c.fillStyle = "#000"; }
+        xx += w + 12; });
+      return yy + (row + 1) * 62; };
+    y = chips([[sxHu(x.date), 1], [sxWd(x.date)]].concat(x.time ? [[x.time]] : []), y) + 6;
+    /* termék */
+    font("900", 46); const ls = sxWrap(ctx, x.name, IW - 2 * pad).slice(0, 4); ls.forEach(l=>{ text(l, P + pad, y + 44); y += 54; });
+    y += 8;
+    if(x.code){
+      const mm = SXBC.modules(x.code);
+      if(mm){ const bw = Math.min(IW - 2 * pad, Math.max(mm.bars.length * 3, 420)), bh = 112, x0 = P + (IW - bw) / 2, u = bw / mm.bars.length;
+        if(c){ c.fillStyle = "#000"; let k = 0; while(k < mm.bars.length){ if(mm.bars[k] === "1"){ let w = 1; while(mm.bars[k+w] === "1") w++; c.fillRect(Math.round(x0 + k*u), y, Math.round(x0 + (k+w)*u) - Math.round(x0 + k*u), bh); k += w; } else k++; } }
+        y += bh + 6; font("700", 26); text(mm.text, W / 2, y + 24, "center"); y += 42; }
+      else { font("700", 26); text(x.code, P + pad, y + 26); y += 40; }
     }
-    if(c){ c.setLineDash([12, 10]); c.lineWidth = 3; c.beginPath(); c.moveTo(P, y + 8); c.lineTo(W - P, y + 8); c.stroke(); c.setLineDash([]); }
-    y += 22;
-    font("600", 22); text(`FirstPhone ${[state.settings.location, state.settings.placeDetail].filter(Boolean).join(" · ")} · selejt cetli · készült: ${sxHu(sxToday())} ${sxNow()}`, W / 2, y + 22, "center"); y += 34;
+    const L2 = []; if(x.reason) L2.push([x.reason]); const who = sxWho(x); if(who) L2.push([who]);
+    if(L2.length) y = chips(L2, y + 4);
+    y += pad - 10;
+    if(c){ c.lineWidth = BW; c.strokeStyle = "#000"; rr(P + BW / 2, cy + BW / 2, IW - BW, y - cy - BW, R); c.stroke(); }
+    y += 18;
+    font("600", 21); text(`FirstPhone ${[state.settings.location, state.settings.placeDetail].filter(Boolean).join(" · ")} · selejt cetli · készült: ${sxHu(sxToday())} ${sxNow()}`, W / 2, y + 22, "center"); y += 32;
     return y + P;
   }
+  /* egy cetli = egy darab: a 2 db-os tételből 2 cetli lesz */
+  const sxPieces = items=>{ const o = []; items.forEach(x=>{ const n = Math.max(1, Math.min(200, parseInt(x.qty, 10) || 1)); for(let i = 0; i < n; i++) o.push(x); }); return o; };
   const sxM = document.createElement("canvas").getContext("2d");
   let sxLogoImg = null;
   function sxLogo(){
@@ -66865,49 +66848,58 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   async function sxRenderSlip(){
     const mode = sxPiMode(), logo = await sxLogo();
     document.querySelectorAll("#sxMode button").forEach(b=>{ b.classList.toggle("on", b.dataset.m === mode); b.hidden = b.dataset.m === "ptouch" && !sxIsKap(); });
-    const W = mode === "postit" ? 886 : 732, h = sxDrawSlip(null, W, sxSlipItems, logo);
-    const base = document.createElement("canvas"); base.width = W; base.height = Math.ceil(h);
-    const c = base.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, W, base.height); c.fillStyle = "#000"; c.strokeStyle = "#000"; c.textBaseline = "alphabetic";
-    sxDrawSlip(c, W, sxSlipItems, logo);
-    let out = base;
-    if(mode === "postit"){
-      const S = 886, k = Math.min(1, (S - 20) / base.height, (S - 20) / W), sq = document.createElement("canvas"); sq.width = S; sq.height = S;
+    const W = mode === "postit" ? 886 : 732, P = sxPieces(sxSlipItems);
+    /* azonos magasság minden cetlinek (egy nyomtatási méret a szalaghoz) */
+    const H = Math.ceil(Math.max.apply(null, P.map(x=> sxDrawSlip(null, W, x, logo))));
+    const one = x=>{ const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H); c.fillStyle = "#000"; c.strokeStyle = "#000"; c.textBaseline = "alphabetic";
+      sxDrawSlip(c, W, x, logo);
+      if(mode !== "postit") return cv;
+      const S = 886, k = Math.min(1, (S - 20) / H, (S - 20) / W), sq = document.createElement("canvas"); sq.width = S; sq.height = S;
       const q = sq.getContext("2d"); q.fillStyle = "#fff"; q.fillRect(0, 0, S, S); q.imageSmoothingQuality = "high";
-      q.drawImage(base, (S - W * k) / 2, (S - base.height * k) / 2, W * k, base.height * k); out = sq;
-    }
-    sxSlipCv = out;
-    document.getElementById("sxSlipImg").src = out.toDataURL("image/png");
+      q.drawImage(cv, (S - W * k) / 2, (S - H * k) / 2, W * k, H * k); return sq; };
+    const cache = new Map(); sxSlipCvs = P.map(x=>{ if(!cache.has(x)) cache.set(x, one(x)); return cache.get(x); });
+    sxSlipCv = sxSlipCvs[0];
+    /* előnézet: a cetlik egymás alatt (legfeljebb 6) */
+    const show = sxSlipCvs.slice(0, 6), gap = 40, pv = document.createElement("canvas"); pv.width = show[0].width; pv.height = show.reduce((a, cv)=> a + cv.height, 0) + gap * (show.length - 1);
+    const pc = pv.getContext("2d"); pc.fillStyle = "#d8d3c8"; pc.fillRect(0, 0, pv.width, pv.height); let yy = 0; show.forEach(cv=>{ pc.drawImage(cv, 0, yy); yy += cv.height + gap; });
+    document.getElementById("sxSlipImg").src = pv.toDataURL("image/png");
     document.getElementById("sxSlipImg").className = mode;
-    document.getElementById("sxPNote").innerHTML = mode === "postit"
-      ? "🟨 Post-it módban a cetli a <b>sablon 1. helyére</b> nyomtat (75 × 75 mm) — ugyanaz a sablon, mint a Cetli generátorban."
-      : `🏷️ 62 mm széles szalag, ${Math.round(out.height / 300 * 25.4)} mm hosszú. A képet a P-touch Editorba is beteheted.`;
+    const n = sxSlipCvs.length, more = n > show.length ? ` (az előnézetben az első ${show.length} látszik)` : "";
+    document.getElementById("sxPNote").innerHTML = (n > 1 ? `🏷️ <b>${n} cetli</b> — darabonként egy${more}. ` : "")
+      + (mode === "postit" ? "🟨 Post-it módban minden cetli a <b>sablon 1. helyére</b> nyomtat (75 × 75 mm), cetlinként külön lapra."
+        : `62 mm széles szalag, cetlinként ${Math.round(H / 300 * 25.4)} mm hosszú. A képet a P-touch Editorba is beteheted.`);
   }
   function sxOpenSlip(items){
     sxSlipItems = items.slice();
-    const su = items.every(x=> sxKindOf(x) === "su");
-    document.getElementById("sxSlipT").textContent = items.length > 1 ? `${su ? "🛡️ Napi ShieldUp cetli" : "🏷️ Napi selejt cetli"} · ${items.length} tétel` : (su ? "🛡️ ShieldUp fólia cetli" : "🏷️ Selejt cetli");
-    document.getElementById("sxSlipS").textContent = items.length > 1 ? `${sxHu(items[0].date)} · ${sxSum(items)} db — fekete logóval, nyomtatóbarát.` : `${items[0].name} · ${items[0].qty} db — fekete logóval, nyomtatóbarát.`;
+    const n = sxPieces(items).length;
+    document.getElementById("sxSlipT").textContent = items.length > 1 ? `🏷️ Napi selejt cetli · ${n} cetli` : `🏷️ Selejt cetli${n > 1 ? " · " + n + " cetli" : ""}`;
+    document.getElementById("sxSlipS").textContent = (items.length > 1 ? `${sxHu(items[0].date)} · ${items.length} tétel` : items[0].name) + " — darabonként egy cetli, fekete logóval.";
     document.getElementById("sxSlipModal").classList.add("show");
     sxRenderSlip();
   }
-  function sxSlipName(){ const it = sxSlipItems[0]; return `FirstPhone_${sxSlipItems.every(x=> sxKindOf(x) === "su") ? "shieldup" : "selejt"}_${it.date}${sxSlipItems.length > 1 ? "_napi" : "_" + fileSafe(it.name).slice(0, 30)}`.replace(/__+/g, "_"); }
+  function sxSlipName(){ const it = sxSlipItems[0]; return `FirstPhone_selejt_${it.date}${sxSlipItems.length > 1 ? "_napi" : "_" + fileSafe(it.name).slice(0, 30)}`.replace(/__+/g, "_"); }
   function sxSlipPrint(){
-    if(!sxSlipCv) return;
-    const mode = sxPiMode(), url = sxSlipCv.toDataURL("image/png"), hmm = (sxSlipCv.height / 300 * 25.4).toFixed(1);
+    if(!sxSlipCvs.length) return;
+    const mode = sxPiMode(), H = sxSlipCvs[0].height, hmm = (H / 300 * 25.4).toFixed(1);
+    const urls = []; const seen = new Map(); sxSlipCvs.forEach(cv=>{ if(!seen.has(cv)) seen.set(cv, cv.toDataURL("image/png")); urls.push(seen.get(cv)); });
     const css = mode === "postit"
-      ? `@page{size:A4;margin:0}html,body{margin:0}img{position:absolute;left:20mm;top:25mm;width:75mm;height:75mm}`
-      : `@page{size:62mm ${hmm}mm;margin:0}html,body{margin:0}img{display:block;width:62mm;height:${hmm}mm}`;
+      ? `@page{size:A4;margin:0}html,body{margin:0}.pg{position:relative;width:210mm;height:297mm;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}img{position:absolute;left:20mm;top:25mm;width:75mm;height:75mm}`
+      : `@page{size:62mm ${hmm}mm;margin:0}html,body{margin:0}.pg{width:62mm;height:${hmm}mm;page-break-after:always;break-after:page;overflow:hidden}.pg:last-child{page-break-after:auto;break-after:auto}img{display:block;width:62mm;height:${hmm}mm}`;
     const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
     document.body.appendChild(fr);
-    const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Selejt cetli</title><style>${css}</style></head><body><img src="${url}"></body></html>`); d.close();
-    const im = d.querySelector("img");
+    const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><title>Selejt cetli</title><style>${css}</style></head><body>${urls.map(u=> `<div class="pg"><img src="${u}"></div>`).join("")}</body></html>`); d.close();
+    const ims = Array.from(d.querySelectorAll("img"));
     const go = ()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast("A nyomtatás nem indult el — mentsd el képként."); } setTimeout(()=> fr.remove(), 60000); };
-    if(im.complete) setTimeout(go, 50); else im.onload = ()=> setTimeout(go, 50);
+    Promise.all(ims.map(im=> im.complete ? 0 : new Promise(r=>{ im.onload = im.onerror = r; }))).then(()=> setTimeout(go, 50));
   }
   function sxSlipPng(){
-    if(!sxSlipCv) return;
-    sxSlipCv.toBlob(b=>{ const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = sxSlipName() + ".png"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast("🖼️ Selejt cetli képként elmentve ✓"); }, "image/png");
+    if(!sxSlipCvs.length) return;
+    const n = sxSlipCvs.length, base = sxSlipName();
+    sxSlipCvs.forEach((cv, i)=> setTimeout(()=> cv.toBlob(b=>{ const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = base + (n > 1 ? "_" + (i + 1) : "") + ".png"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000); }, "image/png"), i * 350));
+    toast(n > 1 ? `🖼️ ${n} selejt cetli képként elmentve ✓` : "🖼️ Selejt cetli képként elmentve ✓");
   }
+
   let sxInited = false;
   function sxInit(){
     if(sxInited || !document.getElementById("sxPage")) return; sxInited = true;
