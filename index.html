@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-094456";</script>
+<script>window.FP_BUILD="20261214-094932";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -66819,7 +66819,12 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         if(c){ rr(xx, top, w, 50, 25); if(fill){ c.fillStyle = "#000"; c.fill(); c.fillStyle = "#fff"; } else { c.lineWidth = 4; c.strokeStyle = "#000"; c.stroke(); } text(t, xx + 20, top + 35); c.fillStyle = "#000"; }
         xx += w + 12; });
       return yy + (row + 1) * 62; };
-    y = chips([[sxHu(x.date), 1], [sxWd(x.date)]].concat(x.time ? [[x.time]] : []), y) + 6;
+    /* a DÁTUM a lényeg (Martin, 2026-12-14): nagy, fekete dobozban, alatta nap + idő */
+    { const ds = sxHu(x.date), bx = P + pad, bw = IW - 2 * pad; let fs = 92; font("900", fs); while(fs > 50 && ctx.measureText(ds).width > bw - 40){ fs -= 2; font("900", fs); }
+      const bh = fs + 34 + 46;
+      if(c){ c.fillStyle = "#000"; rr(bx, y, bw, bh, 26); c.fill(); c.fillStyle = "#fff"; font("900", fs); text(ds, W / 2, y + 16 + fs * .86, "center");
+        font("800", 34); text([sxWd(x.date), x.time].filter(Boolean).join(" · ").toUpperCase(), W / 2, y + fs + 34 + 22, "center"); c.fillStyle = "#000"; }
+      y += bh + 22; }
     /* termék */
     font("900", 46); const ls = sxWrap(ctx, x.name, IW - 2 * pad).slice(0, 4); ls.forEach(l=>{ text(l, P + pad, y + 44); y += 54; });
     y += 8;
