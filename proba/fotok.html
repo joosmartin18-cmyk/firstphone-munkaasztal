@@ -1,0 +1,121 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Fotók próba</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FBAC01;--y2:#f0c766;--bg:#0f0d0a;--c:#1a1712;--c2:#221e17;--b:rgba(240,199,102,.16);--t:#f3efe6;--m:#a59d8c;--g:#3ccf8e;--r:#ef5a5a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(900px 500px at 10% -10%,rgba(251,172,1,.10),transparent 60%),radial-gradient(800px 600px at 110% 110%,rgba(251,172,1,.07),transparent 60%),var(--bg);color:var(--t);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+.vb{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:6px;align-items:center;padding:8px 12px;background:#000c;border-bottom:1px solid #fff1;overflow-x:auto;white-space:nowrap}
+.vb b{color:var(--y);font-size:12px;margin-right:6px}.vb button{border:1px solid #fff2;background:#1c1914;color:#ddd;border-radius:99px;padding:6px 12px;font:600 12px Manrope;cursor:pointer}
+.vb button.on{background:var(--y);color:#111;border-color:var(--y)}
+.vb span{color:#aaa;font-size:12px;margin-left:8px}
+.st{position:fixed;inset:46px 0 0;padding:18px;display:flex;justify-content:center}
+.pn{width:100%;max-width:1500px;height:100%;background:linear-gradient(180deg,#1b1813,#14120e);border:1px solid var(--b);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px #0008}
+.hd{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #ffffff0d}
+.hd .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--y),#e08a00);color:#111}
+.hd h1{margin:0;font-size:22px}.hd small{color:var(--m);font-size:13px}
+.hd .sp{flex:1}.x{width:40px;height:40px;border-radius:12px;border:1px solid #fff2;background:#ffffff08;color:#ddd;font-size:18px;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#ffffff0a;border:1px solid #ffffff14;font-size:12.5px;color:#ddd;white-space:nowrap}
+.chip.r{background:rgba(239,90,90,.12);border-color:rgba(239,90,90,.35);color:#ffb0b0}
+.chip.y{background:rgba(251,172,1,.13);border-color:rgba(251,172,1,.35);color:var(--y2)}
+.bd{flex:1;min-height:0;display:flex}
+.tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 20px}
+.q{flex:1;min-width:180px;max-width:380px;height:40px;border-radius:12px;border:1px solid #ffffff1a;background:#0c0b09;color:#eee;padding:0 14px;font:500 14px Manrope}
+.sg{display:flex;background:#0c0b09;border:1px solid #ffffff14;border-radius:12px;padding:3px}
+.sg button{border:0;background:none;color:#bbb;font:600 13px Manrope;padding:7px 12px;border-radius:9px;cursor:pointer}.sg button.on{background:var(--y);color:#111}
+.grid{flex:1;min-height:0;overflow:auto;padding:4px 20px 20px;display:grid;gap:14px;align-content:start}
+.it{position:relative;background:var(--c);border:1px solid #ffffff12;border-radius:16px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;padding:0;font:inherit;transition:transform .15s,border-color .15s;animation:in .35s ease both;animation-delay:calc(var(--i)*35ms)}
+.it:hover{transform:translateY(-2px);border-color:rgba(251,172,1,.5)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.th{display:block;width:100%;aspect-ratio:4/3;background:#2a251d center/cover no-repeat}
+.it .tg{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;background:#000b;color:#fff}
+.it .tg.pdf{background:#d93c3c}.it .tg.doc{background:#2f8f5b}
+.it .nw{position:absolute;top:8px;right:8px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:7px;background:var(--y);color:#111}
+.mt{padding:10px 12px 12px}.mt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt small{display:flex;gap:6px;align-items:center;color:var(--m);font-size:12px;margin-top:3px}
+.av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#111;flex:none}
+.side{width:320px;flex:none;border-left:1px solid #ffffff0d;padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.card{background:var(--c);border:1px solid #ffffff12;border-radius:18px;padding:16px}
+.card h3{margin:0 0 6px;font-size:15px}.card p{margin:0;color:var(--m);font-size:13px;line-height:1.5}
+.ph{width:120px;margin:4px auto 10px;aspect-ratio:9/17;border-radius:22px;border:3px solid #3a342a;background:#0c0b09;position:relative;overflow:hidden}
+.ph .tp{display:flex;justify-content:flex-end;gap:5px;padding:12px 9px}.ph .tp i{width:20px;height:20px;border-radius:50%;border:1px solid #fff3;background:#ffffff0a}
+.ph .tp i.c{border-color:var(--y);background:rgba(251,172,1,.25);animation:pu 1.6s ease-in-out infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(251,172,1,.12)}}
+.ph .k{margin:6px 9px;height:44px;border-radius:10px;background:#1d1a14}.ph .k+.k{height:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:99px;border:1px solid #ffffff1f;background:#ffffff0a;color:#eee;font:700 13px Manrope;cursor:pointer}
+.btn.p{background:linear-gradient(135deg,var(--y),#e9a000);color:#111;border:0}
+.dlbar{height:6px;border-radius:9px;background:#ffffff12;overflow:hidden;margin-top:10px}.dlbar i{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,var(--r),#ff8a5c)}
+.emp{grid-column:1/-1;text-align:center;color:var(--m);padding:40px}
+/* nézegető */
+.vw{position:fixed;inset:0;z-index:80;background:#000d;display:none;align-items:center;justify-content:center;padding:30px}
+.vw.on{display:flex;animation:fd .2s}@keyframes fd{from{opacity:0}}
+.vw .bx{display:flex;gap:18px;max-width:1200px;width:100%;height:100%;max-height:760px}
+.vw .im{flex:1;border-radius:18px;background:#222 center/contain no-repeat}
+.vw .pa{width:300px;background:var(--c);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.vw .pa h3{margin:0}.vw .pa .btn{width:100%}
+.dg{position:sticky;top:0}
+/* ===== változatok ===== */
+.v1 .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.v2 .grid{display:block}
+.v2 .day{margin:6px 0 18px}.v2 .day h4{margin:0 0 10px;font-size:13px;color:var(--y2);display:flex;gap:8px;align-items:center;text-transform:uppercase;letter-spacing:.06em}
+.v2 .day h4::after{content:"";flex:1;height:1px;background:#ffffff14}
+.v2 .row{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.v3 .grid{grid-template-columns:1fr}.v3 .it{display:flex;align-items:center}.v3 .th{width:120px;aspect-ratio:4/3;flex:none}.v3 .mt{flex:1;display:flex;align-items:center;gap:20px}.v3 .mt b{flex:1;font-size:15px}.v3 .mt small{margin:0}
+.v3 .acts{display:flex;gap:6px;padding-right:12px}.v3 .acts .btn{height:34px;padding:0 12px}
+.v4 .grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.v4 .th{aspect-ratio:3/4}
+.v4 .mt{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000d 40%);padding:30px 12px 12px}
+.v5 .bd{flex-direction:column}.v5 .hero{display:flex;gap:16px;padding:0 20px 6px}
+.v5 .hero .card{flex:1;display:flex;align-items:center;gap:14px}
+.v5 .hero .n{font-size:34px;font-weight:800;color:var(--y)}
+.v5 .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.v6 .bd{gap:0}.v6 .lst{width:380px;flex:none;border-right:1px solid #ffffff0d;display:flex;flex-direction:column}
+.v6 .grid{grid-template-columns:1fr;gap:8px}.v6 .it{display:flex;align-items:center}.v6 .th{width:70px;flex:none;aspect-ratio:1}.v6 .it.sel{border-color:var(--y);background:#241f15}
+.v6 .pv{flex:1;display:flex;flex-direction:column;padding:18px;gap:12px;min-width:0}.v6 .pv .big{flex:1;border-radius:18px;background:#222 center/contain no-repeat;border:1px solid #ffffff12}
+.v6 .pv .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.v3 .it .tg,.v6 .it .tg{font-size:8px;padding:2px 5px;top:4px;left:4px;max-width:60px;overflow:hidden}.v3 .nw,.v6 .nw{position:static!important;margin-right:10px;flex:none}
+@media(max-width:900px){.side,.v6 .pv{display:none}.v6 .lst{width:100%}.v5 .hero{flex-direction:column}.st{padding:8px}}
+@media(max-width:600px){.v1 .grid,.v4 .grid,.v5 .grid,.v2 .row{grid-template-columns:repeat(2,1fr)}.v3 .mt{flex-direction:column;align-items:flex-start;gap:2px}.v3 .acts{display:none}.hd small{display:none}}
+</style></head><body>
+<div class="vb" id="vb"><b>PRÓBA · Fotók és dokumentumok</b></div>
+<div class="st"><div class="pn" id="pn"></div></div>
+<div class="vw" id="vw"><div class="bx"><div class="im" id="vwi"></div><div class="pa" id="vwp"></div></div></div>
+<script>
+const V=[["Rács + app-kártya","Balra nagy képek rácsban, jobbra: így fotózz az appból + törlés éjfélkor"],["Naponként","Ma / Tegnap csoportokban, nagy képekkel"],["Lista","Soronként: kép, név, ki küldte, mikor, gombok egyből"],["Nagy képek","Álló, nagy képek, a név a képen"],["Számok felül","Fent: ma érkezett, dolgozónként, törlésig — alatta a képek"],["Lista + előnézet","Balra lista, jobbra nagyban a kiválasztott kép, gombokkal"]];
+const C=["#f0c766","#7fb7ff","#ff8fa3","#8ee6b5","#c9a0ff"];
+function svg(t,a,b){const s={paper:`<rect width="400" height="300" fill="${a}"/><rect x="90" y="25" width="220" height="260" rx="6" fill="#f4f1ea" transform="rotate(-3 200 150)"/>${[60,80,100,120,150,170,190,210].map(y=>`<rect x="115" y="${y}" width="${100+((y*7)%70)}" height="7" rx="3" fill="#bbb" transform="rotate(-3 200 150)"/>`).join("")}`,
+shelf:`<rect width="400" height="300" fill="${a}"/><rect y="90" width="400" height="14" fill="#3a2f20"/><rect y="210" width="400" height="14" fill="#3a2f20"/>${[20,90,160,230,300].map((x,i)=>`<rect x="${x}" y="${20+(i%2)*10}" width="55" height="${70-(i%2)*10}" rx="4" fill="${b}"/><rect x="${x+8}" y="130" width="50" height="80" rx="4" fill="#e9e6df"/>`).join("")}`,
+box:`<rect width="400" height="300" fill="${a}"/><rect x="80" y="60" width="240" height="180" rx="10" fill="${b}"/><rect x="100" y="90" width="120" height="12" rx="6" fill="#fff8"/><rect x="100" y="112" width="80" height="10" rx="5" fill="#fff5"/><rect x="230" y="160" width="70" height="60" fill="#fff"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${236+i*8}" y="168" width="${i%3?3:5}" height="44" fill="#111"/>`).join("")}`};
+return "url('data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">${s[t]}</svg>`)+"')"}
+const P=["Kiss Anna","Nagy Béla","Tóth Cili"];
+const IT=[["Szállítólevél – Samsung","doc","paper",0,0,"ma 13:42",1],["Polc – tokok","img","shelf",1,0,"ma 12:10",1],["Átvételi elismervény","pdf","paper",2,0,"ma 11:05",0],["Sérült doboz","img","box",0,0,"ma 10:20",0],["Leltár – vitrin","img","shelf",1,0,"ma 09:12",0],["Számla – futár","doc","paper",2,1,"tegnap 18:40",0],["Csomag címke","img","box",0,1,"tegnap 16:02",0],["Kirakat","img","shelf",2,1,"tegnap 10:30",0]].map((x,i)=>({id:i,name:x[0],k:x[1],th:svg(x[2],["#3a3227","#2b3340","#3a2b33"][i%3],["#5a6b85","#8a5a5a","#5a8a6a","#8a7a4a"][i%4]),by:P[x[3]],c:C[x[3]],day:x[4],t:x[5],nw:x[6]}));
+let v=+((location.hash.match(/v(\d)/)||[])[1]||1),F="all",Q="",SEL=0;
+const ini=n=>n.split(" ").map(x=>x[0]).join("");
+const tg=x=>x.k==="pdf"?'<span class="tg pdf">PDF</span>':x.k==="doc"?'<span class="tg doc">DOKUMENTUM</span>':"";
+const L=()=>IT.filter(x=>(F==="all"||x.k===F)&&(!Q||(x.name+x.by).toLowerCase().includes(Q)));
+function card(x,i){return `<button class="it${SEL===x.id&&v===6?" sel":""}" data-id="${x.id}" style="--i:${i}"><span class="th" style="background-image:${x.th}"></span>${tg(x)}${x.nw?'<span class="nw">ÚJ</span>':""}<span class="mt"><b>${x.name}</b><small><span class="av" style="background:${x.c}">${ini(x.by)}</span>${x.by} · 📱 app · ${x.t}</small></span>${v===3?`<span class="acts"><span class="btn">⬇ Letöltés</span><span class="btn">🗑</span></span>`:""}</button>`}
+const appCard=`<div class="card"><h3>📱 Fotózni a dolgozói appból tudsz</h3><div class="ph"><div class="tp"><i class="c"></i><i></i><i></i></div><div class="k"></div><div class="k"></div></div><p>Nyisd meg a telefonodon a <b style="color:#fff">FirstPhone dolgozói appot</b>, és koppints fent a <b style="color:var(--y2)">📷 ikonra</b>. Amit ott fotózol, itt <b style="color:#fff">azonnal</b> megjelenik.</p></div>`;
+function delCard(){const m=new Date();const left=24*60-(m.getHours()*60+m.getMinutes());return `<div class="card"><h3>🕛 Éjfélkor minden törlődik</h3><p>Ami kell, még ma töltsd le (⬇) vagy csatold (pl. a Leltárhoz).</p><div class="dlbar" style="--p:${Math.round(100-left/14.4)}%"><i></i></div><p style="margin-top:8px"><b style="color:#ffb0b0">még ${Math.floor(left/60)} óra ${left%60} perc</b> · ${IT.length} db</p></div>`}
+const tools=()=>`<div class="tl"><input class="q" id="q" placeholder="🔎 Keresés: név, dolgozó…" value="${Q}"><div class="sg">${[["all","Mind"],["img","Kép"],["doc","Dokumentum"],["pdf","PDF"]].map(([k,t])=>`<button data-f="${k}" class="${F===k?"on":""}">${t}</button>`).join("")}</div><span style="flex:1"></span><label class="btn" title="Gépről feltöltés (pl. CamScanner PDF)">📂 Fájl a gépről<input type="file" hidden></label></div>`;
+function draw(){
+ document.getElementById("vb").innerHTML='<b>PRÓBA · Fotók és dokumentumok</b>'+V.map((x,i)=>`<button data-v="${i+1}" class="${v===i+1?"on":""}">${i+1}. ${x[0]}</button>`).join("")+`<span>${V[v-1][1]}</span>`;
+ const l=L(),pn=document.getElementById("pn");pn.className="pn v"+v;
+ const hd=`<div class="hd"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><div><h1>Fotók és dokumentumok</h1><small>Amit a dolgozók az appból fotóznak — azonnal itt</small></div><span class="sp"></span>${v!==1&&v!==5?`<span class="chip y">📱 Fotózás: dolgozói app → 📷</span><span class="chip r">🕛 éjfélkor törlődik</span>`:`<span class="chip">${IT.length} db</span>`}<button class="x">✕</button></div>`;
+ const empty=l.length?"":`<div class="emp">Nincs találat</div>`;
+ let body="";
+ if(v===1)body=`<div class="bd"><div style="flex:1;display:flex;flex-direction:column;min-width:0">${tools()}<div class="grid">${l.map(card).join("")}${empty}</div></div><div class="side">${appCard}${delCard()}</div></div>`;
+ else if(v===2)body=`${tools()}<div class="grid">${[0,1].map(d=>{const g=l.filter(x=>x.day===d);return g.length?`<div class="day"><h4>${d?"Tegnap":"Ma"} · ${g.length} db</h4><div class="row">${g.map(card).join("")}</div></div>`:""}).join("")}${empty}</div>`;
+ else if(v===5){const by={};IT.filter(x=>!x.day).forEach(x=>by[x.by]=(by[x.by]||0)+1);
+  body=`<div class="bd"><div class="hero"><div class="card"><span class="n">${IT.filter(x=>!x.day).length}</span><div><h3>ma érkezett</h3><p>${Object.entries(by).map(([n,c])=>`${n.split(" ")[1]}: ${c}`).join(" · ")}</p></div></div><div class="card"><span class="n">📷</span><div><h3>Fotózás az appból</h3><p>Dolgozói app → fent a 📷 ikon</p></div></div><div class="card" style="border-color:rgba(239,90,90,.35)"><span class="n" style="color:#ff8a8a">🕛</span><div><h3>Éjfélkor törlődik</h3><p>ami kell, töltsd le ma</p></div></div></div>${tools()}<div class="grid">${l.map(card).join("")}${empty}</div></div>`}
+ else if(v===6){const s=IT.find(x=>x.id===SEL)||l[0]||IT[0];SEL=s.id;
+  body=`<div class="bd"><div class="lst">${tools().replace('class="q"','class="q" style="max-width:none"').replace(/<span style="flex:1"><\/span><label[\s\S]*<\/label>/,"")}<div class="grid">${l.map(card).join("")}${empty}</div></div><div class="pv"><div class="big" style="background-image:${s.th}"></div><div class="bar"><div style="flex:1;min-width:0"><b style="font-size:17px">${s.name}</b><br><small style="color:var(--m)">${s.by} · 📱 app · ${s.t}</small></div><span class="btn p">⬇ Letöltés</span><span class="btn">📎 Leltárhoz</span><span class="btn">✎ Átnevezés</span><span class="btn">🗑 Törlés</span></div></div></div>`}
+ else body=`${tools()}<div class="grid">${l.map(card).join("")}${empty}</div>`;
+ pn.innerHTML=hd+body;
+ const q=document.getElementById("q");if(q){q.oninput=()=>{Q=q.value.toLowerCase();const p=q.selectionStart;draw();const n=document.getElementById("q");n.focus();n.setSelectionRange(p,p)}}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){v=+b.dataset.v;location.hash="v"+v;draw();return}
+ const f=e.target.closest("[data-f]");if(f){F=f.dataset.f;draw();return}
+ const it=e.target.closest(".it");if(it){const x=IT[+it.dataset.id];if(v===6){SEL=x.id;draw();return}
+  document.getElementById("vwi").style.backgroundImage=x.th;document.getElementById("vwp").innerHTML=`<h3>${x.name}</h3><small style="color:var(--m)">${x.by} · 📱 app · ${x.t}</small><span style="flex:1"></span><span class="btn p">⬇ Letöltés</span><span class="btn">📎 Csatolás a Leltárhoz</span><span class="btn">✎ Átnevezés</span><span class="btn">🗑 Törlés</span><span class="btn" data-cl>Bezárás</span>`;document.getElementById("vw").classList.add("on");return}
+ if(e.target.id==="vw"||e.target.closest("[data-cl]"))document.getElementById("vw").classList.remove("on")});
+draw();
+</script></body></html>
