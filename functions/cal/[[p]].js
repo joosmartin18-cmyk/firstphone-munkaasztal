@@ -346,8 +346,8 @@ function page(o) {
     const tm2 = t => esc(t).replace(":", "<em>:</em>");
     return `<div class="h4${isT ? " now" : ""}${nx[5] ? " away" : ""}" data-s="${esc(nx[1])}" data-e="${esc(nx[2])}"><small class="l"><span class="now"></span> ${isT ? "Ma dolgozol" : "Következő műszak · " + esc(rel(nx[0]))}</small>
       <div class="tm">${nx[1] ? tm2(nx[1]) + '<span class="dash">–</span>' + tm2(nx[2]) : esc(PART[nx[3]] || "")}</div><div class="zr" id="h4z">${isT ? esc(PART[nx[3]] || "") : esc(wd + ", " + HU_M[I.m - 1] + " " + I.d + ". · " + (PART[nx[3]] || ""))}</div>
-      ${isT && nx[1] ? `<div class="pbar"><i id="h4b"></i></div><div class="pl"><span>${esc(nx[1])}</span><span id="h4p"></span><span>${esc(nx[2])}</span></div>` : ""}
-      <div class="st3"><div><b data-n="${monD}">0</b><span>nap ebben a hónapban</span></div><div><b data-n="${monH}">0</b><span>óra (szünet nélkül)</span></div><div>${aft ? `<b data-n="${dDiff(aft[0])}">0</b><span>nap a következő műszakig</span>` : `<b>–</b><span>nincs több beosztott nap</span>`}</div></div>
+      <div class="dt4"><i></i><i></i><i></i><i></i></div>${isT && nx[1] ? `<div class="pbar"><i id="h4b"></i></div><div class="pl"><span>${esc(nx[1])}</span><span id="h4p"></span><span>${esc(nx[2])}</span></div>` : ""}
+      <div class="st3"><div><b data-n="${monD}">0</b><span>nap ${HU_M[+today.slice(5, 7) - 1]}${/ber$/.test(HU_M[+today.slice(5, 7) - 1]) ? "ben" : "ban"}</span></div><div><b data-n="${monH}">0</b><span>óra</span></div><div>${aft ? `<b data-n="${dDiff(aft[0])}">0</b><span>nap a következőig</span>` : `<b>–</b><span>nincs több beosztott nap</span>`}</div></div>
       ${nx[5] ? `<div class="bm">🔁 Helyettesítés: <span class="pc b">FirstPhone ${esc(nx[5])}</span></div>` : nx[4] ? `<div class="bm">Veled: <span class="pc">${esc(nx[4])}</span></div>` : ""}</div>`; })();
   const w4 = (() => { const [ty, tmo, td] = today.split("-").map(Number); let n = 0;
     const cells = Array.from({ length: 7 }, (_, i) => { const dt = new Date(Date.UTC(ty, tmo - 1, td + i)), k = dt.toISOString().slice(0, 10), L = all.filter(x => x[0] === k); if (L.length) n++;
@@ -515,6 +515,53 @@ html.ui-uj .tb button .dot{top:6px !important;box-shadow:0 0 0 2px #181818 !impo
 
 
 
+
+/* ===== v4b: a próbához igazítva ===== */
+.dt4,.sw4,.dl4,.av4,.wv4,.mind4,.c4s{display:none;}
+html.ui-uj .dl4{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#9a8f7c;margin-bottom:1px;}
+html.ui-uj body .top small{display:none !important;}
+html.ui-uj .wv4{display:inline-block;margin-left:6px;transform-origin:70% 80%;animation:wv4 2.4s ease-in-out 1.2s 2;}
+@keyframes wv4{0%,60%,100%{transform:none;}10%,30%{transform:rotate(16deg);}20%,40%{transform:rotate(-8deg);}}
+html.ui-uj body .top img{display:none !important;}
+html.ui-uj body .top > .av4{display:grid;place-items:center;flex:0 0 44px !important;width:44px;min-width:0;height:44px;border-radius:50%;background:rgba(251,172,1,.14);color:#f0c766;font-weight:900;font-size:15px;box-shadow:0 0 0 2px #0b0906,0 0 0 3.5px rgba(240,199,102,.55);animation:h4av 3s ease-in-out infinite;}
+html.ui-uj .dt4{display:flex;gap:5px;margin:8px 0 2px;} html.ui-uj .dt4 i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.14);}
+html.ui-uj .dt4 i:first-child{width:18px;background:#FBAC01;animation:dt4 2.4s ease-in-out infinite;}
+@keyframes dt4{50%{width:26px;}}
+html.ui-uj .h4 .pbar{margin-top:10px !important;}
+/* naptár fejléc: cím balra, nyilak jobbra */
+html.ui-uj body #cal .mh{display:flex !important;align-items:center;gap:8px;}
+html.ui-uj body #cal .mh #ml{order:-1;flex:1;text-align:left !important;}
+html.ui-uj body #cal .mh button{width:34px !important;height:34px !important;}
+/* lista */
+html.ui-uj .lst4 h2{display:flex !important;align-items:center;justify-content:space-between;}
+html.ui-uj .mind4{display:inline-block;border:0;background:none;color:#FBAC01;font:800 13px 'Manrope',system-ui,sans-serif;cursor:pointer;padding:4px 2px;}
+html.ui-uj .lst4 li.mr4{display:none !important;} html.ui-uj .lst4.all4 li.mr4{display:flex !important;}
+html.ui-uj body .lst4 .dd{display:flex !important;flex-direction:column;align-items:center;justify-content:center;}
+html.ui-uj body .lst4 .dd small{order:-1;font-size:10px !important;line-height:1.1;}
+/* értesítés lap */
+html.ui-uj .sw4:not([hidden]){display:grid;gap:8px;margin:12px 0;}
+html.ui-uj .sr4{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(240,199,102,.14);}
+html.ui-uj .sr4 > i{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:rgba(255,255,255,.06);}
+html.ui-uj .sr4 span{flex:1;min-width:0;display:flex;flex-direction:column;} html.ui-uj .sr4 b{font-size:14.5px;color:#fff;} html.ui-uj .sr4 small{font-size:12px;color:#9a8f7c;}
+html.ui-uj .sr4.main{border-color:rgba(251,172,1,.4);background:rgba(251,172,1,.08);}
+html.ui-uj .tg4{position:relative;flex:none;width:52px;height:30px;border-radius:30px;border:0;padding:0;background:rgba(255,255,255,.14);cursor:pointer;transition:background .3s;}
+html.ui-uj .tg4::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.5,.5,1);}
+html.ui-uj .tg4.on{background:#34C38F;} html.ui-uj .tg4.on::after{transform:translateX(22px);}
+html.ui-uj em.tg4{cursor:default;} html.ui-uj em.tg4.dis:not(.on){opacity:.5;}
+html.ui-uj body .pg[data-pg="n"] #nb{display:none !important;}
+html.ui-uj body .pg[data-pg="n"] #nx:not([hidden]){display:flex !important;justify-content:center;text-align:center;}
+html.ui-uj body .pg[data-pg="n"] #nt{margin:2px 0 4px;}
+html.ui-uj body .pg.sh4 h2{display:flex !important;align-items:center;gap:8px;font-size:21px !important;}
+html.ui-uj body .pg[data-pg="n"] h2::before{content:"🔔";} html.ui-uj body .pg[data-pg="c"] h2::before{content:"📅";}
+/* naptár lap */
+html.ui-uj .c4s{display:block;margin:2px 0 12px;}
+html.ui-uj body .pg[data-pg="c"] a.b{display:flex !important;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:54px;margin-top:8px;}
+html.ui-uj body .pg[data-pg="c"] a.b > i,html.ui-uj body .pg[data-pg="n"] .b > i{display:none !important;}
+html.ui-uj body .pg[data-pg="c"] a.b span{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15.5px;}
+html.ui-uj body .pg[data-pg="c"] a.b span small{font-weight:600;font-size:11.5px;opacity:.7;}
+html.ui-uj body .pg[data-pg="c"] a.b::before{font-size:18px;}
+html.ui-uj body a.c4i::before{content:"🍎";} html.ui-uj body a.c4g::before{content:"🗓️";} html.ui-uj body a.c4o::before{content:"📆";} html.ui-uj body a.c4d::before{content:"⬇️";}
+html.ui-uj body .pg[data-pg="n"] #nx span{display:flex;flex-direction:column;align-items:center;font-weight:800;}
 /* ===== v4 Kérés (Martin, 2026-12-14) ===== */
 .rq4s,.rq4c,.rq4sum{display:none;}
 .rq-in{box-sizing:border-box;max-width:100%;width:100%;min-width:0;}
@@ -741,17 +788,17 @@ ${dutyHtml}${hero}${h4}${w4}
 <div class="card" id="cal"><div class="mh"><button type="button" id="mp" aria-label="Előző hónap">‹</button><b id="ml"></b><button type="button" id="mn" aria-label="Következő hónap">›</button></div>
 <div class="wk"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div><div class="gr" id="gr"></div><div class="dsel" id="ds" hidden></div>
 <div class="lg"><span><i></i>dolgozol${cnt ? " · ebben a hónapban " + cnt + " nap" : ""}</span><span><i class="b"></i>helyettesítés</span></div></div>
-<div class="card"><h2>Következő műszakjaid</h2><ul>${list}</ul></div>
+<div class="card lst4"><h2>Következő műszakjaid</h2><ul>${list}</ul></div>
 </section>
-<section class="pg sh4" data-pg="n"><div class="hd4"></div><div class="card"><h2>🔔 Értesítés</h2><div class="nt" id="nt">Ha új havi beosztás jön, vagy változik a beosztásod, a telefonod szól.</div>
+<section class="pg sh4" data-pg="n"><div class="hd4"></div><div class="card"><h2>🔔 Értesítés</h2><div class="sw4" id="sw4"></div><div class="nt" id="nt">Ha új havi beosztás jön, vagy változik a beosztásod, a telefonod szól.</div>
 <button class="b p" id="nb" type="button" hidden><i>🔔</i><span>Értesítést kérek<small>egyszer kell engedélyezni</small></span></button>
 <button class="b" id="nx" type="button" hidden><i>📨</i><span>Próba értesítés<small>így fog kinézni</small></span></button>
 <div class="st" id="ns"></div></div></section>
-<section class="pg sh4" data-pg="c"><div class="hd4"></div><div class="card"><h2>📅 A naptáradba</h2>
-<a class="b p" href="${esc(o.web.replace(/^https:/, "webcal:"))}"><i>🍎</i><span>iPhone / iPad / Mac naptár<small>Feliratkozás → magától frissül</small></span></a>
-<a class="b" href="${esc(g)}"><i>🗓️</i><span>Google Naptár<small>Android, Gmail — „Hozzáadás” gomb</small></span></a>
-<a class="b" id="oa" href="calshow:" hidden><i>📆</i><span>Naptár app megnyitása<small>ha már feliratkoztál</small></span></a>
-<a class="b" href="${esc(o.ics)}"><i>⬇️</i><span>Csak letöltés (.ics)<small>egyszeri, nem frissül magától</small></span></a></div></section>
+<section class="pg sh4" data-pg="c"><div class="hd4"></div><div class="card"><h2>📅 A naptáradba</h2><div class="nt c4s">Egyszer kell beállítani, utána magától frissül.</div>
+<a class="b p c4i" href="${esc(o.web.replace(/^https:/, "webcal:"))}"><i>🍎</i><span>iPhone / iPad / Mac naptár<small>Feliratkozás → magától frissül</small></span></a>
+<a class="b c4g" href="${esc(g)}"><i>🗓️</i><span>Google Naptár<small>Android, Gmail — „Hozzáadás” gomb</small></span></a>
+<a class="b c4o" id="oa" href="calshow:" hidden><i>📆</i><span>Naptár app megnyitása<small>ha már feliratkoztál</small></span></a>
+<a class="b c4d" href="${esc(o.ics)}"><i>⬇️</i><span>Csak letöltés (.ics)<small>egyszeri, nem frissül magától</small></span></a></div></section>
 <section class="pg" data-pg="r"><div class="card"><h2>🙋 Kérés a beosztáshoz</h2><div class="nt">Jelezd előre, ha valamelyik napon nem tudsz jönni, csak félnapot tudsz, vagy szabadságot kérsz. A boltban a beosztás tervezésekor látni fogják.</div>
 <div class="rq4s" id="rq4s"><div data-s="1"><i>1</i><span>Nap</span></div><b></b><div data-s="2"><i>2</i><span>Mit kérsz</span></div><b></b><div data-s="3"><i>3</i><span>Küldés</span></div></div>
 <label class="rq-l" for="rqd">Melyik napra?</label><input class="rq-in" type="date" id="rqd" min="${esc(today)}"><div class="rq4c" id="rq4c"></div>
@@ -921,6 +968,33 @@ ${dutyHtml}${hero}${h4}${w4}
     Array.prototype.forEach.call(D.querySelectorAll('.h4 [data-n]'),function(b){ var n=parseFloat(b.dataset.n)||0, half=n%1!==0, t0=0;
       var st=function(ts){ t0=t0||ts; var k=Math.min(1,(ts-t0)/1100), v=n*(1-Math.pow(1-k,3)); b.textContent = (k<1 ? Math.round(v) : (half ? String(n).replace('.',',') : n)); if(k<1) requestAnimationFrame(st); };
       setTimeout(function(){ requestAnimationFrame(st); }, parseFloat(getComputedStyle(R).getPropertyValue('--d0'))*1000+300); });
+  }catch(e){}
+  /* v4b (Martin, 2026-12-14): a próbához igazítva — fejléc, lista, lapok */
+  try{
+    var D2=document, top4=D2.querySelector('.top'), h1=top4&&top4.querySelector('h1'), img=top4&&top4.querySelector('img');
+    if(h1){ var dd=new Date(), MN2=['JANUÁR','FEBRUÁR','MÁRCIUS','ÁPRILIS','MÁJUS','JÚNIUS','JÚLIUS','AUGUSZTUS','SZEPTEMBER','OKTÓBER','NOVEMBER','DECEMBER'], DN2=['VASÁRNAP','HÉTFŐ','KEDD','SZERDA','CSÜTÖRTÖK','PÉNTEK','SZOMBAT'];
+      var dl4=D2.createElement('div'); dl4.className='dl4'; dl4.textContent=DN2[dd.getDay()]+', '+MN2[dd.getMonth()]+' '+dd.getDate()+'.'; h1.parentNode.insertBefore(dl4,h1);
+      var wv=D2.createElement('span'); wv.className='wv4'; wv.textContent='👋'; h1.appendChild(wv);
+      var nm=(h1.textContent.replace(/^Szia,\\s*/,'').replace(/[!👋\\s]+$/,'')||'').trim();
+      if(img){ var av=D2.createElement('div'); av.className='av4'; av.textContent=(${JSON.stringify(nm || "")}||nm).split(/\\s+/).map(function(s){return s.charAt(0);}).slice(0,2).join('').toUpperCase()||'FP'; img.parentNode.insertBefore(av,img); } }
+    /* lista: hét napja a csempén, első 5 + Mind */
+    var DS=['V','H','K','Sze','Cs','P','Szo'], lis=D2.querySelectorAll('.lst4 li[data-k]');
+    Array.prototype.forEach.call(lis,function(li,i){ var p=li.dataset.k.split('-').map(Number), s=li.querySelector('.dd small'); if(s) s.textContent=DS[new Date(p[0],p[1]-1,p[2]).getDay()]; if(i>=5) li.classList.add('mr4'); });
+    var h2l=D2.querySelector('.lst4 h2'); if(h2l){ h2l.textContent='Következő műszakok'; if(lis.length>5){ var mb=D2.createElement('button'); mb.type='button'; mb.className='mind4'; mb.textContent='Mind ›'; h2l.appendChild(mb);
+      mb.onclick=function(){ var o=D2.querySelector('.lst4').classList.toggle('all4'); mb.textContent=o?'Kevesebb ‹':'Mind ›'; }; } }
+    /* értesítés lap: kapcsolók */
+    var sw=D2.getElementById('sw4'), nb2=D2.getElementById('nb'), nx2=D2.getElementById('nx'), ns2=D2.getElementById('ns');
+    if(sw&&nb2&&nx2){ var h2n=sw.previousElementSibling; if(h2n) h2n.textContent='Értesítések';
+      var nt2=D2.getElementById('nt'); if(nt2) sw.parentNode.insertBefore(nt2,sw); if(nt2&&!/Főképernyő|főképernyő/.test(nt2.innerHTML)) nt2.textContent='A telefonod szól, ha változik a beosztásod.';
+      sw.innerHTML='<div class="sr4 main"><i>🔔</i><span><b>Értesítés ezen a telefonon</b><small id="sw4s">kapcsold be egyszer</small></span><button type="button" class="tg4" id="tg4" aria-label="Értesítés"></button></div>'
+        +'<div class="sr4"><i>📅</i><span><b>Új havi beosztás</b><small>amikor elkészül</small></span><em class="tg4 on dis"></em></div>'
+        +'<div class="sr4"><i>✏️</i><span><b>Változás a beosztásban</b><small>ha valaki módosít</small></span><em class="tg4 on dis"></em></div>';
+      var tg=D2.getElementById('tg4'), s4=D2.getElementById('sw4s');
+      var sync=function(){ var can=!nb2.hidden||!nx2.hidden, on=!nx2.hidden; sw.hidden=!can; tg.classList.toggle('on',on); s4.textContent=on?'bekapcsolva ✓':'kapcsold be egyszer';
+        Array.prototype.forEach.call(sw.querySelectorAll('em.tg4'),function(e){ e.classList.toggle('on',on); }); };
+      tg.onclick=function(){ if(!nx2.hidden){ ns2.className='st'; ns2.textContent='Kikapcsolni a telefon beállításaiban tudod (Értesítések → Beosztás).'; return; } nb2.click(); };
+      new MutationObserver(sync).observe(nb2,{attributes:true}); new MutationObserver(sync).observe(nx2,{attributes:true}); sync(); }
+    var h2c=D2.querySelector('.pg[data-pg="c"] h2'); if(h2c) h2c.textContent='Telefon naptárába';
   }catch(e){}
 })();
 </script></body></html>`;
