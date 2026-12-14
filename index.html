@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-000802";</script>
+<script>window.FP_BUILD="20261215-000951";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -70712,6 +70712,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     return null;
   }
   window.__fpDocCls = docCls;   /* próbához */
+  const CLS_T = [["ÁTVÉTELI_ELISMERVÉNY","Átvételi"],["SZÁMLA","Számla"],["ZÁRÁS","Zárás"],["TÉVES_BEVITEL","Téves bevitel"],["SZTORNÓ","Sztornó"],["PÉNZ_KI","Pénz ki"],["PÉNZ_BE","Pénz be"],["LELTÁR","Leltár"],["FOTÓ","Egyéb fotó"]];
   const aiBusy = new Set(), aiRunning = x=> !!x && (aiBusy.has(x.id) || (x.ai === "run" && Date.now() - (x.aiRunAt || 0) < 180000));
   async function aiRun(it, srcs){
     if(!col || !srcs || !srcs.length || aiBusy.has(it.id)) return null;
@@ -70721,7 +70722,9 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       for(let i = 0; i < srcs.length; i++){ const j = await aiCall(aiB64(srcs[i]), i + 1, srcs.length); if(!title && j.title) title = j.title; out.push(srcs.length > 1 ? `— ${i + 1}. oldal —\n${j.text || ""}` : (j.text || "")); }
       const txt = out.join("\n\n").trim().slice(0, 60000), patch = { ai:"ok", txt, aiT:title.slice(0, 80), aiAt:Date.now() };
       const C = docCls(txt, it.at || Date.now()); if(C){ patch.cls = C.cls; patch.lt = C.lt ? 1 : 0; }
-      if(autoName(it.name)){ if(C) patch.name = C.name.slice(0, 90); else if(title) patch.name = (title.slice(0, 60) + "_" + clsDate(it.at)).replace(/\s+/g, "_"); }
+      let cur = it; try{ const s0 = await ref.get(); if(s0.exists) cur = s0.data(); }catch(e){}
+      if(cur.man){ delete patch.cls; delete patch.lt; }
+      if(!cur.man && autoName(cur.name || it.name)){ if(C) patch.name = C.name.slice(0, 90); else if(title) patch.name = (title.slice(0, 60) + "_" + clsDate(it.at)).replace(/\s+/g, "_"); }
       await ref.set(patch, { merge:true }); Object.assign(it, patch);
       note(C ? `🏷️ Felismertem: ${patch.name || C.name}` : `🤖 Az AI kiolvasta a szöveget${title ? ": " + title : ""} — megnyitva a 📝 Szöveg gombbal másolhatod.`); return patch;
     }catch(e){ const m = (e && e.message) || String(e);
@@ -70777,7 +70780,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   async function view(it, auto){
     const old = document.getElementById("scView"); if(old) old.remove();
     viewing = it.id; const m = document.createElement("div"); m.className = "sc-view" + (auto ? " auto" : ""); m.id = "scView";
-    m.innerHTML = `<div class="sc-vc" role="dialog" aria-label="${E(it.name)}"><div class="sc-vh">${auto ? `<span class="sc-new">📲 Most érkezett</span>` : ""}<input class="sc-vn" value="${E(it.name)}" maxlength="80" title="Átnevezés"><small>${it.kind === "pdf" ? "📄 PDF" : it.kind === "doc" ? "📄 Dokumentum" + (it.np > 1 ? " · " + it.np + " oldal" : "") : "🖼️ Fotó"} · ${kb(it.size || 0)} · ${when(it.at)}${it.by ? " · 👤 " + E(it.by) : ""}</small>
+    m.innerHTML = `<div class="sc-vc" role="dialog" aria-label="${E(it.name)}"><div class="sc-vh">${auto ? `<span class="sc-new">📲 Most érkezett</span>` : ""}<input class="sc-vn" value="${E(it.name)}" maxlength="80" title="Átnevezés"><small>${it.kind === "pdf" ? "📄 PDF" : it.kind === "doc" ? "📄 Dokumentum" + (it.np > 1 ? " · " + it.np + " oldal" : "") : "🖼️ Fotó"} · ${kb(it.size || 0)} · ${when(it.at)}${it.by ? " · 👤 " + E(it.by) : ""}</small><div class="sc-vty"><span>✏️ Mi ez?</span>${CLS_T.map(([k, t])=> `<button type="button" data-cty="${k}" class="${(it.cls || "") === k ? "on" : ""}">${t}</button>`).join("")}</div>
       <div class="sc-va">${it.kind === "doc" ? `<div class="sc-eseg sc-vf" title="Milyen fájlként töltse le">${FMTS.map(([k, t])=> `<button type="button" data-vf="${k}" class="${(it.fmt || "pdf") === k ? "on" : ""}">${k === "png" ? "PNG" : fmtL(k)}</button>`).join("")}</div><button type="button" data-v="dl" class="dlf" title="Letöltés">⬇ ${fmtL(it.fmt)}</button>` : `<button type="button" data-v="dl" title="Letöltés">⬇<span class="sc-ml">Letöltés</span></button>`}<button type="button" data-v="rot" title="Forgatás"${it.kind === "pdf" || it.np > 1 ? " hidden" : ""}>⟳<span class="sc-ml">Forgatás</span></button><button type="button" data-v="docify" title="Dokumentumként javítás: lap felismerése, kiegyenesítés, feljavítás — újként menti"${it.kind === "pdf" || it.np > 1 ? " hidden" : ""}>✂️ Javítás</button><button type="button" data-v="ai" class="sc-vai${it.txt ? " has" : ""}" title="${it.txt ? "A kiolvasott szöveg (másolás, letöltés)" : "🤖 Az AI kiolvassa a szöveget — másolható, kereshető"}">${it.txt ? "📝 Szöveg" : aiRunning(it) ? "🤖 Olvasás…" : "🤖 Szöveg"}</button><button type="button" data-v="del" class="dl" title="Törlés">🗑<span class="sc-ml">Törlés</span></button><button type="button" data-v="x" title="Bezárás (Esc)">✕</button></div></div>
       <div class="sc-vb">${it.th ? `<img class="sc-th" src="${it.th}" alt="">` : ""}<div class="sc-ld"><span></span>betöltés…</div></div><div class="sc-txt" hidden></div></div>`;
     document.body.appendChild(m);
@@ -70794,7 +70797,10 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     drawTxt();
     const esc = e=>{ if(e.key === "Escape" && document.activeElement !== m.querySelector(".sc-vn")){ e.preventDefault(); e.stopPropagation(); close(); } };
     document.addEventListener("keydown", esc, true);
-    const nm = m.querySelector(".sc-vn"); nm.onchange = ()=>{ const v = nm.value.trim().slice(0, 80); if(v && v !== it.name){ col.doc(it.id).set({ name:v }, { merge:true }).catch(()=>{}); it.name = v; note("✏️ Átnevezve."); } };
+    const nm = m.querySelector(".sc-vn"); nm.onchange = ()=>{ const v = nm.value.trim().slice(0, 90); if(v && v !== it.name){ col.doc(it.id).set({ name:v, man:1 }, { merge:true }).catch(()=>{}); it.name = v; it.man = 1; note("✏️ Átnevezve."); } };
+    /* ✏️ fajta kézzel (ha rosszul ismerte fel): név = FAJTA_dátum */
+    m.querySelectorAll("[data-cty]").forEach(b=> b.onclick = ()=>{ const k = b.dataset.cty, v = (k === "FOTÓ" ? "FOTÓ" : k) + "_" + clsDate(it.at); nm.value = v; it.name = v; it.cls = k; it.lt = k === "LELTÁR" ? 1 : 0; it.man = 1;
+      col.doc(it.id).set({ name:v, cls:k, lt:it.lt, man:1 }, { merge:true }).catch(()=>{}); m.querySelectorAll("[data-cty]").forEach(x=> x.classList.toggle("on", x === b)); note("✏️ Átnevezve: " + v); draw(); });
     nm.onkeydown = e=>{ if(e.key === "Enter") nm.blur(); };
     m.addEventListener("click", async e=>{ const vf = e.target.closest("[data-vf]"); if(vf){ it.fmt = vf.dataset.vf; fmtSet(it.fmt); col.doc(it.id).set({ fmt:it.fmt }, { merge:true }).catch(()=>{}); m.querySelectorAll("[data-vf]").forEach(x=> x.classList.toggle("on", x === vf)); const d = m.querySelector(".dlf"); if(d) d.textContent = "⬇ " + fmtL(it.fmt); return; }
       const b = e.target.closest("[data-v]"); if(e.target === m){ close(); return; } if(!b) { const im = e.target.closest(".sc-img"); if(im) im.classList.toggle("zoom"); return; }
@@ -70912,7 +70918,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   const clsSeen = new Set();
   function autoCls(d){
     if(clsSeen.has(d.id) || SOLO || (S && S.admin) || !aiOn() || Date.now() < aiNo) return; clsSeen.add(d.id);
-    setTimeout(async ()=>{ try{ const s = await col.doc(d.id).get(); if(!s.exists) return; const x = Object.assign({ id:d.id }, s.data()); if(x.ai || x.cls) return;
+    setTimeout(async ()=>{ try{ const s = await col.doc(d.id).get(); if(!s.exists) return; const x = Object.assign({ id:d.id }, s.data()); if(x.ai || x.cls || x.man) return;
       let blobs = null; for(let k = 0; k < 6 && !blobs; k++){ try{ blobs = await pagesOf(x); }catch(e){ await new Promise(r=> setTimeout(r, 2500)); } } if(!blobs) return;
       const src = await aiSrcOf(x, blobs); await aiRun(x, src); draw(); }catch(e){ console.warn("cls", e); } }, 600 + Math.random() * 2400);
   }
@@ -79886,6 +79892,19 @@ html body.light-theme #scPanel#scPanel.fv1 .fv1-card p.sc-dl{ color:#c03537 !imp
 }
 @media (max-width:520px){ html body #scPanel#scPanel.fv1 .sc-grid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; } html body #scPanel#scPanel.fv1 .fv1-up{ margin-left:0; } html body #scPanel#scPanel.fv1 .sc-cnt{ display:none; } }
 html.m-app body #scPanel#scPanel.fv1 .sc-grid{ padding-bottom:calc(90px + env(safe-area-inset-bottom)) !important; }
+</style>
+
+<style id="scTyCss">
+/* ✏️ „Mi ez?” — fajta kézzel a nézegetőben (mindkét kinézet) */
+.sc-vh .sc-vty{ flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px; }
+.sc-vh .sc-vty > span{ font:800 12px 'Inter',sans-serif; opacity:.75; margin-right:2px; }
+.sc-vh .sc-vty button{ border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:inherit; border-radius:99px; padding:5px 10px; font:700 12px 'Inter',sans-serif; cursor:pointer; }
+.sc-vh .sc-vty button:hover{ border-color:#FBAC01; }
+.sc-vh .sc-vty button.on{ background:#FBAC01; border-color:#FBAC01; color:#111; }
+body.light-theme .sc-vh .sc-vty button{ border-color:rgba(0,0,0,.15); background:#fff; }
+body.light-theme .sc-vh .sc-vty button.on{ background:#FBAC01; color:#111; }
+.sc-vh .sc-vn{ border:1px dashed rgba(251,172,1,.45) !important; }
+@media (max-width:560px){ .sc-vh .sc-vty{ flex-wrap:nowrap; overflow-x:auto; padding-bottom:2px; } .sc-vh .sc-vty button{ flex:none; } }
 </style>
 </body>
 </html>
