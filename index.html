@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-233053";</script>
+<script>window.FP_BUILD="20261215-000652";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -70353,7 +70353,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     if(d.toDateString() === t.toDateString()) return "ma " + hm; if(d.toDateString() === y.toDateString()) return "tegnap " + hm; return `${d.getFullYear()}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}. ${hm}`; };
   const kb = n=> n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
   let fk = "all"; const upDoc = ()=>{ try{ return localStorage.getItem("fp_scan_updoc") === "1"; }catch(e){ return false; } };
-  const kindOk = x=> fk === "all" || (fk === "img" ? (x.kind || "img") === "img" : x.kind === fk);
+  const kindOk = x=> fk === "all" || (fk === "lt" ? !!(x.lt || x.cls === "LELTÁR") : fk === "img" ? (x.kind || "img") === "img" : x.kind === fk);
   let S = null, uid = "", col = null, items = [], unsub = null, btn = null, panel = null, q = "", started = 0, ups = [], viewing = null, vtx = null;
   const who = ()=>{ try{ return (window.fpWhoName && fpWhoName()) || ""; }catch(e){ return ""; } };
   /* ---------- kép tömörítése: max 2200 px, JPEG; előnézet 360 px ---------- */
@@ -70670,7 +70670,48 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     const t = await u.getIdToken(), r = await fetch("/api/ocr", { method:"POST", headers:{ "content-type":"application/json", authorization:"Bearer " + t }, body:JSON.stringify({ img:b64, page, pages }) });
     const j = await r.json().catch(()=> ({})); if(!r.ok || !j.ok) throw new Error(j.error || ("HTTP " + r.status)); return j; }
   /* automatikus név (pl. „Dokumentum ma 14:35”) → az AI címe lesz a neve; amit valaki átnevezett, azt nem bántjuk */
-  const autoName = n=> /^(Dokumentum|Fotó|PDF)( |$)/.test(String(n || "")) || /\(javított\)$/.test(String(n || "")) || /^(IMG|PXL|DSC|DCIM|Photo|Image|Screenshot|WhatsApp Image|Kép|Fénykép)[ _-]?[\d(-]/i.test(String(n || ""));
+  const autoName = n=> /^(Dokumentum|Fotó|PDF)( |$)/.test(String(n || "")) || /^(FOTÓ|PDF|DOKUMENTUM)_\d{4}\.\d{2}\.\d{2}\.$/.test(String(n || "")) || /^(CamScanner|Scanned|Scan|Doc)[ _-]?\d/i.test(String(n || "")) || /\(javított\)$/.test(String(n || "")) || /^(IMG|PXL|DSC|DCIM|Photo|Image|Screenshot|WhatsApp Image|Kép|Fénykép)[ _-]?[\d(-]/i.test(String(n || ""));
+  /* 🏷️ papír-fajta felismerése a kiolvasott szövegből (Martin, 2026-12-14) → név: FAJTA[_részlet]_ÉÉÉÉ.HH.NN. (a fotózás napja) */
+  const clsDate = t=>{ const d = new Date(t || Date.now()), p = v=> String(v).padStart(2, "0"); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}.`; };
+  const clsN = s=> String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[ \t]+/g, " ");
+  const CLS_BR = ["Apple","iPhone","Samsung","Honor","Vivo","Xiaomi","Redmi","POCO","Motorola","Nokia","Oppo","Realme","OnePlus","Google","Huawei","ZTE","Alcatel","TCL","Doro","Nothing","Sony","Blackview","Ulefone","Tecno","Infinix","HMD","CAT","Oukitel","Cubot","Hammer","Maxcom","myPhone"];
+  function clsPhone(raw){
+    const L = String(raw || "").split(/\n/);
+    for(const ln0 of L){ const cells = ln0.split("|").map(s=> s.trim());
+      for(const c of cells){ const m = c.match(new RegExp("\\b(" + CLS_BR.join("|") + ")\\b", "i")); if(!m) continue;
+        let s = c.slice(m.index).split(/\s\+\s|\(|\+|\|/)[0].replace(/\s\d[\d ]*\s*Ft\b.*$/i, "");
+        s = s.replace(/\bdual\s*sim\b/ig, " ").replace(/\b\d{1,2}\s*GB\s*RAM\b/ig, " ").replace(/\bRAM\s*\d{1,2}\s*GB\b/ig, " ").replace(/\b\d{1,2}\s*\/\s*(\d{2,4}\s*(GB|TB))\b/ig, " $1").replace(/\b(\d{2,4})\s+(GB|TB)\b/ig, "$1$2")
+          .replace(/\b(NFC|LTE|eSIM|DS)\b/ig, " ").replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+        if(/^apple iphone/i.test(s) === false && /^iphone/i.test(s)) s = "Apple " + s;
+        if(s.split(" ").length >= 2 && s.length <= 60) return s; } }
+    return "";
+  }
+  function docCls(txt, at){
+    const raw = String(txt || ""), pages = raw.split(/—\s*\d+\.\s*oldal\s*—/).map(s=> s.trim()).filter(Boolean), P = pages.length ? pages : [raw];
+    const kind = t=>{ const n = clsN(t);
+      if(/ATVETELI\s*ELISMERVENY/.test(n)) return "AT";
+      if(/\bSZAMLA\b/.test(n) && (/[A-Z]{3,6}\s?\d{4}\s?\/\s?\d{3,7}/.test(n) || /KIALLITAS|TELJESITES|FIZETESI HATARIDO/.test(n))) return "SZ";
+      if(/NAPI FORGALMI JELENTES|PENZTAR.?JELENTES|ZARAS SORSZAMA|\bNAPNYITAS\b/.test(n)) return "Z";
+      if(/SZTORNO/.test(n)) return /TEVES\s*BEVITEL/.test(n) ? "TB" : "ST";
+      if(/PENZMOZGAS/.test(n)) return /BEFIZETES/.test(n) && !/KIFIZETES/.test(n) ? "BE" : /KIFIZETES/.test(n) ? "KI" : "";
+      if(/\bLELTAR/.test(n)) return "LT";
+      return ""; };
+    const K = P.map(kind), first = K.find(Boolean); if(!first) return null;
+    const same = K.filter(k=> k === first).length, d = clsDate(at), all = clsN(raw);
+    const nm = s=> s.replace(/\s+/g, "_") + "_" + d;
+    if(first === "AT"){ if(same > 1) return { cls:"ÁTVÉTELI_ELISMERVÉNY", name:nm("ÁTVÉTELI_ELISMERVÉNYEK") }; const ph = clsPhone(P[K.indexOf("AT")]); return { cls:"ÁTVÉTELI_ELISMERVÉNY", name:nm("ÁTVÉTELI_ELISMERVÉNY" + (ph ? " " + ph : "")) }; }
+    if(first === "SZ"){ if(same > 1) return { cls:"SZÁMLA", name:nm("SZÁMLÁK") }; const m = clsN(P[K.indexOf("SZ")]).match(/\b([A-Z]{3,6})\s?(\d{4})\s?\/\s?(\d{3,7})\b/); return { cls:"SZÁMLA", name:nm("SZÁMLA" + (m ? " " + m[1] + m[2] + "-" + m[3] : "")) }; }
+    if(first === "Z") return { cls:"ZÁRÁS", name:nm("ZÁRÁS") };
+    if(first === "TB") return { cls:"TÉVES_BEVITEL", name:nm("TÉVES_BEVITEL") };
+    if(first === "ST"){ const m = all.match(/<+\s*SZTORNO\s*>+\s*[\r\n]+\s*-*\s*([A-Z][A-Z ]{2,24}?)\s*-*\s*[\r\n]/); let r = m ? m[1].trim() : "";
+      const RM = { "VISSZARU":"VISSZÁRU", "VEVO ELALLASA":"VEVŐ_ELÁLLÁSA", "ELALLAS":"ELÁLLÁS" }; r = RM[r] || (/^[A-Z ]{3,24}$/.test(r) ? r : "");
+      return { cls:"SZTORNÓ", name:nm("SZTORNÓ" + (r ? " " + r : "")) }; }
+    if(first === "KI") return { cls:"PÉNZ_KI", name:nm("PÉNZ_KI") };
+    if(first === "BE") return { cls:"PÉNZ_BE", name:nm("PÉNZ_BE") };
+    if(first === "LT") return { cls:"LELTÁR", name:nm("LELTÁR"), lt:1 };
+    return null;
+  }
+  window.__fpDocCls = docCls;   /* próbához */
   const aiBusy = new Set(), aiRunning = x=> !!x && (aiBusy.has(x.id) || (x.ai === "run" && Date.now() - (x.aiRunAt || 0) < 180000));
   async function aiRun(it, srcs){
     if(!col || !srcs || !srcs.length || aiBusy.has(it.id)) return null;
@@ -70679,9 +70720,10 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     try{ const out = []; let title = "";
       for(let i = 0; i < srcs.length; i++){ const j = await aiCall(aiB64(srcs[i]), i + 1, srcs.length); if(!title && j.title) title = j.title; out.push(srcs.length > 1 ? `— ${i + 1}. oldal —\n${j.text || ""}` : (j.text || "")); }
       const txt = out.join("\n\n").trim().slice(0, 60000), patch = { ai:"ok", txt, aiT:title.slice(0, 80), aiAt:Date.now() };
-      if(title && autoName(it.name)) patch.name = title.slice(0, 80);
+      const C = docCls(txt, it.at || Date.now()); if(C){ patch.cls = C.cls; patch.lt = C.lt ? 1 : 0; }
+      if(autoName(it.name)){ if(C) patch.name = C.name.slice(0, 90); else if(title) patch.name = (title.slice(0, 60) + "_" + clsDate(it.at)).replace(/\s+/g, "_"); }
       await ref.set(patch, { merge:true }); Object.assign(it, patch);
-      note(`🤖 Az AI kiolvasta a szöveget${title ? ": " + title : ""} — megnyitva a 📝 Szöveg gombbal másolhatod.`); return patch;
+      note(C ? `🏷️ Felismertem: ${patch.name || C.name}` : `🤖 Az AI kiolvasta a szöveget${title ? ": " + title : ""} — megnyitva a 📝 Szöveg gombbal másolhatod.`); return patch;
     }catch(e){ const m = (e && e.message) || String(e);
       if(m === "noai"){ aiNo = Date.now() + 10 * 60e3; ref.set({ ai:"" }, { merge:true }).catch(()=>{}); note("🤖 Az AI szövegkiolvasás még nincs bekapcsolva a Cloudflare-ben — a dokumentum így is el van mentve."); return null; }
       ref.set({ ai:"err" }, { merge:true }).catch(()=>{}); note("🤖 Nem sikerült kiolvasni a szöveget: " + m); return null;
@@ -70716,7 +70758,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         for(let i = 0; i < n; i++){ await ref.collection("p").doc(String(i)).set({ d:data.slice(i * CH, (i + 1) * CH) }); up.p = (i + 1) / (n + 1); draw(); }
         const nm = (file.name && !/^image\.(jpe?g|png)$/i.test(file.name) && !file._gen ? file.name.replace(/\.[a-z0-9]+$/i, "") : "") || (isPdf ? "PDF" : kind === "doc" ? "Dokumentum" : "Fotó") + " " + when(Date.now());
         await ref.set(Object.assign({ name:nm.slice(0, 80), kind, mime, size:Math.round(data.length * .75), w, h, th, parts:n, by:who(), dev:dev(), at:Date.now() }, fmt ? { fmt } : {}, np > 1 ? { np } : {}));
-        if(aiSrc) setTimeout(()=> aiRun({ id, name:nm.slice(0, 80) }, aiSrc), 400);
+        if(aiSrc) setTimeout(()=> aiRun({ id, name:nm.slice(0, 80) }, aiSrc), 400); else if(!fmt) autoCls({ id });
         snd("ok"); note(fmt ? `📄 Elmentve ${fmtL(fmt)}-ként${np > 1 ? ` (${np} oldal)` : ""}: ${nm} — a bolt minden gépén látszik, a ⬇ gomb ${fmtL(fmt)}-et ad.` : `📷 Feltöltve: ${nm} — a bolt minden gépén látszik.`);
       }catch(e){ note("⚠ Nem sikerült feltölteni: " + (e && e.message || e)); }
       ups = ups.filter(x=> x !== up); draw();
@@ -70786,7 +70828,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     if(!SOLO) panel.innerHTML = `<div class="sc-c" role="dialog" aria-label="Fotók és dokumentumok"><div class="sc-h"><span class="ic">📷</span><div><b>Fotók és dokumentumok</b><small>Amit a dolgozók az appból fotóznak — itt azonnal megjelenik</small></div><span class="sc-cnt"></span><button type="button" class="sc-x" title="Bezárás (Esc)">✕</button></div>
       <div class="fv1-hint"><i>📱</i><span>Fotózás: <b>dolgozói app</b> → fent a <b>📷</b> ikon · <em class="fv1-dl2"></em></span></div>
       <div class="sc-drop" hidden>Engedd el — feltöltöm</div>
-      <div class="sc-tools"><input type="search" class="sc-q" placeholder="🔎 Keresés: név, dolgozó, szöveg…" value="${E(q)}" autocomplete="off"><div class="sc-flt">${[["all","Mind"],["img","Kép"],["doc","Dokumentum"],["pdf","PDF"]].map(([k, t])=> `<button type="button" data-f="${k}" class="${fk === k ? "on" : ""}">${t}</button>`).join("")}</div><label class="fv1-up" title="Fájl feltöltése erről a gépről (pl. CamScanner PDF)"><input type="file" accept="image/*,application/pdf,.pdf,.heic,.heif" multiple hidden data-in="up">📂 Fájl a gépről</label></div>
+      <div class="sc-tools"><input type="search" class="sc-q" placeholder="🔎 Keresés: név, dolgozó, szöveg…" value="${E(q)}" autocomplete="off"><div class="sc-flt">${[["all","Mind"],["img","Kép"],["doc","Dokumentum"],["pdf","PDF"],["lt","📋 Leltár"]].map(([k, t])=> `<button type="button" data-f="${k}" class="${fk === k ? "on" : ""}">${t}</button>`).join("")}</div><label class="fv1-up" title="Fájl feltöltése erről a gépről (pl. CamScanner PDF)"><input type="file" accept="image/*,application/pdf,.pdf,.heic,.heif" multiple hidden data-in="up">📂 Fájl a gépről</label></div>
       <div class="sc-grid"></div>
       <div class="fv1-s"><div class="fv1-card ap"><h3>📱 Fotózni a dolgozói appból tudsz</h3><div class="fv1-ph" aria-hidden="true"><div class="tp"><i class="c"></i><i></i><i></i></div><div class="k"></div><div class="k"></div></div><p>Nyisd meg a telefonon a <b>FirstPhone dolgozói appot</b>, és koppints fent a <b class="y">📷 ikonra</b>. Amit ott fotózol, itt <b>azonnal</b> megjelenik — élesen, feljavítva.</p></div>
         <div class="fv1-card del"><h3>🕛 Éjfélkor minden törlődik</h3><p>Ami kell, még ma töltsd le (⬇) vagy csatold (pl. a Leltárhoz).</p><div class="fv1-bar"><i></i></div><p class="sc-dl"></p></div></div></div>`;
@@ -70858,12 +70900,21 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       snap.docChanges().forEach(ch=>{ const d = Object.assign({ id:ch.doc.id }, ch.doc.data());
         if(ch.type === "removed"){ items = items.filter(x=> x.id !== d.id); if(viewing === d.id){ const v = document.getElementById("scView"); if(v) v.remove(); viewing = null; } return; }
         if(viewing === d.id && vtx){ try{ vtx(d); }catch(e){} }
-        const i = items.findIndex(x=> x.id === d.id); if(i > -1) items[i] = d; else { items.push(d); if(ch.type === "added" && d.dev !== dev() && d.at > started) fresh.push(d); } });
+        const i = items.findIndex(x=> x.id === d.id); if(i > -1) items[i] = d; else { items.push(d); if(ch.type === "added" && d.dev !== dev() && d.at > started) fresh.push(d); }
+        if(/^app-/.test(d.dev || "") && !d.ai && !d.cls && (d.at || 0) > Date.now() - 6 * 3600e3) autoCls(d); });
       items.sort((a, b)=> (b.at || 0) - (a.at || 0)); draw(); badge();
       if(fresh.length){ const it = fresh.sort((a, b)=> b.at - a.at)[0]; snd("msg", .5); note(`📲 Új ${it.kind === "pdf" ? "dokumentum" : "fotó"} érkezett${it.by ? " — " + it.by : ""}: ${it.name}`);
         if(btn){ btn.classList.remove("ring"); void btn.offsetWidth; btn.classList.add("ring"); }
         if(!SOLO && !document.hidden && !document.querySelector(".modal-backdrop.show,.popup-backdrop.show,.sc-view")){ view(it, true); if(panel) markSeen(); } }
     }, err=>{ console.warn("scan", err); });
+  }
+  /* 🏷️ a dolgozói appból jött fotó / PDF: egy nyitott bolti gép kiolvassa és felismeri (ÁTVÉTELI, SZÁMLA, ZÁRÁS …) → átnevezi */
+  const clsSeen = new Set();
+  function autoCls(d){
+    if(clsSeen.has(d.id) || SOLO || (S && S.admin) || !aiOn() || Date.now() < aiNo) return; clsSeen.add(d.id);
+    setTimeout(async ()=>{ try{ const s = await col.doc(d.id).get(); if(!s.exists) return; const x = Object.assign({ id:d.id }, s.data()); if(x.ai || x.cls) return;
+      let blobs = null; for(let k = 0; k < 6 && !blobs; k++){ try{ blobs = await pagesOf(x); }catch(e){ await new Promise(r=> setTimeout(r, 2500)); } } if(!blobs) return;
+      const src = await aiSrcOf(x, blobs); await aiRun(x, src); draw(); }catch(e){ console.warn("cls", e); } }, 600 + Math.random() * 2400);
   }
   /* 🕛 napi törlés: ami nem a mai napon készült, törlődik (megnyitáskor és éjfélkor, bármelyik bolti gépen) */
   let cleanT = null, cleaning = false;

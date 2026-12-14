@@ -1144,7 +1144,9 @@ export async function onRequest(context) {
       const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), CH = 700000, n = Math.ceil(data.length / CH), sp = `boltok/${uid}/scan/${id}`;
       const pad = v => String(v).padStart(2, "0"), bt = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Budapest" }));
       const nm0 = String(b.name || "").replace(/[<>\n\r]/g, " ").trim().slice(0, 80);
-      const nm = nm0 || (kind === "pdf" ? "PDF" : "Fotó") + ` ${pad(bt.getMonth() + 1)}.${pad(bt.getDate())}. ${pad(bt.getHours())}:${pad(bt.getMinutes())}`;
+      /* Martin (2026-12-14): a mai dátum mindig a névben; a Munkaasztal a szövegből felismeri a fajtát (ÁTVÉTELI…, SZÁMLA…) és átnevezi */
+      const dd = `${bt.getFullYear()}.${pad(bt.getMonth() + 1)}.${pad(bt.getDate())}.`;
+      const nm = nm0 ? (nm0.includes(dd) ? nm0 : nm0.replace(/\s+/g, "_") + "_" + dd) : (kind === "pdf" ? "PDF_" : "FOTÓ_") + dd;
       for (let i = 0; i < n; i++) await fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) });
       await fsPatch(sa, sp, { name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: Math.max(0, Math.round(+b.w || 0)), h: Math.max(0, Math.round(+b.h || 0)), th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: Date.now() });
       return json({ ok: true, id, name: nm });
