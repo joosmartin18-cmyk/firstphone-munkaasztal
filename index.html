@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-173826";</script>
+<script>window.FP_BUILD="20261214-175837";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -31059,8 +31059,11 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
                 return `<i class="d${we}${td}${sd.hol ? " h" : sd.closed ? " c" : !sd.people.length ? " e" : ""}${sd.adm ? " ad" : ""}" title="${tip2}"><b>${d}${RQ.length ? `<q class="rqd" title="kérés">${RQ.length}</q>` : ""}${sd.nt ? `<q class="ntd" title="megjegyzés"></q>` : ""}</b>${body}</i>`; }).join("");
               const E = ((st.settings || {}).employees || []).filter(e=> e.name);
               const pct = op ? Math.round((op - emp) / op * 100) : 100;
+              const fymK = Y + "-" + String(Mo).padStart(2, "0"), fNow = (()=>{ const n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0"); })(), fPrev = (()=>{ let yy = Y, mm = Mo - 1; if(mm < 1){ mm = 12; yy--; } return yy + "-" + String(mm).padStart(2, "0"); })();
+              const fF = (st.fin || {})[fymK], fOk = fymK <= fNow || !!fF || fPrev < fNow || (fPrev === fNow && new Date().getDate() >= 22);
+              const finT = `<span class="ax-b fin4 ${fOk ? "ok" : "dr"}" title="${fOk ? "Véglegesítve — a dolgozók a telefonjukon látják" : "Piszkozat — a dolgozók még nem látják; a megelőző hónap 22-én magától véglegesítődik"}">${fOk ? "✓ véglegesítve" + (fF && fF.auto ? " (magától)" : "") : "✏️ piszkozat"}</span>`;
               return `<section class="ax-card sm2-c" data-scs="${esc(x.uid)}" title="Kattints a bolt teljes naptárához">
-                <header>${axAv(x)}<div class="tt"><b>${esc(shortN(x))}</b><small>${op ? `${op - emp}/${op} nap beosztva` : "egész hónapban zárva"}</small></div>${(()=>{ const n = admReqN(x, Y, Mo); return n ? `<span class="ax-b rqb" title="Dolgozói kérések ebben a hónapban">🙋 ${n} kérés</span>` : ""; })()}${emp ? `<span class="ax-b r">${emp} üres nap</span>` : `<span class="ax-b g">✓ kész</span>`}</header>
+                <header>${axAv(x)}<div class="tt"><b>${esc(shortN(x))}</b><small>${op ? `${op - emp}/${op} nap beosztva` : "egész hónapban zárva"}</small></div>${finT}${(()=>{ const n = admReqN(x, Y, Mo); return n ? `<span class="ax-b rqb" title="Dolgozói kérések ebben a hónapban">🙋 ${n} kérés</span>` : ""; })()}${emp ? `<span class="ax-b r">${emp} üres nap</span>` : `<span class="ax-b g">✓ kész</span>`}</header>
                 <div class="sm2-bar"><i style="width:${pct}%"></i></div>
                 <div class="sm2-lg">${E.map(e=> `<span style="--h:${esc(e.hex || "#7b8cff")}"><i></i>${esc(e.name)}</span>`).join("") || `<span class="none">nincs dolgozó</span>`}</div>
                 <div class="sm2-w">${HDW.map((d, i)=> `<em${i > 4 ? ' class="we"' : ""}>${d}</em>`).join("")}</div>
@@ -60597,14 +60600,18 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     const ind = document.createElement("div");
     ind.className = "tab-ind";
     wrap.appendChild(ind);
+    /* Piszkozat / Tervezett beosztás (Martin, 2026-12-14) — az „Előző hónap” fül megszűnt */
+    const fv = fpMonthFinal(curYm()) ? "fin" : "draft";
     const tabs = [
-      { id:"planner", label:"Beosztás tervező", icon:"📋" },
-      { id:"prev",    label:"Előző hónap", icon:"🕐" },
+      { id:"planner", v:"draft", label:"Piszkozat", icon:"✏️", cls:" tab-pz" },
+      { id:"planner", v:"fin", label:"Tervezett beosztás", icon:"📋", cls:" tab-tv" },
       ...employees().map(p=>({ id:p.id, label:p.name, dot:p.hex, ph:phOkM(p.photo) })),
     ];
     tabs.forEach(t=>{
       const b = document.createElement("button");
-      b.className = "tab-btn" + (t.cls||"") + (activeTab===t.id ? " active" : "");
+      const on = activeTab===t.id && (!t.v || t.v === fv);
+      b.className = "tab-btn" + (t.cls||"") + (on ? " active" : "");
+      if(t.v){ b.onclick = ()=>{ fpPlanGo(t.v); }; b.innerHTML = t.icon + " " + esc(t.label); wrap.appendChild(b); return; }
       b.innerHTML = (t.ph ? `<span class="dot ph" style="background-image:url('${t.ph}');color:${t.dot}"></span>` : t.dot ? `<span class="dot" style="background:${t.dot};color:${t.dot}"></span>` : (t.icon+" ")) + esc(t.label);
       b.onclick = ()=>{ if(activeTab===t.id) return; activeTab = t.id; renderAll(); };
       wrap.appendChild(b);
@@ -60649,6 +60656,73 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     } else {
       el.innerHTML = "";
     }
+  }
+
+  /* ===================== Piszkozat / Tervezett beosztás ===================== */
+  const ymOf = (y, m)=> y + "-" + String(m).padStart(2, "0");
+  const ymAdd = (ym, k)=>{ let [y, m] = ym.split("-").map(Number); m += k; while(m > 12){ m -= 12; y++; } while(m < 1){ m += 12; y--; } return ymOf(y, m); };
+  const nowYm = ()=>{ const n = new Date(); return ymOf(n.getFullYear(), n.getMonth() + 1); };
+  function curYm(){ return ymOf(state.year, state.month); }
+  /* a hónap véglegesítve van-e: a mostani és a régi hónapok mindig; a jövőbeliek ha véglegesítették, vagy a megelőző hónap 22-e elmúlt */
+  function fpMonthFinal(ym){
+    if(!ym || ym <= nowYm()) return true;
+    if(state.fin && state.fin[ym]) return true;
+    const n = new Date(), prev = ymAdd(ym, -1);
+    return prev < nowYm() || (prev === nowYm() && n.getDate() >= 22);
+  }
+  window.fpMonthFinal = fpMonthFinal;
+  /* „a januári” / „az áprilisi” */
+  const mnI = mo=>{ const s = HU_MONTHS[mo - 1].toLowerCase() + "i"; return (/^[aáeéiíoóöőuúüű]/.test(s) ? "az " : "a ") + s; };
+  function fpFinDeadline(ym){ const [y, m] = ymAdd(ym, -1).split("-").map(Number); return new Date(y, m - 1, 22); }
+  /* 22-én a következő hónap magától véglegesítődik (jelölés + kimegy a telefonokra) */
+  function fpFinTick(){
+    try{
+      if(!state.settings || !state.settings.configured || (window.FP_CLOUD && FP_CLOUD.admin)) return;
+      const n = new Date(); if(n.getDate() < 22) return;
+      const nx = ymAdd(nowYm(), 1); state.fin = state.fin || {};
+      if(state.fin[nx]) return;
+      state.fin[nx] = { at:Date.now(), auto:1 }; saveState();
+      if(curYm() === nx){ renderAll(); }
+      const t0 = mnI(+nx.slice(5)); toast(`⏰ ${t0[0].toUpperCase() + t0.slice(1)} beosztás ma magától véglegesítődött — kiment a dolgozók telefonjára.`);
+    }catch(e){}
+  }
+  setTimeout(fpFinTick, 4000); setInterval(fpFinTick, 10 * 60 * 1000);
+  function fpPlanGo(v){
+    activeTab = "planner";
+    const fin = fpMonthFinal(curYm());
+    if(v === "draft" && fin){ let ym = ymAdd(nowYm(), 1); for(let i = 0; i < 24 && fpMonthFinal(ym); i++) ym = ymAdd(ym, 1); const [y, m] = ym.split("-").map(Number); gridDir = 1; state.year = y; state.month = m; saveState(); }
+    else if(v === "fin" && !fin){ const [y, m] = nowYm().split("-").map(Number); gridDir = -1; state.year = y; state.month = m; saveState(); }
+    lastTabPos = null; renderAll(); gridDir = 0;
+  }
+  window.fpPlanGo = fpPlanGo;
+  function fpFinAsk(o){
+    document.querySelectorAll(".fpf-bg").forEach(x=> x.remove());
+    const bg = document.createElement("div"); bg.className = "fpf-bg";
+    bg.innerHTML = `<div class="fpf-box ${o.kind || ""}" role="dialog"><div class="fpf-top"><div class="fpf-big">${o.big}</div><div><b>${o.title}</b><small>${o.sub || ""}</small></div></div><div class="fpf-bd">${o.body}</div><div class="fpf-ft"><button type="button" class="fpf-no">${o.no || "Mégse"}</button><button type="button" class="fpf-yes">${o.yes}</button></div></div>`;
+    document.body.appendChild(bg); requestAnimationFrame(()=> bg.classList.add("on"));
+    const close = ()=>{ bg.classList.remove("on"); setTimeout(()=> bg.remove(), 200); document.removeEventListener("keydown", ek, true); };
+    const ek = e=>{ if(e.key === "Escape"){ e.stopPropagation(); close(); } };
+    document.addEventListener("keydown", ek, true);
+    bg.onclick = e=>{ if(e.target === bg) close(); };
+    bg.querySelector(".fpf-no").onclick = close;
+    bg.querySelector(".fpf-yes").onclick = ()=>{ close(); o.ok(); };
+  }
+  function fpFinalize(){
+    const ym = curYm(), { y, m } = { y:state.year, m:state.month };
+    const total = daysInMonth(y, m); let open = 0, done = 0;
+    for(let d = 1; d <= total; d++){ const k = ymOf(y, m) + "-" + String(d).padStart(2, "0"); let dt = null; try{ dt = dayTimesK(k); }catch(e){} if(!dt) continue; open++; const a = state.schedule[k]; if(a && (a.kind === "unnep" || a.p || a.p1 || a.p2 || (a.people && a.people.length) || a.id || Object.keys(a).length)) done++; }
+    fpFinAsk({ kind:"ok", big:"✅", title:`Mehet élesbe ${mnI(m)} beosztás?`, sub:`${y}. ${HU_MONTHS[m - 1]}`,
+      body:`<p>Véglegesítés után:</p><p>📋 átkerül a <b>Tervezett beosztás</b> fülre<br>📲 <b>kimegy a dolgozók telefonjára</b> (értesítéssel)<br>👑 az <b>admin</b> is látja, hogy kész</p>${open && done < open ? `<p class="fpf-w">⚠️ Lehet, hogy még van üres nap — nézd át a naptárat.</p>` : ""}<p class="fpf-s">Később is módosíthatod — akkor a dolgozók értesítést kapnak a változásról.</p>`,
+      no:"Még nem", yes:"✅ Igen, mehet élesbe",
+      ok:()=>{ state.fin = state.fin || {}; let by = ""; try{ by = (window.fpWhoName && fpWhoName()) || ""; }catch(e){} state.fin[ym] = { at:Date.now(), by }; saveState(); renderAll(); toast(`✅ Véglegesítve — ${mnI(m)} beosztás kiment a dolgozók telefonjára.`); } });
+  }
+  window.fpFinalize = fpFinalize;
+  /* véglegesített hónap napjának módosítása előtt kérdez */
+  function fpFinGuard(key, go){
+    if(!fpMonthFinal(key.slice(0, 7))) return go();
+    const [y, mo, d] = key.split("-").map(Number), wd = ["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"][new Date(y, mo - 1, d).getDay()];
+    fpFinAsk({ kind:"warn", big:"⚠️", title:"Biztosan módosítod?", sub:`${HU_MONTHS[mo - 1]} ${d}., ${wd} · tervezett beosztás`,
+      body:`<p>Ez már a <b>véglegesített</b> beosztás — a dolgozók a telefonjukon látják. Ha módosítod, <b>értesítést kapnak</b> a változásról.</p>`, yes:"Igen, módosítom", ok:go });
   }
 
   /* ===================== Month controls ===================== */
@@ -60734,6 +60808,21 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
 
   function renderPrevBanner(){
     const wrap = document.getElementById("prevBannerWrap");
+    if(activeTab === "planner"){
+      const ym = curYm(), fin = fpMonthFinal(ym), F = (state.fin || {})[ym], mn = HU_MONTHS[state.month - 1];
+      document.body.classList.toggle("fp-fin", fin); document.body.classList.toggle("fp-draft", !fin);
+      if(fin){
+        const at = F && F.at ? new Date(F.at).toLocaleString("hu-HU", { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
+        const how = F ? (F.auto ? `magától véglegesítődött (22-én)${at ? " · " + at : ""}` : `véglegesítve${at ? ": " + at : ""}${F.by ? " · " + esc(F.by) : ""}`) : "";
+        wrap.innerHTML = `<div class="fpb4 fin"><div class="ic">🔒</div><div class="tx"><b>Tervezett beosztás — ezt látják a dolgozók a telefonjukon</b><small>${how ? how[0].toUpperCase() + how.slice(1) + ". " : ""}Ha egy napra kattintasz, megkérdezi, biztosan módosítod-e — a változásról a dolgozók értesítést kapnak.</small></div></div>`;
+      } else {
+        const dl = fpFinDeadline(ym), days = Math.max(0, Math.ceil((dl - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5));
+        wrap.innerHTML = `<div class="fpb4 dr"><div class="ic">✏️</div><div class="tx"><b>Piszkozat — a dolgozók még NEM látják</b><small>Nyugodtan tervezz: kattints egy napra, és add meg, ki dolgozik. Ha kész, nyomd meg a <b>„Kész — mehet élesbe”</b> gombot. Ha addig nem véglegesíted, <b>${HU_MONTHS[dl.getMonth()].toLowerCase()} ${dl.getDate()}-én magától véglegesítődik</b>.</small></div><div class="cd"><b>${days}</b><small>nap ${dl.getDate()}-ig</small></div><button type="button" class="fpb4-go" id="fpFinBtn">✅ Kész — mehet élesbe</button></div>`;
+        const b = document.getElementById("fpFinBtn"); if(b) b.onclick = fpFinalize;
+      }
+      return;
+    }
+    document.body.classList.remove("fp-fin", "fp-draft");
     if(activeTab === "prev"){
       const { y, m } = activeMonthYear();
       wrap.innerHTML = `<div class="prev-banner">🕐&nbsp; <span>Visszatekintés: <b>${HU_MONTHS[m-1]} ${y}</b> hónap beosztása (nem szerkeszthető). A tervezéshez válts a „Beosztás tervező” fülre.</span></div>`;
@@ -60845,7 +60934,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
           badgeWrap.textContent = "–";
         }
         if(editable && dt){
-          cell.onclick = ()=> openAssignPopup(key, d, dow);
+          cell.onclick = ()=> fpFinGuard(key, ()=> openAssignPopup(key, d, dow));
         }
       } else {
         // egy dolgozó saját nézete
@@ -63113,7 +63202,8 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   };
   function renderAll(){
     try{ reqLoadTel(); }catch(e){}
-    if(!["planner","prev","settings"].includes(activeTab) && !personById(activeTab)) activeTab = "planner";
+    if(activeTab === "prev") activeTab = "planner";
+    if(!["planner","settings"].includes(activeTab) && !personById(activeTab)) activeTab = "planner";
     const inSettings = activeTab === "settings";
     const sb = document.getElementById("settingsBtn"); if(sb) sb.classList.toggle("active", inSettings);
     renderTabs();
@@ -63242,9 +63332,9 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   /* meddig (melyik hónapig) látszik a beosztás a dolgozók naptárában */
   function calThrough(manual){
     const c = calCfg(), now = calNowYm(), next = calAddM(now, 1);
-    let thr = c.through && c.through >= now ? c.through : now;
-    if(manual){ let last = thr; Object.keys(state.schedule || {}).forEach(k=>{ const ym = k.slice(0, 7); if(/^\d{4}-\d{2}$/.test(ym) && ym > last && calHasMonth(ym)) last = ym; }); thr = last; }
-    else if(c.auto !== false && new Date().getDate() >= 23 && next > thr && calHasMonth(next)) thr = next;
+    /* Martin, 2026-12-14: a telefonra csak a VÉGLEGESÍTETT (tervezett) hónapok mennek ki — a piszkozat nem */
+    let thr = now, n2 = next;
+    for(let i = 0; i < 24 && window.fpMonthFinal && fpMonthFinal(n2) && calHasMonth(n2); i++){ thr = n2; n2 = calAddM(n2, 1); }
     return thr;
   }
   let calBusy = false, calLast = "";
@@ -63511,7 +63601,10 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   (function calBoot(n){
     if(!calOk()) return;
     if(!calCloud()){ if(n < 40) setTimeout(()=> calBoot(n + 1), 1500); return; }
-    calLoadInfo(true).then(()=>{ calBarDraw(); if(calCfg().on){ calLast = ""; calAutoCheck();
+    calLoadInfo(true).then(()=>{ calBarDraw();
+      /* ami már kiment a telefonokra (a piszkozat bevezetése előtt), az véglegesítettnek számít */
+      try{ const th = calCfg().through, nw = calNowYm(); if(calCfg().on && th && th > nw && !(window.FP_CLOUD && FP_CLOUD.admin)){ state.fin = state.fin || {}; let ch = 0; for(let ym = calAddM(nw, 1), i = 0; ym <= th && i < 24; ym = calAddM(ym, 1), i++){ if(!state.fin[ym]){ state.fin[ym] = { at:Date.now(), pre:1 }; ch = 1; } } if(ch){ saveState(); renderAll(); } } }catch(e){}
+      if(calCfg().on){ calLast = ""; calAutoCheck();
       if(employees().some(p=>{ const x = calInfo[p.id]; return x && typeof x.evN === "string" && (x.evN !== x.ev || x.thrN !== x.through); })) calNotifySchedule(90000); } });
   })(0);
   setInterval(()=>{ try{ calAutoCheck(); }catch(e){} }, 30 * 60 * 1000);
@@ -73491,7 +73584,11 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
 /* PRÓBA: újdonság — egyszerű felugró ablak (a régi diás bemutató helyett) */
 (function(){
   var BON = (function(){ try{ var s = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return /^bonyh[aá]d/i.test(String((s && s.settings && s.settings.location) || "").trim()); }catch(e){ return false; } })();
-  var NEWS = [{ id:"teendo-2026-12-11", mod:"teendo", tag:"Teendők", t:"Új kinézet: Teendők", x:"Átláthatóbb: mindenkinek külön oszlop, a legfontosabb teendő nagyban.",
+  var NEWS = [{ id:"beosztas-2026-12-14", mod:"beosztas", tag:"Beosztás", t:"Változott a Beosztás tervező", x:"Előbb nyugodtan megtervezed — a dolgozók csak a véglegesített beosztást látják.",
+    p:["✏️ Piszkozat fül: itt tervezed a következő hónapot — a dolgozók még NEM látják","✅ Ha kész, a sárga sáv „Kész — mehet élesbe” gombjával véglegesíted","📋 Tervezett beosztás fül: a véglegesített beosztás — ezt látják a dolgozók a telefonjukon","⏰ Ha elfelejted, a hónap 22-én a következő havi beosztás magától véglegesítődik","✏️ A tervezett is módosítható: megkérdezi, biztosan módosítod-e, a dolgozók pedig értesítést kapnak","🕐 Az „Előző hónap” fül megszűnt — a nyilakkal bármelyik hónapot visszanézheted"] },
+    { id:"app-2026-12-14", mod:"beosztas", tag:"Dolgozói app", t:"Itt a FirstPhone dolgozói app", x:"Mindenki a zsebében hordja a saját beosztását.",
+    p:["📲 A naptár alatti „App letöltése” gomb: dolgozónként saját QR-kód","📷 A telefon kamerájával beolvassa, és a főképernyőre teszi — olyan, mint egy igazi app","🟢 Látja, mikor dolgozik, meddig, kivel, és mennyi van még zárásig","🔔 Szól a telefon, ha jön az új beosztás, vagy változik a sajátja","🙋 Kérést küldhet: szabadnap, fél nap vagy „szeretnék dolgozni”","🛠️ Az app fejlesztése folyamatban — most elsősorban a beosztás, az értesítések és a kérések; hamarosan több funkció jön"] },
+    { id:"teendo-2026-12-11", mod:"teendo", tag:"Teendők", t:"Új kinézet: Teendők", x:"Átláthatóbb: mindenkinek külön oszlop, a legfontosabb teendő nagyban.",
     p:["👥 Oszlopok: Közös és dolgozónként — mindenki egyben látja a sajátját, a legfontosabb legfelül, nagyban","❗ A fontos teendő pirosan kiemelve (☆ Fontos), a lejárt narancsban","📅 Ma · Holnap · Bármikor — vagy a 📅 Naptár gombbal bármelyik nap","📝 Cím mellé megjegyzés, és a ✎ gombbal utólag is hozzá lehet írni","📒 Napló alul: a kész és törölt teendők 7 napig, egy kattintással visszaállíthatók"] },
     { id:"csomag-2026-12-10", mod:"csomag", tag:"Csomag", t:"Megújult a Csomag oldal", x:"Két fül: Rögzítés és átadás, meg a Napló.",
     p:["📦 Nagy szállító-kártyák: egy pillantásra látszik, hány csomag vár a futárra","🚚 Megjött a futár? Kattints a szállító kártyájára — az összes váró csomagja átadva","📒 Napló: keresés csomagszámra vagy dolgozó nevére","👤 Minden csomagnál látszik, ki és mikor rögzítette, ki és mikor adta át"] },
@@ -74367,7 +74464,8 @@ html body.light-theme .fg-offer.fg-offer,html body.light-theme .fg-card.fg-card{
       [".mb-qa", "Gyors műveletek", "Egy kattintással csomagot rögzítesz, cetlit nyomtatsz, selejtet írsz be.", "tap"]
     ]},
     beosztas:{ t:"Beosztás", ic:"📅", s:[
-      ["#tabs", "Fülek", "<b>Beosztás tervező</b> (ezt szerkeszted), <b>Előző hónap</b> (visszanézés), és dolgozónként egy fül a saját napjaival.", "tap"],
+      ["#tabs", "Fülek", "<b>✏️ Piszkozat</b>: a következő hónap tervezése — a dolgozók még nem látják. <b>📋 Tervezett beosztás</b>: a véglegesített beosztás, ezt látják a telefonjukon. Dolgozónként egy fül a saját napjaival.", "tap"],
+      ["#prevBannerWrap", "Kész — mehet élesbe", "Ha a piszkozat jó, a sárga sáv <b>„✅ Kész — mehet élesbe”</b> gombjával véglegesíted: átkerül a <b>Tervezett beosztás</b> fülre, és kimegy a dolgozók telefonjára. Ha nem véglegesíted, a megelőző hónap <b>22-én magától</b> véglegesítődik.", "tap", "A tervezett beosztás is módosítható: egy napra kattintva megkérdezi, biztosan módosítod-e — a dolgozók értesítést kapnak."],
       ["#prevMonth", "Hónap váltása", "A nyilakkal lapozol a hónapok között, a <b>📍 Ma</b> gomb visszahoz a mai naphoz.", "tap"],
       ["#calGrid", "Egy nap beosztása", "Kattints egy <b>napra</b>: kiválasztod, ki dolgozik (egész nap, délelőtt vagy délután). Ha ketten vannak, mindkettőt beállíthatod.", "tap", "Szabadnap-kérést is a napra kattintva rögzítesz (🙋 Kérések)."],
       ["#summary", "Dolgozók a hónapban", "Dolgozónként: hány napja van, mennyi a <b>cél</b> (a − / + gombbal állítod), és hány nap van még hátra.", "look"],
@@ -77940,6 +78038,22 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
   function cap(t, d){ return '<span class="nx-cap" style="--d:' + (d || 1.4) + 's">' + t + '</span>'; }
   var gridFull = cal(35, function(i){ return '<u class="' + (i % 7 === 6 ? "" : ["y","v","b","y","v"][i % 5]) + '"></u>'; });
   var S = {
+    "beosztas-2026-12-14":[
+      '<div class="nx-row" style="gap:10px"><div class="nz-c a-pop" style="--d:.2s;padding:10px 16px;font-weight:800;font-size:14px;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">✏️ Piszkozat</div><div class="nz-c a-pop" style="--d:.5s;padding:10px 16px;font-weight:800;font-size:14px">📋 Tervezett beosztás</div></div>' + cap("Két fül: Piszkozat és Tervezett beosztás", 1.1),
+      '<div class="nz-c a-up" style="width:290px;margin-bottom:34px;padding:12px;border:1.5px dashed #FBAC01"><b style="font-size:14px">✏️ Piszkozat — január</b><div style="font-size:11.5px;opacity:.75;margin-top:4px">A dolgozók még NEM látják</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px">' + cal(14, function(i){ return '<u class="a-pop" style="--d:' + (0.3 + i * 0.05).toFixed(2) + 's;height:18px;border-radius:5px;background:' + (i % 3 ? "rgba(155,124,255,.7)" : "rgba(255,255,255,.08)") + '"></u>'; }) + '</div></div>' + cap("Nyugodtan tervezel — senki nem látja", 1.6),
+      '<div class="nx-row" style="position:relative;flex-direction:column;gap:12px"><span class="nz-b a-pop a-glow" style="--d:.3s;padding:12px 20px;font-size:15px;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">✅ Kész — mehet élesbe</span><span class="nz-chip g a-pop" style="--d:1.5s">📲 Kiment a dolgozók telefonjára</span>' + F("calc(50% + 40px)", "20px", .8) + '</div>' + cap("Egy gomb, és mehet élesbe", 2),
+      '<div class="nz-c a-pop" style="width:280px;margin-bottom:34px;padding:12px;border:1.5px solid #34C38F"><b style="font-size:14px">🔒 Tervezett beosztás</b><div style="font-size:11.5px;opacity:.75;margin-top:4px">Ezt látják a dolgozók a telefonjukon</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px">' + cal(14, function(i){ return '<u style="height:18px;border-radius:5px;background:' + (i % 3 ? "rgba(52,195,143,.55)" : "rgba(255,255,255,.08)") + '"></u>'; }) + '</div></div>' + cap("📋 A véglegesített beosztás", 1.2),
+      '<div class="nx-row" style="flex-direction:column;gap:10px"><div class="nz-c a-pop" style="--d:.2s;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #FBAC01"><b class="a-pop" style="--d:.6s;font-size:46px;line-height:1">22</b><small style="font-weight:800">december</small></div></div>' + cap("⏰ 22-én magától véglegesítődik", 1.3),
+      '<div class="nz-c a-pop" style="width:280px;margin-bottom:34px;padding:0;overflow:hidden"><div style="padding:10px 12px;background:linear-gradient(135deg,#ffcf6b,#ff9f1a);color:#1a1000;font-weight:900">⚠️ Biztosan módosítod?</div><div style="padding:10px 12px;font-size:11.5px;opacity:.85">A dolgozók értesítést kapnak a változásról.</div><div style="display:flex;gap:6px;justify-content:flex-end;padding:0 12px 12px"><span class="nz-b">Mégse</span><span class="nz-b a-glow" style="--d:1s;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">Igen, módosítom</span></div></div>' + cap("✏️ Módosítás előtt rákérdez", 1.6)
+    ],
+    "app-2026-12-14":[
+      '<div class="nx-row" style="gap:14px"><div class="nz-c a-pop" style="--d:.2s;width:120px;height:120px;padding:10px;background:#fff !important;border-radius:16px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px">' + cal(36, function(i){ return '<u style="background:' + ((i * 7 + 3) % 5 < 2 ? "#111" : "#fff") + ';border-radius:2px"></u>'; }) + '</div><span class="nz-b a-pop" style="--d:.6s;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">📲 App letöltése</span></div>' + cap("📲 Dolgozónként saját QR-kód", 1.2),
+      '<div class="nx-row" style="gap:16px;align-items:center"><span class="a-pop" style="--d:.2s;font-size:46px">📷</span><span class="a-l" style="--d:.7s;font-size:26px">→</span><div class="nz-c a-pop" style="--d:1.1s;width:70px;height:70px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">📅</div></div>' + cap("Beolvassa, és a főképernyőre teszi", 1.6),
+      '<div class="nz-c a-up" style="width:250px;margin-bottom:34px;padding:14px;border:1px solid rgba(240,199,102,.4)"><small style="font-weight:900;font-size:10px;letter-spacing:.08em;color:#34C38F">● MA DOLGOZOL</small><b style="display:block;font-size:30px;margin-top:4px">9<span style="color:#FBAC01">:</span>00–20<span style="color:#FBAC01">:</span>00</b><div style="color:#FBAC01;font-weight:800;font-size:12px">Zárásig 4 ó 20 p</div><div style="height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden"><i class="a-l" style="--d:.6s;display:block;width:61%;height:100%;background:#FBAC01"></i></div></div>' + cap("🟢 Mikor, meddig, kivel", 1.6),
+      '<div class="nz-c a-pop" style="width:280px;margin-bottom:34px;padding:10px 12px;display:flex;gap:10px;align-items:center"><i style="font-style:normal;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(160deg,#FFD45C,#FBAC01);color:#1a1200">📅</i><div><b style="font-size:12.5px">Elkészült a januári beosztásod</b><div style="font-size:11px;opacity:.75">Nézd meg az appban, mikor dolgozol.</div></div></div>' + cap("🔔 Szól a telefon", 1.2),
+      '<div class="nx-row" style="gap:8px"><div class="nz-c a-pop" style="--d:.2s;padding:12px;font-weight:800;font-size:12.5px">🏖️ Szabadság</div><div class="nz-c a-pop a-glow" style="--d:.5s;padding:12px;font-weight:800;font-size:12.5px;border:1.5px solid #FBAC01">🌅 Csak délelőtt</div><div class="nz-c a-pop" style="--d:.8s;padding:12px;font-weight:800;font-size:12.5px">✋ Dolgoznék</div></div>' + cap("🙋 Kérést küldhet", 1.4),
+      '<div class="nz-c a-pop" style="width:270px;margin-bottom:34px;padding:14px;border:1.5px dashed #FBAC01;text-align:center"><span style="font-size:34px">🛠️</span><b style="display:block;font-size:14px;margin-top:4px">Fejlesztés folyamatban</b><div style="font-size:11.5px;opacity:.75;margin-top:4px">Hamarosan még több funkció</div></div>' + cap("🛠️ Még több jön", 1.2)
+    ],
     "teendo-2026-12-11":[
       '<div class="nx-row" style="gap:8px;align-items:flex-start"><div class="nz-c a-up" style="--d:0.1s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #FBAC01"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#FBAC01;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">👥</i><b style="font-size:11px">Közös</b></div><div class="a-pop" style="--d:0.5s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>Rendelés leadása</div><div class="a-pop" style="--d:0.7s;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:10.5px;line-height:1.15">Kirakat</div></div><div class="nz-c a-up" style="--d:0.25s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #a78bfa"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#a78bfa;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">D1</i><b style="font-size:11px">Dolgozó 1</b></div><div class="a-pop" style="--d:0.65s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>ShieldUp feltöltés</div><div class="a-pop" style="--d:0.85s;padding:5px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:10.5px;line-height:1.15">Leltár</div></div><div class="nz-c a-up" style="--d:0.4s;width:118px;padding:8px;display:flex;flex-direction:column;gap:6px;border-top:3px solid #60a5fa"><div style="display:flex;align-items:center;gap:6px"><i style="width:22px;height:22px;border-radius:50%;background:#60a5fa;display:grid;place-items:center;font:900 9px Inter;font-style:normal;color:#fff">D2</i><b style="font-size:11px">Dolgozó 2</b></div><div class="a-pop" style="--d:0.8s;padding:8px 7px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-weight:800;font-size:15px;line-height:1.15"><small style="display:block;font-size:7.5px;letter-spacing:.08em;color:#FBAC01;margin-bottom:3px">MOST EZ A LEGFONTOSABB</small>Polcok</div></div></div>' + cap("👥 Mindenkinek saját oszlop — a legfontosabb nagyban", 1.4),
       '<div class="nz-c a-pop" style="width:240px;margin-bottom:34px;padding:12px;border:2px solid #ef4444;background:linear-gradient(160deg,rgba(239,68,68,.22),rgba(239,68,68,.06)) !important;box-shadow:0 0 0 0 rgba(239,68,68,.5)"><span class="a-pop" style="--d:.6s;display:inline-block;padding:3px 8px;border-radius:7px;background:#ef4444;color:#fff;font:900 10px Inter;letter-spacing:.06em">★ FONTOS</span><b style="display:block;font-size:17px;margin-top:6px">Kijelzővédők árazása</b></div>' + F("calc(50% + 70px)", "30px", .3) + cap("❗ A fontos teendő pirosan, legfelül", 1.2),
@@ -79530,6 +79644,39 @@ html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r >
 @media (max-width:760px){#appDl .ad-cols{grid-template-columns:1fr;}#appDl .ad-box{padding:18px 16px;}#appDl h3{font-size:19px;}}
 @media (prefers-reduced-motion:reduce){#appDl,#appDl .ad-box{transition:none;}}
 @media print{#appDl{display:none !important;}}
+</style>
+
+<style id="finCss">
+/* Piszkozat / Tervezett beosztás (Martin, 2026-12-14) — mindkét kinézet */
+.fpb4{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;margin:0 0 10px;}
+.fpb4 .ic{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-size:22px;}
+.fpb4 .tx{flex:1;min-width:0;} .fpb4 .tx b{display:block;font-size:15px;} .fpb4 .tx small{display:block;opacity:.8;font-size:12.5px;margin-top:2px;line-height:1.45;}
+.fpb4.dr{background:rgba(251,172,1,.09);border:1px dashed rgba(251,172,1,.6);} .fpb4.dr .ic{background:rgba(251,172,1,.18);}
+.fpb4.fin{background:rgba(52,195,143,.08);border:1px solid rgba(52,195,143,.45);} .fpb4.fin .ic{background:rgba(52,195,143,.16);}
+.fpb4 .cd{display:flex;flex-direction:column;align-items:center;flex:none;padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.18);}
+.fpb4 .cd b{font-size:22px;color:#FBAC01;line-height:1;} .fpb4 .cd small{font-size:10.5px;opacity:.7;margin-top:2px;}
+.fpb4-go{flex:none;border:0;border-radius:14px;padding:12px 18px;font:800 14px inherit;background:linear-gradient(180deg,#f7c95a,#FBAC01);color:#1a1000;cursor:pointer;box-shadow:0 10px 26px -12px rgba(251,172,1,.8);animation:fpb4g 2.4s ease-in-out infinite;}
+@keyframes fpb4g{50%{box-shadow:0 0 0 6px rgba(251,172,1,.14),0 10px 26px -12px rgba(251,172,1,.8);}}
+html.fp-lite .fpb4-go{animation:none;}
+@media (max-width:760px){.fpb4{flex-wrap:wrap;}.fpb4 .tx{flex-basis:calc(100% - 60px);}.fpb4 .cd{order:3;}.fpb4-go{order:4;flex:1;}}
+#tabs .tab-btn.tab-pz,#tabs .tab-btn.tab-tv{font-weight:800;}
+.fpf-bg{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s;}
+.fpf-bg.on{opacity:1;}
+.fpf-box{width:min(460px,100%);border-radius:24px;background:#17130d !important;color:#f3efe6 !important;border:1px solid rgba(240,199,102,.3);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;transform:translateY(14px) scale(.97);transition:transform .3s cubic-bezier(.2,.9,.3,1.1);font-family:inherit;}
+.fpf-bg.on .fpf-box{transform:none;}
+.fpf-top{display:flex;align-items:center;gap:14px;padding:18px 20px;background:linear-gradient(135deg,#f7c95a,#FBAC01);color:#1a1000 !important;}
+.fpf-box.warn .fpf-top{background:linear-gradient(135deg,#ffcf6b,#ff9f1a);} .fpf-box.ok .fpf-top{background:linear-gradient(135deg,#5fe0ab,#34C38F);}
+.fpf-big{font-size:38px;line-height:1;} .fpf-top b{display:block;font-size:17px;color:#1a1000 !important;} .fpf-top small{font-size:12.5px;font-weight:700;opacity:.8;color:#1a1000 !important;}
+.fpf-bd{padding:16px 20px 4px;} .fpf-bd p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#d8d1c2 !important;} .fpf-bd b{color:#fff !important;}
+.fpf-bd .fpf-w{color:#ffcf6b !important;} .fpf-bd .fpf-s{font-size:12.5px;opacity:.7;}
+.fpf-ft{display:flex;gap:8px;justify-content:flex-end;padding:0 20px 18px;flex-wrap:wrap;}
+.fpf-ft button{border:0;border-radius:14px;padding:11px 18px;font:800 14px inherit;cursor:pointer;background:rgba(255,255,255,.08);color:#fff;}
+.fpf-ft .fpf-yes{background:linear-gradient(180deg,#f7c95a,#FBAC01);color:#1a1000;}
+.fpf-box.ok .fpf-yes{background:#34C38F;color:#03160d;}
+@media print{.fpb4,.fpf-bg{display:none !important;}}
+#fcAdmin .ax-b.fin4{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap;}
+#fcAdmin .ax-b.fin4.ok{background:rgba(52,195,143,.16) !important;color:#5fd3a5 !important;}
+#fcAdmin .ax-b.fin4.dr{background:rgba(251,172,1,.15) !important;color:#e0a92a !important;}
 </style>
 </body>
 </html>
