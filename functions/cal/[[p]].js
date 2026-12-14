@@ -564,6 +564,9 @@ html.ui-uj body a.c4i::before{content:"🍎";} html.ui-uj body a.c4g::before{con
 html.ui-uj body .pg[data-pg="n"] #nx span{display:flex;flex-direction:column;align-items:center;font-weight:800;}
 /* ===== v4 Kérés (Martin, 2026-12-14) ===== */
 .rq4s,.rq4c,.rq4sum{display:none;}
+.rqtm{display:flex;align-items:flex-end;gap:10px;margin:10px 0 4px;padding:12px;border-radius:16px;border:1px solid rgba(240,199,102,.35);background:rgba(251,172,1,.08)}.rqtm[hidden]{display:none}
+.rqtm label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#cfc6b4}.rqtm span{padding-bottom:12px;color:#cfc6b4}
+.rqtm input{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0d0c0a;color:#fff;font:700 17px inherit;padding:0 10px;color-scheme:dark;width:100%}
 .rq-in{box-sizing:border-box;max-width:100%;width:100%;min-width:0;}
 html.ui-uj body .c{padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important;}
 html.ui-uj body #rqd,html.ui-uj body label[for="rqd"]{display:none !important;}
@@ -791,7 +794,7 @@ html.ui-uj body .rq-t{grid-template-columns:1fr 1fr !important;}
 html.ui-uj body .rq-t button{min-height:84px !important;padding:12px !important;border-radius:18px !important;background:rgba(255,255,255,.04) !important;border:1.5px solid rgba(240,199,102,.14) !important;color:#fff !important;font-weight:800 !important;transition:transform .2s,background .3s;}
 html.ui-uj body .rq-t button:active{transform:scale(.95);}
 html.ui-uj body .rq-t button::before{display:block;font-size:24px;margin-bottom:6px;}
-html.ui-uj body .rq-t [data-t="off"]::before{content:"❌";} html.ui-uj body .rq-t [data-t="free"]::before{content:"🏖️";} html.ui-uj body .rq-t [data-t="am"]::before{content:"🌅";} html.ui-uj body .rq-t [data-t="pm"]::before{content:"🌇";} html.ui-uj body .rq-t [data-t="want"]::before{content:"✋";}
+html.ui-uj body .rq-t [data-t="off"]::before{content:"❌";} html.ui-uj body .rq-t [data-t="free"]::before{content:"🏖️";} html.ui-uj body .rq-t [data-t="am"]::before{content:"🌅";} html.ui-uj body .rq-t [data-t="pm"]::before{content:"🌇";} html.ui-uj body .rq-t [data-t="want"]::before{content:"✋";} html.ui-uj body .rq-t [data-t="tm"]::before{content:"🕘";}
 html.ui-uj body .rq-t button.on{background:rgba(251,172,1,.14) !important;border-color:#f0c766 !important;color:#fff !important;}
 html.ui-uj body .rq-in{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,199,102,.2) !important;border-radius:16px !important;color-scheme:dark;}
 html.ui-uj body .rq-li{background:rgba(255,255,255,.04) !important;border-radius:16px !important;}
@@ -823,7 +826,7 @@ ${dutyHtml}${hero}${h4}${w4}
 <section class="pg" data-pg="r"><div class="card"><h2>🙋 Kérés a beosztáshoz</h2><div class="nt">Jelezd előre, ha valamelyik napon nem tudsz jönni, csak félnapot tudsz, vagy szabadságot kérsz. A boltban a beosztás tervezésekor látni fogják.</div>
 <div class="rq4s" id="rq4s"><div data-s="1"><i>1</i><span>Nap</span></div><b></b><div data-s="2"><i>2</i><span>Mit kérsz</span></div><b></b><div data-s="3"><i>3</i><span>Küldés</span></div></div>
 <label class="rq-l" for="rqd">Melyik napra?</label><input class="rq-in" type="date" id="rqd" min="${esc(today)}"><div class="rq4c" id="rq4c"></div>
-<label class="rq-l">Mit kérsz?</label><div class="rq-t" id="rqt"><button type="button" data-t="off">❌ Egész nap nem tudok jönni</button><button type="button" data-t="free">🏖️ Szabadságot kérek</button><button type="button" data-t="am">🌅 Csak délelőtt tudok</button><button type="button" data-t="pm">🌇 Csak délután tudok</button><button type="button" data-t="want">✋ Szeretnék dolgozni</button></div>
+<label class="rq-l">Mit kérsz?</label><div class="rq-t" id="rqt"><button type="button" data-t="off">❌ Egész nap nem tudok jönni</button><button type="button" data-t="free">🏖️ Szabadságot kérek</button><button type="button" data-t="am">🌅 Csak délelőtt tudok</button><button type="button" data-t="pm">🌇 Csak délután tudok</button><button type="button" data-t="tm">🕘 Csak egy adott időben tudok</button><button type="button" data-t="want">✋ Szeretnék dolgozni</button></div><div class="rqtm" id="rqtm" hidden><label>Mettől<input type="time" id="rqf" step="900" value="10:00"></label><span>–</span><label>Meddig<input type="time" id="rqe" step="900" value="16:00"></label></div>
 <label class="rq-l" for="rqw">Indok <span style="text-transform:none;letter-spacing:0;font-weight:600">(nem kötelező)</span></label><input class="rq-in" id="rqw" maxlength="160" placeholder="Pl. orvos, iskola, családi program…">
 <div class="rq4sum" id="rq4sum" hidden></div><button class="b p" id="rqs" type="button"><i>📨</i><span>Kérés elküldése<small>a bolt Munkaasztalában megjelenik</small></span></button><div class="st" id="rqo"></div></div>
 <div class="card"><h2>Elküldött kéréseid</h2><div id="rql"></div></div></section>
@@ -831,17 +834,19 @@ ${dutyHtml}${hero}${h4}${w4}
 <div class="sh4bg" id="sh4bg"></div><nav class="tb" id="tb"><button type="button" class="on" data-to="m"><i>📅</i>Műszakok</button><button type="button" data-to="n"><i>🔔</i>Értesítés<span class="dot" id="tbd" hidden></span></button><button type="button" data-to="c"><i>🗓️</i>Naptárba</button><button type="button" data-to="f"><i>📷</i>Fotó</button><button type="button" data-to="r"><i>🙋</i>Kérés</button></nav>
 <script>
 (function(){
-  var BASE=${JSON.stringify(o.base)}, L=${JSON.stringify(o.reqs || []).replace(/</g, "\\u003c")}, T={off:'❌ Egész nap nem tudok jönni',free:'🏖️ Szabadságot kérek',am:'🌅 Csak délelőtt tudok',pm:'🌇 Csak délután tudok',want:'✋ Szeretnék dolgozni'};
+  var BASE=${JSON.stringify(o.base)}, L=${JSON.stringify(o.reqs || []).replace(/</g, "\\u003c")}, T={off:'❌ Egész nap nem tudok jönni',free:'🏖️ Szabadságot kérek',am:'🌅 Csak délelőtt tudok',pm:'🌇 Csak délután tudok',tm:'🕘 Csak egy adott időben tudok',want:'✋ Szeretnék dolgozni'};
   var HM=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'], HD=['vasárnap','hétfő','kedd','szerda','csütörtök','péntek','szombat'];
   var t='', rqt=document.getElementById('rqt'), out=document.getElementById('rqo'), lst=document.getElementById('rql'), sb=document.getElementById('rqs');
   function e(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   function dl(k){ var p=k.split('-').map(Number); return HM[p[1]-1]+' '+p[2]+'., '+HD[new Date(p[0],p[1]-1,p[2]).getDay()]; }
-  function draw(){ lst.innerHTML=L.length?L.map(function(r){ return '<div class="rq-li"><span><b>'+e(dl(r.d))+'</b><small>'+e(T[r.t]||'')+(r.why?' · '+e(r.why):'')+'</small></span><button type="button" data-del="'+e(r.id)+'">Visszavonom</button></div>'; }).join(''):'<div class="nt">Még nincs elküldött kérésed.</div>'; }
-  rqt.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-t]'); if(!b) return; t=b.dataset.t; Array.prototype.forEach.call(rqt.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); }); });
+  function draw(){ lst.innerHTML=L.length?L.map(function(r){ return '<div class="rq-li"><span><b>'+e(dl(r.d))+'</b><small>'+e(T[r.t]||'')+(r.tm?' · '+e(r.tm.replace('-','–')):'')+(r.why?' · '+e(r.why):'')+'</small></span><button type="button" data-del="'+e(r.id)+'">Visszavonom</button></div>'; }).join(''):'<div class="nt">Még nincs elküldött kérésed.</div>'; }
+  rqt.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-t]'); if(!b) return; t=b.dataset.t; Array.prototype.forEach.call(rqt.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); }); document.getElementById('rqtm').hidden=t!=='tm'; });
   function send(body){ return fetch(BASE+'/req',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }).then(function(j){ if(!j.ok) throw new Error(j.error||'hiba'); L=(j.req||[]).filter(function(x){ return x.d>=document.getElementById('rqd').min; }); draw(); }); }
   sb.onclick=function(){ var d=document.getElementById('rqd').value; if(!d){ out.className='st err'; out.textContent='Válaszd ki a napot.'; return; } if(!t){ out.className='st err'; out.textContent='Válaszd ki, mit kérsz.'; return; }
+    var tf=document.getElementById('rqf').value, te=document.getElementById('rqe').value;
+    if(t==='tm'&&(!tf||!te||te<=tf)){ out.className='st err'; out.textContent='Add meg, mettől meddig tudsz dolgozni (a vége legyen később).'; return; }
     sb.disabled=true; out.className='st'; out.textContent='Küldés…';
-    send({d:d,t:t,why:document.getElementById('rqw').value}).then(function(){ out.className='st ok'; out.textContent='✓ Elküldve — a boltban látják a beosztás tervezésekor.'; document.getElementById('rqw').value=''; }).catch(function(x){ out.className='st err'; out.textContent='Nem sikerült: '+x.message; }).then(function(){ sb.disabled=false; }); };
+    send({d:d,t:t,tf:tf,te:te,why:document.getElementById('rqw').value}).then(function(){ out.className='st ok'; out.textContent='✓ Elküldve — a boltban látják a beosztás tervezésekor.'; document.getElementById('rqw').value=''; }).catch(function(x){ out.className='st err'; out.textContent='Nem sikerült: '+x.message; }).then(function(){ sb.disabled=false; }); };
   lst.addEventListener('click',function(ev){ var b=ev.target.closest('[data-del]'); if(!b) return; b.disabled=true; send({del:b.dataset.del}).catch(function(x){ b.disabled=false; out.className='st err'; out.textContent='Nem sikerült: '+x.message; }); });
   draw();
   /* v4 (Martin, 2026-12-14): naptáras napválasztó, lépéssor, összegzés, siker-animáció — csak az új kinézetben */
@@ -861,7 +866,7 @@ ${dutyHtml}${hero}${h4}${w4}
   function upd(){ var d=dIn.value, ok1=!!d, ok2=!!t;
     st.querySelector('[data-s="1"]').className=ok1?'ok':'on'; st.querySelector('[data-s="2"]').className=ok2?'ok':(ok1?'on':''); st.querySelector('[data-s="3"]').className=(ok1&&ok2)?'on':'';
     st.style.setProperty('--p',(ok1?1:0)+(ok2?1:0));
-    if(ok1&&ok2){ var x=WD[d]; sum.hidden=false; sum.innerHTML='<div class="rq4dt"><small>'+MN[+d.slice(5,7)-1].slice(0,3).toUpperCase()+'</small><b>'+(+d.slice(8))+'</b></div><div><b>'+e(T[t].replace(/^\\S+\\s/,''))+'</b><small>'+e(dl(d))+(x?' · <em>beosztva vagy erre a napra</em>':'')+'</small></div><i>'+e(T[t].split(' ')[0])+'</i>'; sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop'); sb.classList.add('rdy'); }
+    if(ok1&&ok2){ var x=WD[d]; sum.hidden=false; sum.innerHTML='<div class="rq4dt"><small>'+MN[+d.slice(5,7)-1].slice(0,3).toUpperCase()+'</small><b>'+(+d.slice(8))+'</b></div><div><b>'+e(T[t].replace(/^\\S+\\s/,''))+(t==='tm'?' · '+e(document.getElementById('rqf').value+'–'+document.getElementById('rqe').value):'')+'</b><small>'+e(dl(d))+(x?' · <em>beosztva vagy erre a napra</em>':'')+'</small></div><i>'+e(T[t].split(' ')[0])+'</i>'; sum.classList.remove('pop'); void sum.offsetWidth; sum.classList.add('pop'); sb.classList.add('rdy'); }
     else { sum.hidden=true; sb.classList.remove('rdy'); } }
   function boom(){ var f=document.createElement('div'); f.className='rq4ok'; var s='<div class="ck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-15"/></svg></div><b>Elküldve!</b><small>A boltban látják a beosztás tervezésekor.</small>';
     for(var i=0;i<18;i++) s+='<i style="--a:'+(i*20)+'deg;--c:'+['#FBAC01','#34C38F','#5B9CF5','#FF5A5F','#fff','#9B7CFF'][i%6]+';--r:'+(90+(i%3)*30)+'px"></i>';
@@ -1135,9 +1140,11 @@ export async function onRequest(context) {
       else {
         const dd = String(b.d || ""), t = String(b.t || ""), why = String(b.why || "").replace(/[<>\n\r]/g, " ").trim().slice(0, 160);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dd) || dd < today || dd > new Date(Date.parse(today + "T00:00:00Z") + 200 * 864e5).toISOString().slice(0, 10)) return json({ ok: false, error: "Válassz egy mai vagy későbbi napot." }, 400);
-        if (!/^(off|am|pm|free|want)$/.test(t)) return json({ ok: false, error: "Válaszd ki, mit kérsz." }, 400);
+        if (!/^(off|am|pm|free|want|tm)$/.test(t)) return json({ ok: false, error: "Válaszd ki, mit kérsz." }, 400);
+        let tm = "";
+        if (t === "tm") { const tf = String(b.tf || ""), te = String(b.te || ""); if (!/^\d{2}:\d{2}$/.test(tf) || !/^\d{2}:\d{2}$/.test(te) || te <= tf) return json({ ok: false, error: "Add meg, mettől meddig tudsz dolgozni." }, 400); tm = tf + "-" + te; }
         R2 = R2.filter(x => !(x.d === dd && x.t === t));
-        R2.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: dd, t, why, at: Date.now(), src: "tel" });
+        R2.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d: dd, t, why, at: Date.now(), src: "tel" }, tm ? { tm } : {}));
       }
       R2 = R2.sort((x, y) => x.d.localeCompare(y.d)).slice(-60);
       await fsPatch(sa, path, { req: R2.map(x => JSON.stringify(x)), reqAt: new Date() });
