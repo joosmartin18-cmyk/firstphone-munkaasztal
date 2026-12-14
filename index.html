@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-124233";</script>
+<script>window.FP_BUILD="20261214-125325";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -79257,6 +79257,46 @@ html.ui-uj body #calGrid#calGrid#calGrid#calGrid .day-cell.past:not(.today) :is(
 html.ui-uj body #calGrid#calGrid#calGrid#calGrid .day-cell.past:not(.today):hover :is(.badge,.badge-sub,.day-nt){filter:none !important;opacity:1 !important}
 html.ui-uj body #calGrid#calGrid#calGrid#calGrid .day-cell.past:not(.today) .day-num{opacity:.55}
 @media print{html.ui-uj body #calGrid#calGrid#calGrid#calGrid .day-cell.past :is(.badge,.badge-sub,.day-nt){filter:none !important;opacity:1 !important}}
+</style>
+
+<style id="upRqCss">
+/* Kezdőlap: Közelgő + Szabadnap-kérések tömör sorokkal (Martin, 2026-12-14) */
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq){padding:10px 12px !important;gap:6px !important;display:flex !important;flex-direction:column !important;min-height:0 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-ch{margin:0 !important;min-height:0 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-ch h2{font-size:15px !important;margin:0 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu{display:flex !important;flex-direction:column !important;gap:4px !important;flex:1 1 auto !important;min-height:0 !important;overflow:auto !important;scrollbar-width:thin;padding:0 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r{display:flex !important;align-items:center !important;gap:8px !important;padding:5px 9px 5px 7px !important;min-height:0 !important;height:auto !important;border-radius:10px !important;border:0 !important;border-left:3px solid rgba(255,255,255,.12) !important;background:rgba(255,255,255,.045) !important;box-shadow:none !important;flex:none !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r.hot{border-left-color:#FBAC01 !important;background:rgba(251,172,1,.09) !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d{display:inline-flex !important;flex-direction:row !important;align-items:baseline !important;gap:3px !important;width:auto !important;height:auto !important;min-width:44px !important;justify-content:center !important;padding:3px 6px !important;border-radius:7px !important;background:rgba(255,255,255,.08) !important;color:inherit !important;box-shadow:none !important;flex:none !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r.hot .mu-d{background:#FBAC01 !important;color:#1a1408 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d small{font-size:10px !important;font-weight:700 !important;opacity:.8 !important;line-height:1 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d b{font-size:14px !important;font-weight:900 !important;line-height:1 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow{display:flex !important;flex-direction:column !important;min-width:0 !important;flex:1 1 auto !important;gap:0 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow b{font-size:13px !important;line-height:1.25 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow small{font-size:11px !important;line-height:1.2 !important;opacity:.7 !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r > em{font-style:normal !important;font-size:11px !important;font-weight:800 !important;padding:2px 8px !important;border-radius:999px !important;background:rgba(255,255,255,.07) !important;color:#d8cfbf !important;white-space:nowrap !important;flex:none !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r.hot > em{background:rgba(251,172,1,.18) !important;color:#f0c766 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r > em.ma-warn{background:rgba(239,68,68,.18) !important;color:#fca5a5 !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mt-av{width:26px !important;height:26px !important;min-width:26px !important;font-size:10px !important;line-height:26px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-empty{margin:0 !important;font-size:12.5px !important;opacity:.7 !important}
+html.ui-uj:not(.m-app) body[data-theme="light"] #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r{background:rgba(0,0,0,.04) !important;border-left-color:rgba(0,0,0,.12) !important}
+html.ui-uj:not(.m-app) body[data-theme="light"] #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r > em{background:rgba(0,0,0,.06) !important;color:#5b5346 !important}
+html.ui-uj:not(.m-app) body[data-theme="light"] #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d{background:rgba(0,0,0,.07) !important}
+
+/* egysoros sorok: több fér el */
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq){padding:8px 10px !important;gap:5px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-ch h2{font-size:14px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-ch .ma-lk{font-size:12px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu{gap:3px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r{padding:3px 8px 3px 5px !important;gap:7px !important;border-radius:8px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow{flex-direction:row !important;align-items:baseline !important;gap:6px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow b{flex:0 1 auto !important;max-width:62% !important;font-size:12.5px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .ma-grow small{flex:1 1 0 !important;font-size:11px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d{min-width:38px !important;padding:2px 5px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d b{font-size:12.5px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-d small{font-size:9px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mt-av{width:20px !important;height:20px !important;min-width:20px !important;font-size:8.5px !important;line-height:20px !important}
+html.ui-uj:not(.m-app) body #maPage#maPage .mb-grid > :is(.mb-up,.mb-rq) .mu-r > em{font-size:10.5px !important;padding:1px 7px !important}
 </style>
 </body>
 </html>
