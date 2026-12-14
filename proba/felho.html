@@ -1,0 +1,76 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Felhő tájékoztató · próba</title>
+<style>
+:root{--y:#FBAC01;--y2:#f0c766;--bg:#0c0a08;--tx:#f3ece0;--mu:#b9ad97}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#1b1712;color:var(--tx);font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.pb{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px;background:rgba(0,0,0,.6);font-size:13px}
+.pb b{color:var(--y)}.pb button{border:1px solid #5a4a2a;background:#221c12;color:#f3ece0;border-radius:999px;padding:6px 14px;font:600 13px system-ui;cursor:pointer}.pb button.on{background:var(--y);color:#1a1205;border-color:var(--y)}
+.app{position:fixed;inset:0;display:grid;place-items:center;color:#5d5444;font-size:22px;background:repeating-linear-gradient(135deg,#1d1914 0 30px,#1a1611 30px 60px)}
+.ov{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:60px 16px 20px;background:radial-gradient(1200px 700px at 50% 0%,rgba(251,172,1,.16),transparent 60%),#0c0a08;overflow:auto;animation:fi .5s ease both}
+@keyframes fi{from{opacity:0}}
+.card{width:min(560px,100%);text-align:center}
+.t1{font-size:clamp(24px,4.6vw,34px);font-weight:800;margin:18px 0 6px;letter-spacing:-.3px;animation:up .6s .5s both}
+.t1 em{font-style:normal;color:var(--y)}
+.lead{color:var(--mu);margin:0 auto 18px;max-width:470px;animation:up .6s .65s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.steps{display:grid;gap:10px;text-align:left;margin:0 0 22px}
+.st{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(251,172,1,.16);animation:up .55s both}
+.st:nth-child(1){animation-delay:.85s}.st:nth-child(2){animation-delay:1s}.st:nth-child(3){animation-delay:1.15s}
+.st i{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:rgba(251,172,1,.14)}
+.st b{display:block;font-size:15px}.st span{color:var(--mu);font-size:14px}
+.ok{border:0;border-radius:999px;padding:15px 34px;font:800 17px system-ui;background:linear-gradient(135deg,#ffd25e,var(--y));color:#1a1205;cursor:pointer;box-shadow:0 10px 30px rgba(251,172,1,.28);animation:up .55s 1.35s both}
+.sig{margin-top:14px;color:#7d725f;font-size:13px;animation:up .55s 1.5s both}
+/* --- 1: Felhő töltődik --- */
+.cl{position:relative;width:170px;height:120px;margin:0 auto}
+.cl svg{width:170px;height:120px;overflow:visible}
+.cl .fill{transform-origin:0 100%;animation:fill 1.8s .3s cubic-bezier(.4,0,.2,1) both}
+@keyframes fill{from{transform:scaleX(0)}}
+.cl .chk{stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s 2.05s ease-out forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cl .bo{animation:bo 3.2s 2.3s ease-in-out infinite}
+@keyframes bo{50%{transform:translateY(-5px)}}
+.cl .pct{position:absolute;left:0;right:0;bottom:-6px;font:800 13px system-ui;color:var(--y)}
+/* --- 2: Akku feltöltve --- */
+.bat{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 auto}
+.bat .b{width:180px;height:84px;border:5px solid var(--y);border-radius:20px;padding:6px;position:relative}
+.bat .b i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#3ecf6a,#9be35b);transform-origin:left;animation:fill 2s .3s cubic-bezier(.4,0,.2,1) both}
+.bat .b span{position:absolute;inset:0;display:grid;place-items:center;font:900 26px system-ui;color:#0c0a08;opacity:0;animation:po .4s 2.2s forwards}
+@keyframes po{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.bat .tip{width:12px;height:30px;border-radius:0 6px 6px 0;background:var(--y)}
+.bat .z{position:absolute;left:50%;top:50%;font-size:34px;transform:translate(-50%,-50%);animation:zz 1.9s .3s both}
+@keyframes zz{0%,80%{opacity:1}100%{opacity:0}}
+/* --- 3: Nap kel --- */
+.sun{position:relative;width:240px;height:130px;margin:0 auto;overflow:hidden;border-bottom:3px solid rgba(251,172,1,.5)}
+.sun .s{position:absolute;left:50%;bottom:-70px;width:120px;height:120px;margin-left:-60px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3c4,#ffd25e 40%,var(--y));box-shadow:0 0 60px rgba(251,172,1,.55);animation:rise 2s .3s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rise{to{bottom:10px}}
+.sun .r{position:absolute;left:50%;bottom:70px;width:4px;height:22px;margin-left:-2px;background:var(--y);border-radius:3px;transform-origin:50% 60px;opacity:0;animation:ray .6s 1.9s forwards}
+@keyframes ray{to{opacity:.8}}
+.sun .tm{position:absolute;right:8px;top:6px;font:800 18px system-ui;color:var(--y);opacity:0;animation:po .4s 2s forwards}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-width:520px){.st span{font-size:13px}}
+</style></head><body>
+<div class="pb">PRÓBA · <b>Felhő tájékoztató</b>
+<button data-v="1" class="on">1 · Felhő</button><button data-v="2">2 · Akku</button><button data-v="3">3 · Napkelte</button><button id="re">↻ Újra</button></div>
+<div class="app">Munkaasztal…</div>
+<div id="host"></div>
+<script>
+const ART={
+1:`<div class="cl"><svg viewBox="0 0 170 120"><defs><clipPath id="cp"><path d="M45 100h85a30 30 0 0 0 4-59.7A42 42 0 0 0 54 33a34 34 0 0 0-9 67z"/></clipPath></defs>
+<g class="bo"><path d="M45 100h85a30 30 0 0 0 4-59.7A42 42 0 0 0 54 33a34 34 0 0 0-9 67z" fill="rgba(251,172,1,.12)" stroke="#FBAC01" stroke-width="4"/>
+<rect class="fill" clip-path="url(#cp)" x="0" y="0" width="170" height="120" fill="rgba(251,172,1,.35)"/>
+<path class="chk" d="M66 68l14 14 28-30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>`,
+2:`<div class="bat"><div class="b"><i></i><span>100%</span><b class="z">⚡</b></div><div class="tip"></div></div>`,
+3:`<div class="sun"><div class="s"></div>${Array.from({length:7},(_,i)=>`<i class="r" style="transform:rotate(${-75+i*25}deg);animation-delay:${1.9+i*.06}s"></i>`).join("")}<b class="tm">9:00</b></div>`};
+function show(v){
+  document.querySelectorAll(".pb [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==v));
+  document.getElementById("host").innerHTML=`<div class="ov"><div class="card">${ART[v]}
+<h1 class="t1">Minden <em>rendben</em> van!</h1>
+<p class="lead">Tegnap este a Munkaasztal felhője rövid időre megtelt, ezért egy ideig nem tudott menteni, és a dolgozói app sem nyílt meg. Mostanra kijavítottuk.</p>
+<div class="steps">
+<div class="st"><i>💾</i><div><b>Semmi nem veszett el</b><span>Amit közben beírtatok, az a gépen megmaradt, és magától feltöltődött.</span></div></div>
+<div class="st"><i>⚡</i><div><b>Gyorsabb és takarékosabb lett</b><span>A program mostantól sokkal kevesebbet terheli a felhőt.</span></div></div>
+<div class="st"><i>💬</i><div><b>Ha mégis hiányzik valami</b><span>Írjatok az adminnak a chatben vagy hibajegyben, és megnézzük.</span></div></div>
+</div><button class="ok" onclick="this.closest('.ov').remove()">Rendben, értem 👍</button><div class="sig">— Admin</div></div></div>`;}
+document.querySelector(".pb").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="re"){show(document.querySelector(".pb .on").dataset.v);return;}show(b.dataset.v)};
+show(1);
+</script></body></html>
