@@ -77,9 +77,9 @@
 <div class="vbar" id="vb"><b>Leltár-jelzés — próba</b></div>
 <div class="wrap">
 <div class="info">
- <div class="box"><h3>⏰ Mikor szól? — leltárnapon 4×</h3><p>Csak azon a napon, amikor leltár van. Ha valaki megnyomja: <b style="color:#22c55e">„✓ Kész, megcsináltuk”</b>, aznap többet nem jelez.</p>
+ <div class="box"><h3>⏰ Mikor szól? — leltárnapon 4×</h3><p>Csak azon a napon, amikor leltár van. Ha a leltár a programban <b style="color:#22c55e">elkészült</b>, aznap többet nem jelez.</p>
  <div class="tl"><div><b>9:05</b><small>nyitás után</small></div><div><b>12:00</b><small>délben</small></div><div><b>15:00</b><small>délután</small></div><div><b>19:00</b><small>zárás előtt 1 órával</small></div></div></div>
- <div class="box"><h3>🔔 Mit csinál?</h3><p>Felugrik a jelzés egy hanggal. „Később” → a következő időpontban újra szól.</p><p>A „✓ Kész” után a Kezdőlap Leltár gombján zöld pipa: <b style="color:#22c55e">„Leltár kész”</b>.</p><p>A próbán semmi nem mentődik.</p></div>
+ <div class="box"><h3>🔔 Mit csinál?</h3><p>Felugrik a jelzés egy „ding-dong” csengőhanggal.</p><p><b style="color:#22c55e">„▶ Mehet a leltár”</b> → rögtön megnyílik a Leltár. „Később” → a következő időpontban újra szól.</p><p>A próbán semmi nem mentődik.</p></div>
 </div>
 <div id="nm"></div><p id="ds"></p>
 <div class="go"><button class="btn" id="show">▶ Jelzés megmutatása</button><span class="state" id="st"></span></div>
@@ -87,28 +87,28 @@
 </div>
 <div id="L"></div>
 <script>
-const A='<div class="acts"><button class="ok" data-ok>✓ Kész, megcsináltuk</button><button class="lt" data-later>Később</button></div>';
-const W='<span class="when">MA · 2. JELZÉS A 4-BŐL</span>';
+const A='<div class="acts"><button class="ok" data-ok>▶ Mehet a leltár</button><button class="lt" data-later>Később</button></div>';
+const W='';
 const V={
 1:["Sárga reflektor","Középen nagy sárga kártya, a leltár-ikon körül egy lüktető gyűrű.",()=>`<div class="bk"></div><div class="v1"><div class="ring">📋</div><div class="ttl">Ma leltár van!</div><p class="sub">Telefon + ShieldUp · zárásig meg kell csinálni</p>${W}${A}</div>`],
-2:["Csíkos szalag felül","Felülről becsúszó sárga csíkos szalag — nem takarja a programot, de nem lehet nem észrevenni.",()=>`<div class="v2"><span class="ic">📋</span><div><div class="ttl">MA LELTÁR VAN!</div><p class="sub">Telefon + ShieldUp · 2. jelzés a 4-ből</p></div>${A}</div>`],
+2:["Csíkos szalag felül","Felülről becsúszó sárga csíkos szalag — nem takarja a programot, de nem lehet nem észrevenni.",()=>`<div class="v2"><span class="ic">📋</span><div><div class="ttl">MA LELTÁR VAN!</div><p class="sub">Telefon + ShieldUp</p></div>${A}</div>`],
 3:["Sarok-értesítés","Jobb alul beúszó, kétszer megrázkódó értesítés-kártya — mint a telefonon.",()=>`<div class="v3"><div class="h"><span class="ic">📋</span><div><div class="ttl">Ma leltár van!</div><p class="sub" style="color:var(--mut)">Telefon + ShieldUp</p></div></div>${W}${A}</div>`],
 4:["Visszaszámláló","Mennyi idő van még zárásig a leltárra — nagy sárga számokkal.",()=>`<div class="bk"></div><div class="v4"><div class="ic">⏳</div><div class="ttl">Ma leltár van!</div><p class="sub">Ennyi idő van még zárásig:</p><div class="cd"><div><b>4</b><small>óra</small></div><div><b>38</b><small>perc</small></div></div>${W}${A}</div>`],
 5:["Figyelmeztető tábla","Leeső, sárga-fekete csíkos tábla, mint egy „Vigyázat!” jelzés.",()=>`<div class="bk"></div><div class="v5"><div class="in"><div class="ic">⚠️</div><div class="ttl">Ma leltár!</div><p class="sub" style="font-weight:700">Telefon + ShieldUp · zárásig</p>${A}</div></div>`],
-6:["Csengő","Nagy, kétszer megcsörrenő csengő, piros számmal (hányadik jelzés).",()=>`<div class="bk"></div><div class="v6"><span class="bell">🔔</span><span class="bub">2/4</span><div class="ttl">Ma leltár van!</div><p class="sub" style="color:var(--mut)">Ne felejtsétek el — Telefon + ShieldUp</p>${A}</div>`],
+6:["Csengő","Nagy, kétszer megcsörrenő csengő.",()=>`<div class="bk"></div><div class="v6"><span class="bell">🔔</span><div class="ttl">Ma leltár van!</div><p class="sub" style="color:var(--mut)">Ne felejtsétek el — Telefon + ShieldUp</p>${A}</div>`],
 7:["Naptárlap","Átforduló naptárlap a mai nappal és „LELTÁR” címkével.",()=>`<div class="bk"></div><div class="v7"><div class="top">DECEMBER</div><div class="day">14</div><div class="wd">HÉTFŐ</div><span class="tag">📋 LELTÁR</span>${A}</div>`],
 8:["Pecsét","A képernyőre „rácsapódik” egy piros LELTÁR pecsét.",()=>`<div class="bk"></div><div class="v8"><div class="st">LELTÁR</div><div class="ttl" style="margin-top:16px">Ma leltár van!</div><p class="sub" style="color:var(--mut)">Telefon + ShieldUp · zárásig</p>${W}${A}</div>`],
-9:["Csekklista","A jelzésben kipipálható, mit kell leltározni; ha minden kész, zöld lesz a gomb.",()=>`<div class="bk"></div><div class="v9"><div class="ic">📋</div><div class="ttl">Ma leltár van!</div>${W}<ul>${["Telefonok","ShieldUp fóliák","AirPods / tartozék"].map(x=>`<li data-ck><i></i>${x}</li>`).join("")}</ul><div class="pb"><b></b></div>${A}</div>`],
+9:["Csekklista","A jelzésben látszik, mit kell leltározni (ki is pipálható).",()=>`<div class="bk"></div><div class="v9"><div class="ic">📋</div><div class="ttl">Ma leltár van!</div>${W}<ul>${["Telefonok","ShieldUp fóliák","AirPods / tartozék"].map(x=>`<li data-ck><i></i>${x}</li>`).join("")}</ul><div class="pb"><b></b></div>${A}</div>`],
 10:["Oldalsó plakát","Jobbról beúszó, teljes magasságú sárga plakát, óriási felirattal.",()=>`<div class="v10"><div class="ic">📋</div><div class="big">MA<br>LELTÁR<br>VAN!</div><p class="sub" style="margin-top:12px;font-weight:700">Telefon + ShieldUp · zárásig</p>${W}${A}</div>`]};
 const vb=document.getElementById("vb");Object.keys(V).forEach(k=>vb.insertAdjacentHTML("beforeend",`<button data-v="${k}">${k}</button>`));
 let cur=1;const L=document.getElementById("L"),st=document.getElementById("st");
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();[0,.18,.36].forEach((t,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=[660,880,990][i];g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.18,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.25);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}}
+function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)();const t0=c.currentTime+.05;[[659.25,0],[523.25,.42],[659.25,1.25],[523.25,1.67]].forEach(([f,t])=>{[1,2.01,3.02].forEach((h,k)=>{const o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=f*h;const v=[.22,.06,.025][k];g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(v,t0+t+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+t+1.1);o.connect(g).connect(c.destination);o.start(t0+t);o.stop(t0+t+1.15)})})}catch(e){}}
 function show(){L.innerHTML=V[cur][2]();st.textContent="";}
 function set(k){cur=+k;document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v==k));document.getElementById("nm").textContent=k+". "+V[k][0];document.getElementById("ds").textContent=V[k][1];history.replaceState(0,"","#"+k);show();}
 vb.onclick=e=>{const b=e.target.closest("[data-v]");if(b)set(b.dataset.v)};
 document.getElementById("show").onclick=()=>{show();beep()};
 L.onclick=e=>{
- if(e.target.closest("[data-ok]")){L.innerHTML="";st.innerHTML="<b>✓ Leltár kész</b> — ma már nem jelez többet.";}
+ if(e.target.closest("[data-ok]")){L.innerHTML="";st.innerHTML="<b>▶ Megnyílik a Leltár</b> — ha ott elkészül, ma már nem jelez többet.";}
  else if(e.target.closest("[data-later]")){L.innerHTML="";st.textContent="Később → 15:00-kor újra szól (3. jelzés).";}
  const li=e.target.closest("[data-ck]");if(li){li.classList.toggle("d");li.querySelector("i").textContent=li.classList.contains("d")?"✓":"";const all=[...L.querySelectorAll("[data-ck]")],d=all.filter(x=>x.classList.contains("d")).length;L.querySelector(".pb b").style.width=d/all.length*100+"%";}
 };
