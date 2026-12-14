@@ -335,6 +335,25 @@ function page(o) {
       <span>${isT ? "" : `${I.wd.charAt(0).toUpperCase() + I.wd.slice(1)}, ${HU_M[I.m - 1]} ${I.d}. · `}${esc(PART[nx[3]] || "")}</span>${nx[5] ? `<em>🔁 Helyettesítés: FirstPhone ${esc(nx[5])}</em>` : nx[4] ? `<em>👥 Veled: ${esc(nx[4])}</em>` : ""}<i>${isT ? "☀️" : "📅"}</i></div>`; })()
     : `<div class="hero none"><small>Következő műszak</small><b>Most nincs</b><span>Ha jön az új beosztás, itt látod — és szól a telefonod.</span><i>🌙</i></div>`;
   const cnt = all.filter(x => x[0].slice(0, 7) === today.slice(0, 7)).length;
+  /* v4 (Martin, 2026-12-14): Munkaasztal-stílusú fő kártya + „Ez a hét” sáv */
+  const tmn = t => { const p = String(t || "").split(":"); return p.length > 1 ? +p[0] * 60 + +p[1] : NaN; };
+  const monE = all.filter(x => x[0].slice(0, 7) === today.slice(0, 7));
+  const monD = monE.reduce((a, x) => a + (x[3] === "am" || x[3] === "pm" ? .5 : 1), 0);
+  const monH = Math.round(monE.reduce((a, x) => { const h = (tmn(x[2]) - tmn(x[1])) / 60; return a + (isFinite(h) && h > 0 ? (h > 6 ? h - 1 : h) : 0); }, 0));
+  const dDiff = k => { const [y, m, d] = k.split("-").map(Number), [a, b, c] = today.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(a, b - 1, c)) / 864e5); };
+  const h4 = (() => { if (!nx) return `<div class="h4 none"><small class="l">Következő műszak</small><div class="tm sm">Most nincs</div><div class="zr">Ha jön az új beosztás, itt látod — és szól a telefonod.</div></div>`;
+    const I = dayInfo(nx[0]), isT = nx[0] === today, wd = I.wd.charAt(0).toUpperCase() + I.wd.slice(1), aft = up.find(x => x[0] > nx[0]);
+    const tm2 = t => esc(t).replace(":", "<em>:</em>");
+    return `<div class="h4${isT ? " now" : ""}${nx[5] ? " away" : ""}" data-s="${esc(nx[1])}" data-e="${esc(nx[2])}"><small class="l"><span class="now"></span> ${isT ? "Ma dolgozol" : "Következő műszak · " + esc(rel(nx[0]))}</small>
+      <div class="tm">${nx[1] ? tm2(nx[1]) + '<span class="dash">–</span>' + tm2(nx[2]) : esc(PART[nx[3]] || "")}</div><div class="zr" id="h4z">${isT ? esc(PART[nx[3]] || "") : esc(wd + ", " + HU_M[I.m - 1] + " " + I.d + ". · " + (PART[nx[3]] || ""))}</div>
+      ${isT && nx[1] ? `<div class="pbar"><i id="h4b"></i></div><div class="pl"><span>${esc(nx[1])}</span><span id="h4p"></span><span>${esc(nx[2])}</span></div>` : ""}
+      <div class="st3"><div><b data-n="${monD}">0</b><span>nap ebben a hónapban</span></div><div><b data-n="${monH}">0</b><span>óra (szünet nélkül)</span></div><div>${aft ? `<b data-n="${dDiff(aft[0])}">0</b><span>nap a következő műszakig</span>` : `<b>–</b><span>nincs több beosztott nap</span>`}</div></div>
+      ${nx[5] ? `<div class="bm">🔁 Helyettesítés: <span class="pc b">FirstPhone ${esc(nx[5])}</span></div>` : nx[4] ? `<div class="bm">Veled: <span class="pc">${esc(nx[4])}</span></div>` : ""}</div>`; })();
+  const w4 = (() => { const [ty, tmo, td] = today.split("-").map(Number); let n = 0;
+    const cells = Array.from({ length: 7 }, (_, i) => { const dt = new Date(Date.UTC(ty, tmo - 1, td + i)), k = dt.toISOString().slice(0, 10), L = all.filter(x => x[0] === k); if (L.length) n++;
+      const c = L.length ? (L.some(x => x[5]) ? "aw" : L.length === 1 && (L[0][3] === "am" || L[0][3] === "pm") ? "hf" : "on") : "";
+      return `<div class="${c}${i === 0 ? " td" : ""}" style="--j:${i}"><small>${["V", "H", "K", "Sze", "Cs", "P", "Szo"][dt.getUTCDay()]}</small><b>${dt.getUTCDate()}</b></div>`; }).join("");
+    return `<div class="card w4c"><div class="mh4"><b>Ez a hét</b><span>${n} munkanap</span></div><div class="wk4">${cells}</div></div>`; })();
   /* ⏰ mai határidő (beosztás / jelenléti ív / zárások elküldése) — ✓ Elküldtem */
   const hhmm = ms => { try { return new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", hour: "2-digit", minute: "2-digit" }).format(new Date(ms)); } catch (e) { return ""; } };
   const dutyHtml = (o.duty || []).map(x => `<div class="du${x.done ? " ok" : ""}"${x.works ? "" : " data-nw hidden"} data-dk="${esc(x.d + "|" + x.k)}"><div class="du-h"><i>${esc(x.ic)}</i><div><small>${x.done ? "Kész" : "⏰ Ma kell elküldeni"}</small><b>${esc(x.t)}</b></div></div>
@@ -494,96 +513,157 @@ html.ui-uj .tb button.on{background:#272727 !important;color:#FFFFFF !important;
 html.ui-uj .tb button.on i{background:none !important;color:#FBAC01 !important;}
 html.ui-uj .tb button .dot{top:6px !important;box-shadow:0 0 0 2px #181818 !important;}
 
-/* ===== v3 app-kinézet (Martin, 2026-12-14) ===== */
-html.ui-uj body{background:radial-gradient(520px 320px at 100% -60px,rgba(251,172,1,.16),transparent 70%),#000 !important;}
-html.ui-uj .top{padding:calc(18px + env(safe-area-inset-top)) 16px 10px !important;}
-html.ui-uj .top img{width:46px !important;height:46px !important;border-radius:14px !important;box-shadow:0 0 0 2px #000,0 0 0 3.5px #FBAC01;}
-html.ui-uj .top .v3d{display:block;font-size:12px !important;line-height:16px;font-weight:700 !important;letter-spacing:.06em;text-transform:uppercase;color:#FBAC01 !important;margin-bottom:1px;}
-html.ui-uj .top h1{font-size:26px !important;line-height:30px !important;font-weight:700 !important;}
-/* nagy kártya */
-html.ui-uj body .hero{position:relative;overflow:hidden;border-radius:24px !important;padding:20px 20px 18px !important;background:linear-gradient(150deg,#FFC23A 0%,#FBAC01 45%,#E58F00 100%) !important;color:#140d00 !important;box-shadow:0 14px 34px -14px rgba(251,172,1,.55) !important;}
-html.ui-uj body .hero.now{background:linear-gradient(150deg,#5BE0A8 0%,#34C38F 45%,#1C9A6C 100%) !important;color:#02160d !important;box-shadow:0 14px 34px -14px rgba(52,195,143,.6) !important;}
-html.ui-uj body .hero.away{background:linear-gradient(150deg,#8DB8FF 0%,#5B9CF5 50%,#3A72D8 100%) !important;color:#03102a !important;box-shadow:0 14px 34px -14px rgba(91,156,245,.6) !important;}
-html.ui-uj body .hero.none{background:#141414 !important;color:#fff !important;border:1px solid #262626 !important;box-shadow:none !important;}
-html.ui-uj body .hero::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),transparent 65%);pointer-events:none;}
-html.ui-uj body .hero.none::after{display:none;}
-html.ui-uj body .hero small{display:inline-flex !important;align-items:center;gap:7px;align-self:flex-start;padding:5px 11px !important;border-radius:99px;background:rgba(0,0,0,.14);font-size:11.5px !important;font-weight:800 !important;}
-html.ui-uj body .hero.now small::before{content:"";width:8px;height:8px;border-radius:50%;background:#02160d;animation:v3p 1.8s ease-in-out infinite;}
-html.ui-uj body .hero.none small{background:#262626;}
-@keyframes v3p{50%{opacity:.25;}}
-html.ui-uj body .hero b{font-size:42px !important;line-height:46px !important;font-weight:800 !important;letter-spacing:-.025em !important;margin:8px 0 0 !important;font-variant-numeric:tabular-nums;}
-html.ui-uj body .hero.none b{font-size:30px !important;}
-html.ui-uj body .hero span{font-size:15px !important;font-weight:700 !important;opacity:.82;}
-html.ui-uj body .hero em{background:rgba(0,0,0,.14) !important;font-weight:700 !important;}
-html.ui-uj .v3pr{margin-top:14px;} html.ui-uj .v3pr .bar{height:8px;border-radius:99px;background:rgba(0,0,0,.16);overflow:hidden;}
-html.ui-uj .v3pr .bar .fl{height:100%;border-radius:99px;background:rgba(0,0,0,.72);width:var(--w,0%);transition:width .6s ease;}
-html.ui-uj .v3pr .tx{display:flex;justify-content:space-between;margin-top:7px;font-size:12.5px;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums;}
+
+/* ===== v4 app (Martin, 2026-12-14, proba/dolgozoi-app3.html): Munkaasztal-stílus ===== */
+.h4,.w4c,.h4i,.spl4,.sh4bg,.aur4,.hd4{display:none;}
+html.ui-uj{--d0:.05s;}
+html.ui-uj body{background:radial-gradient(420px 320px at -10% -5%,rgba(251,172,1,.2),transparent 70%),radial-gradient(380px 320px at 110% 60%,rgba(224,122,0,.12),transparent 70%),#0b0906 !important;background-attachment:fixed !important;}
+html.ui-uj body *{font-family:'Manrope',system-ui,sans-serif !important;}
+html.ui-uj .aur4{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+html.ui-uj .aur4 i{position:absolute;border-radius:50%;}
+html.ui-uj .aur4 i:nth-child(1){width:320px;height:320px;left:-130px;top:-130px;background:radial-gradient(circle,rgba(251,172,1,.2),transparent 65%);animation:a41 16s ease-in-out infinite;}
+html.ui-uj .aur4 i:nth-child(2){width:280px;height:280px;right:-130px;top:45%;background:radial-gradient(circle,rgba(224,122,0,.14),transparent 65%);animation:a42 19s ease-in-out infinite;}
+@keyframes a41{50%{transform:translate(70px,50px) scale(1.15);}}@keyframes a42{50%{transform:translate(-60px,-40px) scale(.9);}}
+html.ui-uj .c{position:relative;z-index:1;}
+/* indulóképernyő */
+html.ui-uj .spl4{display:grid;position:fixed;inset:0;z-index:100;place-items:center;background:#0b0906;animation:s4o .45s ease 1.2s forwards;}
+html.ui-uj .spl4 .lg{width:96px;height:96px;border-radius:28px;overflow:hidden;animation:s4i .9s cubic-bezier(.3,1.5,.5,1) both;box-shadow:0 20px 60px rgba(251,172,1,.35);}
+html.ui-uj .spl4 img{width:100%;height:100%;display:block;}
+html.ui-uj .spl4 b{position:absolute;bottom:36%;font-size:12px;letter-spacing:.32em;color:#6b6252;animation:s4t .6s .4s both;}
+@keyframes s4i{0%{transform:scale(.3) rotate(-18deg);opacity:0;}60%{transform:scale(1.08);}100%{transform:none;opacity:1;}}@keyframes s4o{to{opacity:0;visibility:hidden;transform:scale(1.05);}}@keyframes s4t{from{opacity:0;transform:translateY(8px);}}
+/* fejléc */
+html.ui-uj body .top{display:flex !important;align-items:center;}
+html.ui-uj body .top > div{flex:1;min-width:0;}
+html.ui-uj body .top img{width:44px !important;height:44px !important;border-radius:50% !important;box-shadow:0 0 0 2px #0b0906,0 0 0 3.5px rgba(240,199,102,.55);animation:h4av 3s ease-in-out infinite;}
+@keyframes h4av{50%{box-shadow:0 0 0 2px #0b0906,0 0 0 3.5px rgba(240,199,102,.55),0 0 0 9px rgba(251,172,1,.1);}}
+html.ui-uj body .top h1{font-size:25px !important;line-height:30px !important;font-weight:800 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.ui-uj body .top small{color:#9a8f7c !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+html.ui-uj .h4i{display:grid;position:relative;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(240,199,102,.18);color:#fff;cursor:pointer;transition:transform .2s;}
+html.ui-uj .h4i:active{transform:scale(.88);} html.ui-uj .h4i svg{width:21px;height:21px;}
+html.ui-uj #h4d{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#FF5A5F;box-shadow:0 0 0 2px #1a160f;animation:h4pg 2s infinite;}
+@keyframes h4pg{70%{box-shadow:0 0 0 2px #1a160f,0 0 0 8px rgba(255,90,95,0);}}
 /* kártyák */
-html.ui-uj body .card{background:#121212 !important;border:1px solid #232323 !important;border-radius:22px !important;padding:16px 14px !important;}
-html.ui-uj body h2{font-size:17px !important;font-weight:700 !important;margin:0 2px 10px !important;}
-/* naptár: kerek napok */
-html.ui-uj body .mh b{font-size:18px !important;font-weight:700 !important;padding-left:2px;}
-html.ui-uj body .mh{gap:8px !important;} html.ui-uj body #mp{order:2;} html.ui-uj body #mn{order:3;} html.ui-uj body .mh b{order:1;}
-html.ui-uj body .mh button{width:38px !important;height:38px !important;border-radius:50% !important;background:#1d1d1d !important;border:0 !important;color:#fff !important;font-size:18px !important;}
-html.ui-uj body .wk span{font-size:11px !important;font-weight:700 !important;color:#6d6d6d !important;letter-spacing:.03em;}
-html.ui-uj body .wk span:nth-child(n+6){color:#a07a1c !important;}
-html.ui-uj body .gr{gap:6px 0 !important;margin-top:4px;}
-html.ui-uj body .gr button{justify-self:center;width:40px !important;height:40px !important;border-radius:50% !important;font:700 14.5px/1 'Manrope',system-ui,sans-serif !important;color:#d4d4d4 !important;background:transparent !important;transition:transform .15s;}
-html.ui-uj body .gr button:active{transform:scale(.9);}
-html.ui-uj body .gr button.pa{color:#444 !important;}
-html.ui-uj body .gr button.w{background:#FBAC01 !important;color:#140d00 !important;box-shadow:0 4px 12px -4px rgba(251,172,1,.6) !important;}
-html.ui-uj body .gr button.w.am{background:linear-gradient(90deg,#FBAC01 50%,rgba(251,172,1,.32) 50%) !important;}
-html.ui-uj body .gr button.w.pm{background:linear-gradient(90deg,rgba(251,172,1,.32) 50%,#FBAC01 50%) !important;}
+html.ui-uj body .card,html.ui-uj body .du,html.ui-uj body .oc{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018)) !important;border:1px solid rgba(240,199,102,.16) !important;border-radius:22px !important;}
+html.ui-uj body .du{border-color:rgba(255,90,95,.5) !important;} html.ui-uj body .du.ok{border-color:rgba(52,195,143,.5) !important;}
+html.ui-uj body h2{font-size:18px !important;font-weight:800 !important;}
+html.ui-uj body .hero{display:none !important;}
+/* fő kártya */
+html.ui-uj .h4{display:block;position:relative;overflow:hidden;padding:16px;border-radius:24px;color:#fff;border:1px solid rgba(240,199,102,.3);background:radial-gradient(260px 160px at 0 0,rgba(251,172,1,.15),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));}
+html.ui-uj .h4.away{border-color:rgba(91,156,245,.45);background:radial-gradient(260px 160px at 0 0,rgba(91,156,245,.18),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));}
+html.ui-uj .h4::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.07),transparent);animation:h4sw 6s ease-in-out 3s infinite;pointer-events:none;}
+@keyframes h4sw{0%,70%{transform:translateX(0);}100%{transform:translateX(300%);}}
+html.ui-uj .h4 small.l{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#cfc6b4;}
+html.ui-uj .h4 .now{width:8px;height:8px;border-radius:50%;background:#f0c766;}
+html.ui-uj .h4.now .now{background:#34C38F;animation:h4dot 2s infinite;} @keyframes h4dot{70%{box-shadow:0 0 0 7px rgba(52,195,143,0);}0%{box-shadow:0 0 0 0 rgba(52,195,143,.6);}}
+html.ui-uj .h4 .tm{font-size:50px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin:12px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+html.ui-uj .h4 .tm.sm{font-size:32px;}
+html.ui-uj .h4 .tm em{font-style:normal;color:#FBAC01;animation:h4c 1.4s ease-in-out infinite;} @keyframes h4c{50%{opacity:.35;}}
+html.ui-uj .h4 .tm .dash{color:#5d5545;margin:0 4px;font-weight:600;}
+@media (max-width:370px){html.ui-uj .h4 .tm{font-size:42px;}}
+html.ui-uj .h4 .zr{color:#FBAC01;font-weight:800;font-size:15px;}
+html.ui-uj .h4 .pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px;}
+html.ui-uj .h4 .pbar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#f0c766,#FBAC01 60%,#ff8a00);box-shadow:0 0 14px rgba(251,172,1,.6);transition:width 1.6s cubic-bezier(.3,.8,.3,1);}
+html.ui-uj .h4 .pl{display:flex;justify-content:space-between;font-size:11.5px;color:#9a8f7c;font-weight:700;margin-top:6px;}
+html.ui-uj .h4 .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+html.ui-uj .h4 .st3 div{border-radius:14px;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);}
+html.ui-uj .h4 .st3 b{display:block;font-size:25px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+html.ui-uj .h4 .st3 span{display:block;font-size:10.5px;color:#9a8f7c;font-weight:600;margin-top:4px;line-height:1.2;}
+html.ui-uj .h4 .bm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;color:#9a8f7c;font-size:13px;font-weight:600;}
+html.ui-uj .h4 .pc{padding:3px 10px;border-radius:99px;background:rgba(155,124,255,.22);color:#d9ccff;font-weight:700;box-shadow:inset 0 0 0 1px rgba(155,124,255,.4);}
+html.ui-uj .h4 .pc.b{background:rgba(91,156,245,.2);color:#b9d3ff;box-shadow:inset 0 0 0 1px rgba(91,156,245,.45);}
+/* ez a hét */
+html.ui-uj .w4c{display:block;}
+html.ui-uj .mh4{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;} html.ui-uj .mh4 b{font-size:18px;font-weight:800;} html.ui-uj .mh4 span{font-size:12.5px;color:#9a8f7c;font-weight:700;}
+html.ui-uj .wk4{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+html.ui-uj .wk4 div{border-radius:15px;padding:8px 0 7px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);}
+html.ui-uj .wk4 small{display:block;font-size:10.5px;font-weight:800;color:#9a8f7c;} html.ui-uj .wk4 b{font-size:17px;font-weight:800;}
+html.ui-uj .wk4 .on{background:linear-gradient(180deg,#f7c95a,#FBAC01);color:#1a1000;border:0;} html.ui-uj .wk4 .on small{color:#4a3500;}
+html.ui-uj .wk4 .hf{background:rgba(251,172,1,.16);border-color:rgba(240,199,102,.6);color:#f0c766;} html.ui-uj .wk4 .hf small{color:#c9a44a;}
+html.ui-uj .wk4 .aw{background:#5B9CF5;color:#03102a;border:0;} html.ui-uj .wk4 .aw small{color:#0b2350;}
+html.ui-uj .wk4 .td{box-shadow:0 0 0 2px #f0c766;}
+/* naptár */
+html.ui-uj body .mh b{font-size:18px !important;font-weight:800 !important;}
+html.ui-uj body .mh button{border-radius:50% !important;background:rgba(255,255,255,.06) !important;border:0 !important;}
+html.ui-uj body .gr{gap:6px 0 !important;}
+html.ui-uj body .gr button{justify-self:center;width:40px !important;height:40px !important;border-radius:50% !important;font:700 14.5px/1 'Manrope',system-ui,sans-serif !important;color:#d4d4d4 !important;background:transparent !important;box-shadow:none !important;}
+html.ui-uj body .gr button.pa{color:#4a453c !important;}
+html.ui-uj body .gr button.w{background:linear-gradient(180deg,#f7c95a,#FBAC01) !important;color:#1a1000 !important;box-shadow:0 4px 12px -4px rgba(251,172,1,.6) !important;}
+html.ui-uj body .gr button.w.am{background:linear-gradient(90deg,#FBAC01 50%,rgba(251,172,1,.3) 50%) !important;}
+html.ui-uj body .gr button.w.pm{background:linear-gradient(90deg,rgba(251,172,1,.3) 50%,#FBAC01 50%) !important;}
 html.ui-uj body .gr button.w.aw{background:#5B9CF5 !important;color:#03102a !important;box-shadow:0 4px 12px -4px rgba(91,156,245,.6) !important;}
-html.ui-uj body .gr button.w.pa{opacity:1 !important;background:transparent !important;color:#8a6a1c !important;box-shadow:inset 0 0 0 1.5px rgba(251,172,1,.35) !important;}
-html.ui-uj body .gr button.w.aw.pa{color:#4f6b9a !important;box-shadow:inset 0 0 0 1.5px rgba(91,156,245,.35) !important;}
-html.ui-uj body .gr button.t{box-shadow:0 0 0 2px #121212,0 0 0 4px #fff !important;color:#fff !important;}
-html.ui-uj body .gr button.w.t{color:#140d00 !important;}
-html.ui-uj body .gr button.sel{outline:0 !important;box-shadow:0 0 0 2px #121212,0 0 0 4px #FBAC01 !important;}
-html.ui-uj body .dsel{border-radius:14px !important;background:#1b1b1b !important;border-left:3px solid #FBAC01;}
-html.ui-uj body .lg{gap:8px !important;margin-top:14px !important;}
-html.ui-uj body .lg span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:11.5px;border-radius:99px;background:#1b1b1b;font-weight:600;color:#bdbdbd !important;}
-html.ui-uj body .lg i{width:9px !important;height:9px !important;border-radius:50% !important;margin:0 !important;background:#FBAC01 !important;}
-html.ui-uj body .lg i.b{background:#5B9CF5 !important;}
-/* műszak-lista */
+html.ui-uj body .gr button.w.pa{opacity:1 !important;background:transparent !important;color:#7d6020 !important;box-shadow:inset 0 0 0 1.5px rgba(240,199,102,.32) !important;}
+html.ui-uj body .gr button.t{box-shadow:0 0 0 2px #15110b,0 0 0 4px #f0c766 !important;color:#fff !important;}
+html.ui-uj body .gr button.w.t{color:#1a1000 !important;}
+html.ui-uj body .gr button.sel{outline:0 !important;box-shadow:0 0 0 2px #15110b,0 0 0 4px #fff !important;}
+html.ui-uj body .gr button:not(.x){animation:h4pop .45s cubic-bezier(.3,1.6,.5,1) both;}
+@keyframes h4pop{from{opacity:0;transform:scale(.4);}}
+html.ui-uj body .dsel{background:rgba(255,255,255,.05) !important;border-radius:14px !important;border-left:3px solid #FBAC01;}
+html.ui-uj body .lg i{border-radius:50% !important;background:#FBAC01 !important;} html.ui-uj body .lg i.b{background:#5B9CF5 !important;}
+/* lista */
 html.ui-uj body ul{gap:8px !important;}
-html.ui-uj body li{background:#1a1a1a !important;border-radius:16px !important;padding:10px 12px !important;box-shadow:none !important;border:1px solid transparent !important;}
-html.ui-uj body li.td{background:linear-gradient(120deg,rgba(52,195,143,.18),#1a1a1a 70%) !important;border-color:rgba(52,195,143,.45) !important;}
-html.ui-uj body .dd{width:48px !important;height:48px !important;border-radius:14px !important;background:#262626 !important;}
-html.ui-uj body .dd b{font-size:19px !important;font-weight:800 !important;}
-html.ui-uj body .dd small{font-size:10.5px !important;font-weight:700 !important;text-transform:uppercase;letter-spacing:.04em;}
-html.ui-uj body .dd.p-am{background:linear-gradient(180deg,#3a2c08 50%,#262626 50%) !important;} html.ui-uj body .dd.p-pm{background:linear-gradient(180deg,#262626 50%,#3a2c08 50%) !important;}
-html.ui-uj body .dx b{font-size:15px !important;font-weight:700 !important;}
-html.ui-uj body .dx b em{padding:3px 9px;border-radius:99px;background:#262626;color:#cfcfcf !important;font-weight:700 !important;font-size:11.5px !important;}
+html.ui-uj body li{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018)) !important;border:1px solid rgba(240,199,102,.14) !important;border-radius:18px !important;padding:10px 12px !important;box-shadow:none !important;}
+html.ui-uj body li.td{border-color:rgba(52,195,143,.5) !important;background:linear-gradient(120deg,rgba(52,195,143,.16),rgba(255,255,255,.02) 70%) !important;}
+html.ui-uj body .dd{width:46px !important;height:48px !important;border-radius:14px !important;background:rgba(255,255,255,.05) !important;}
+html.ui-uj body .dd b{font-size:19px !important;font-weight:800 !important;} html.ui-uj body .dd small{font-size:10.5px !important;font-weight:800 !important;text-transform:uppercase;color:#FBAC01 !important;}
+html.ui-uj body .dd.p-am,html.ui-uj body .dd.p-pm{background:rgba(251,172,1,.14) !important;}
+html.ui-uj body .dx b em{padding:3px 9px;border-radius:99px;background:rgba(251,172,1,.12);color:#f0c766 !important;font-weight:800 !important;}
 html.ui-uj body li.td .dx b em{background:#34C38F;color:#02160d !important;}
-html.ui-uj body .dx span{font-size:13.5px !important;color:#9b9b9b !important;margin-top:1px;}
-html.ui-uj body .dx small{font-size:12.5px !important;margin-top:3px;}
-/* alsó menü: lebegő üveg */
-html.ui-uj body .tb{background:rgba(22,22,22,.82) !important;-webkit-backdrop-filter:saturate(1.6) blur(22px) !important;backdrop-filter:saturate(1.6) blur(22px) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:26px !important;box-shadow:0 18px 40px -10px rgba(0,0,0,.8) !important;padding:6px !important;}
-html.ui-uj body .tb button{border-radius:20px !important;transition:background .2s,color .2s;}
-html.ui-uj body .tb button.on{background:#FBAC01 !important;color:#140d00 !important;}
-html.ui-uj body .tb button.on i{color:#140d00 !important;}
-html.ui-uj body .pg.on > *{animation:v3in .35s cubic-bezier(.2,.8,.3,1) both;}
-html.ui-uj body .pg.on > :nth-child(2){animation-delay:.04s;} html.ui-uj body .pg.on > :nth-child(3){animation-delay:.08s;} html.ui-uj body .pg.on > :nth-child(4){animation-delay:.12s;}
-@keyframes v3in{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
-@media (prefers-reduced-motion:reduce){html.ui-uj body .pg.on > *, html.ui-uj body .hero.now small::before{animation:none !important;}}
-@media (min-width:600px){html.ui-uj .c{max-width:480px;}}
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"></head><body><div class="c">
+html.ui-uj body .dx span,html.ui-uj body .dx small{color:#9a8f7c !important;}
+/* beúszás */
+html.ui-uj .pg[data-pg="m"] > *,html.ui-uj .pg[data-pg="r"] > *{opacity:0;}
+html.ui-uj.go4 .pg.on > *{animation:h4in .6s cubic-bezier(.2,.9,.25,1.05) forwards;}
+html.ui-uj.go4 .pg.on > :nth-child(1){animation-delay:var(--d0);} html.ui-uj.go4 .pg.on > :nth-child(2){animation-delay:calc(var(--d0) + 70ms);} html.ui-uj.go4 .pg.on > :nth-child(3){animation-delay:calc(var(--d0) + 140ms);}
+html.ui-uj.go4 .pg.on > :nth-child(4){animation-delay:calc(var(--d0) + 210ms);} html.ui-uj.go4 .pg.on > :nth-child(5){animation-delay:calc(var(--d0) + 280ms);} html.ui-uj.go4 .pg.on > :nth-child(n+6){animation-delay:calc(var(--d0) + 350ms);}
+@keyframes h4in{from{opacity:0;transform:translateY(22px) scale(.97);}to{opacity:1;transform:none;}}
+html.ui-uj .wk4 div{opacity:0;}
+html.ui-uj.go4 .wk4 div{animation:h4wp .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--d0) + 350ms + var(--j) * 60ms);}
+@keyframes h4wp{from{opacity:0;transform:translateY(12px) scale(.8);}to{opacity:1;transform:none;}}
+html.ui-uj.go4 body li{animation:h4li .55s cubic-bezier(.2,.9,.25,1) both;}
+html.ui-uj.go4 body li:nth-child(2){animation-delay:60ms;} html.ui-uj.go4 body li:nth-child(3){animation-delay:120ms;} html.ui-uj.go4 body li:nth-child(n+4){animation-delay:180ms;}
+@keyframes h4li{from{opacity:0;transform:translateX(24px);}}
+/* alsó menü: 2 fül */
+html.ui-uj body .tb{left:50% !important;right:auto !important;width:auto !important;transform:translateX(-50%);display:flex !important;gap:4px !important;padding:6px !important;border-radius:30px !important;background:rgba(20,16,10,.84) !important;-webkit-backdrop-filter:blur(20px) saturate(1.5) !important;backdrop-filter:blur(20px) saturate(1.5) !important;border:1px solid rgba(240,199,102,.2) !important;box-shadow:0 18px 44px -10px rgba(0,0,0,.85) !important;}
+html.ui-uj body .tb button[data-to="n"],html.ui-uj body .tb button[data-to="c"]{display:none !important;}
+html.ui-uj body .tb button{flex-direction:row !important;gap:8px !important;min-height:48px !important;padding:0 22px !important;border-radius:24px !important;font:800 14px 'Manrope',system-ui,sans-serif !important;color:#a9a090 !important;transition:background .35s,color .35s;}
+html.ui-uj body .tb button.on{background:linear-gradient(180deg,#f7c95a,#FBAC01) !important;color:#1a1000 !important;box-shadow:0 6px 18px -6px rgba(251,172,1,.7);}
+html.ui-uj body .tb button.on i{color:#1a1000 !important;}
+/* felcsúszó lapok (Értesítés, Naptárba) */
+html.ui-uj .sh4bg{display:block;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .35s;}
+html.ui-uj.sh-n .sh4bg,html.ui-uj.sh-c .sh4bg{opacity:1;pointer-events:auto;}
+html.ui-uj.sh-n body .tb,html.ui-uj.sh-c body .tb{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(30px);}
+html.ui-uj body .tb{transition:opacity .3s,transform .4s;}
+html.ui-uj body .pg.sh4{display:block !important;position:fixed;left:0;right:0;bottom:0;z-index:91;max-width:480px;margin:0 auto;max-height:86vh;overflow:auto;padding:10px 14px calc(26px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#16120c;border-top:1px solid rgba(240,199,102,.22);transform:translateY(105%);transition:transform .5s cubic-bezier(.25,1,.3,1);}
+html.ui-uj.sh-n body .pg.sh4[data-pg="n"],html.ui-uj.sh-c body .pg.sh4[data-pg="c"]{transform:none;}
+html.ui-uj .hd4{display:block;width:40px;height:5px;border-radius:5px;background:#3d362a;margin:0 auto 12px;}
+html.ui-uj body .pg.sh4 .card{background:none !important;border:0 !important;padding:4px !important;}
+html.ui-uj body a.b,html.ui-uj body button.b{background:rgba(255,255,255,.05) !important;border:1px solid rgba(240,199,102,.14) !important;border-radius:16px !important;}
+html.ui-uj body .b.p{background:linear-gradient(180deg,#f7c95a,#FBAC01) !important;color:#1a1000 !important;border:0 !important;}
+/* kérés */
+html.ui-uj body .rq-t{grid-template-columns:1fr 1fr !important;}
+html.ui-uj body .rq-t button{min-height:84px !important;padding:12px !important;border-radius:18px !important;background:rgba(255,255,255,.04) !important;border:1.5px solid rgba(240,199,102,.14) !important;color:#fff !important;font-weight:800 !important;transition:transform .2s,background .3s;}
+html.ui-uj body .rq-t button:active{transform:scale(.95);}
+html.ui-uj body .rq-t button::before{display:block;font-size:24px;margin-bottom:6px;}
+html.ui-uj body .rq-t [data-t="off"]::before{content:"❌";} html.ui-uj body .rq-t [data-t="free"]::before{content:"🏖️";} html.ui-uj body .rq-t [data-t="am"]::before{content:"🌅";} html.ui-uj body .rq-t [data-t="pm"]::before{content:"🌇";} html.ui-uj body .rq-t [data-t="want"]::before{content:"✋";}
+html.ui-uj body .rq-t button.on{background:rgba(251,172,1,.14) !important;border-color:#f0c766 !important;color:#fff !important;}
+html.ui-uj body .rq-in{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,199,102,.2) !important;border-radius:16px !important;color-scheme:dark;}
+html.ui-uj body .rq-li{background:rgba(255,255,255,.04) !important;border-radius:16px !important;}
+@media (prefers-reduced-motion:reduce){html.ui-uj *,html.ui-uj *::before,html.ui-uj *::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;}html.ui-uj .spl4{display:none !important;}}
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"></head><body><div class="spl4" id="spl4"><div class="lg"><img src="/cal-icon.png" alt=""></div><b>BEOSZTÁS</b></div><div class="aur4"><i></i><i></i></div><div class="c">
 <div class="uj-chip"><i>PRÓBA</i>új kinézet · <a href="?ui=regi">vissza a régire</a></div>
-<div class="top"><img src="/cal-icon.png" alt=""><div><h1>${first ? "Szia, " + esc(first) + "! 👋" : esc(o.name || "Beosztás")}</h1><small>${esc(o.shop ? o.shop + " · " : "FirstPhone · ")}${esc(nm || "a te műszakjaid")}</small></div></div>
+<div class="top"><img src="/cal-icon.png" alt=""><div><h1>${first ? "Szia, " + esc(first) + "! 👋" : esc(o.name || "Beosztás")}</h1><small>${esc(o.shop ? o.shop + " · " : "FirstPhone · ")}${esc(nm || "a te műszakjaid")}</small></div><button type="button" class="h4i" id="h4c" aria-label="Telefon naptárába"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></button><button type="button" class="h4i" id="h4n" aria-label="Értesítések"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span id="h4d" hidden></span></button></div>
 <section class="pg on" data-pg="m">
 <div class="card oc" id="oc" hidden><h2>📅 Az értesítésből jöttél</h2><p id="ocx"></p><a class="b p" id="ob" href="#"><i>📅</i><span>Megnyitás a naptárban<small id="obs">azon a napon</small></span></a></div>
-${dutyHtml}${hero}
+${dutyHtml}${hero}${h4}${w4}
 <div class="card" id="cal"><div class="mh"><button type="button" id="mp" aria-label="Előző hónap">‹</button><b id="ml"></b><button type="button" id="mn" aria-label="Következő hónap">›</button></div>
 <div class="wk"><span>H</span><span>K</span><span>Sze</span><span>Cs</span><span>P</span><span>Szo</span><span>V</span></div><div class="gr" id="gr"></div><div class="dsel" id="ds" hidden></div>
 <div class="lg"><span><i></i>dolgozol${cnt ? " · ebben a hónapban " + cnt + " nap" : ""}</span><span><i class="b"></i>helyettesítés</span></div></div>
 <div class="card"><h2>Következő műszakjaid</h2><ul>${list}</ul></div>
 </section>
-<section class="pg" data-pg="n"><div class="card"><h2>🔔 Értesítés</h2><div class="nt" id="nt">Ha új havi beosztás jön, vagy változik a beosztásod, a telefonod szól.</div>
+<section class="pg sh4" data-pg="n"><div class="hd4"></div><div class="card"><h2>🔔 Értesítés</h2><div class="nt" id="nt">Ha új havi beosztás jön, vagy változik a beosztásod, a telefonod szól.</div>
 <button class="b p" id="nb" type="button" hidden><i>🔔</i><span>Értesítést kérek<small>egyszer kell engedélyezni</small></span></button>
 <button class="b" id="nx" type="button" hidden><i>📨</i><span>Próba értesítés<small>így fog kinézni</small></span></button>
 <div class="st" id="ns"></div></div></section>
-<section class="pg" data-pg="c"><div class="card"><h2>📅 A naptáradba</h2>
+<section class="pg sh4" data-pg="c"><div class="hd4"></div><div class="card"><h2>📅 A naptáradba</h2>
 <a class="b p" href="${esc(o.web.replace(/^https:/, "webcal:"))}"><i>🍎</i><span>iPhone / iPad / Mac naptár<small>Feliratkozás → magától frissül</small></span></a>
 <a class="b" href="${esc(g)}"><i>🗓️</i><span>Google Naptár<small>Android, Gmail — „Hozzáadás” gomb</small></span></a>
 <a class="b" id="oa" href="calshow:" hidden><i>📆</i><span>Naptár app megnyitása<small>ha már feliratkoztál</small></span></a>
@@ -595,7 +675,7 @@ ${dutyHtml}${hero}
 <button class="b p" id="rqs" type="button"><i>📨</i><span>Kérés elküldése<small>a bolt Munkaasztalában megjelenik</small></span></button><div class="st" id="rqo"></div></div>
 <div class="card"><h2>Elküldött kéréseid</h2><div id="rql"></div></div></section>
 <div class="f">FirstPhone Munkaasztal</div></div>
-<nav class="tb" id="tb"><button type="button" class="on" data-to="m"><i>📅</i>Műszakok</button><button type="button" data-to="n"><i>🔔</i>Értesítés<span class="dot" id="tbd" hidden></span></button><button type="button" data-to="c"><i>🗓️</i>Naptárba</button><button type="button" data-to="r"><i>🙋</i>Kérés</button></nav>
+<div class="sh4bg" id="sh4bg"></div><nav class="tb" id="tb"><button type="button" class="on" data-to="m"><i>📅</i>Műszakok</button><button type="button" data-to="n"><i>🔔</i>Értesítés<span class="dot" id="tbd" hidden></span></button><button type="button" data-to="c"><i>🗓️</i>Naptárba</button><button type="button" data-to="r"><i>🙋</i>Kérés</button></nav>
 <script>
 (function(){
   var BASE=${JSON.stringify(o.base)}, L=${JSON.stringify(o.reqs || []).replace(/</g, "\\u003c")}, T={off:'❌ Egész nap nem tudok jönni',free:'🏖️ Szabadságot kérek',am:'🌅 Csak délelőtt tudok',pm:'🌇 Csak délután tudok',want:'✋ Szeretnék dolgozni'};
@@ -692,31 +772,46 @@ ${dutyHtml}${hero}
 </script><script>(function(){ var H=document.documentElement; if(!H.classList.contains('ui-uj')) return;
   function strip(t){ var a=0,b=t.length; while(a<b&&(t.charCodeAt(a)>0x2000||t.charCodeAt(a)===32)) a++; while(b>a&&(t.charCodeAt(b-1)>0x2000||t.charCodeAt(b-1)===32)) b--; return t.slice(a,b); }
   var A='<svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var I={m:A+'<rect x="40" y="40" width="176" height="176" rx="12"/><line x1="176" y1="24" x2="176" y2="56"/><line x1="80" y1="24" x2="80" y2="56"/><line x1="40" y1="88" x2="216" y2="88"/></svg>',
+  var I={m:A+'<rect x="36" y="36" width="80" height="80" rx="20"/><rect x="140" y="36" width="80" height="52" rx="18"/><rect x="140" y="112" width="80" height="108" rx="20"/><rect x="36" y="140" width="80" height="80" rx="18"/></svg>',
     n:A+'<path d="M96 192a32 32 0 0 0 64 0"/><path d="M56 104a72 72 0 0 1 144 0c0 35.8 8.3 56.6 14.9 68a8 8 0 0 1-6.9 12H48a8 8 0 0 1-6.9-12C47.7 160.6 56 139.8 56 104Z"/></svg>',
     c:A+'<rect x="40" y="40" width="176" height="176" rx="12"/><line x1="176" y1="24" x2="176" y2="56"/><line x1="80" y1="24" x2="80" y2="56"/><line x1="40" y1="88" x2="216" y2="88"/><line x1="128" y1="120" x2="128" y2="184"/><line x1="96" y1="152" x2="160" y2="152"/></svg>',
     r:A+'<path d="M79.9 202.2A96 96 0 1 0 45.7 168l-13.4 40a8 8 0 0 0 10.1 10.1Z"/></svg>'};
-  var L={m:'Naptár',n:'Értesítés',c:'Naptárba',r:'Kérés'};
+  var L={m:'Áttekintés',n:'Értesítés',c:'Naptárba',r:'Kérés'};
   Array.prototype.forEach.call(document.querySelectorAll('#tb button[data-to]'),function(b){ var k=b.dataset.to, i=b.querySelector('i'); if(i&&I[k]) i.innerHTML=I[k];
     Array.prototype.forEach.call(b.childNodes,function(n){ if(n.nodeType===3&&n.textContent.trim()) n.textContent=L[k]||n.textContent; }); });
   Array.prototype.forEach.call(document.querySelectorAll('h2'),function(h){ h.textContent=strip(h.textContent); });
   Array.prototype.forEach.call(document.querySelectorAll('#rqt button'),function(b){ b.textContent=strip(b.textContent); });
   var h1=document.querySelector('.top h1'); if(h1) h1.textContent=strip(h1.textContent);
 
-  /* v3: dátum a köszönés fölött + a mai műszak haladás-csíkja */
-  try{ var HDn=['Vasárnap','Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat'], HMn=['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'], d0=new Date();
-    if(h1){ var dd=document.createElement('small'); dd.className='v3d'; dd.textContent=HDn[d0.getDay()]+' · '+HMn[d0.getMonth()]+' '+d0.getDate()+'.'; h1.parentNode.insertBefore(dd,h1); } }catch(e){}
-  try{ var hero=document.querySelector('.hero.now'), hb=hero&&hero.querySelector('b'), mt=hb&&hb.textContent.match(/(\\d{1,2}):(\\d{2})\\D+(\\d{1,2}):(\\d{2})/);
-    if(mt){ var s=+mt[1]*60+ +mt[2], e=+mt[3]*60+ +mt[4], pr=document.createElement('div'); pr.className='v3pr'; pr.innerHTML='<div class="bar"><div class="fl"></div></div><div class="tx"><span></span><span></span></div>';
-      var sp=hb.parentNode.querySelector('span'); (sp&&sp.nextSibling ? hero.insertBefore(pr, sp.nextSibling) : hero.appendChild(pr));
-      var bar=pr.querySelector('.fl'), t1=pr.querySelectorAll('.tx span');
-      var hm=function(x){ var h=Math.floor(x/60), mm=x%60; return (h?h+' óra ':'')+(mm||!h?mm+' perc':'').trim(); };
-      var up=function(){ var n=new Date(), c=n.getHours()*60+n.getMinutes(), w=Math.max(0,Math.min(100,(c-s)/(e-s)*100));
-        bar.style.setProperty('--w',w+'%'); bar.style.width=w+'%';
-        if(c<s){ t1[0].textContent='Még nem kezdődött'; t1[1].textContent=hm(s-c)+' múlva kezdesz'; }
-        else if(c<e){ t1[0].textContent=Math.round(w)+'% kész'; t1[1].textContent='még '+hm(e-c); }
-        else { t1[0].textContent='Vége a mai műszaknak'; t1[1].textContent='Szép munka! 👏'; } };
-      up(); setInterval(up,30000); } }catch(e){}
+  /* v4: indulóképernyő, felcsúszó lapok, fő kártya élőben */
+  try{
+    var D=document, R=D.documentElement;
+    var sp=D.getElementById('spl4'), seen=false; try{ seen=sessionStorage.getItem('fp_spl4')==='1'; sessionStorage.setItem('fp_spl4','1'); }catch(e){}
+    if(!sp||seen||/[?&](open|duty)=/.test(location.search)||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){ if(sp) sp.parentNode.removeChild(sp); R.style.setProperty('--d0','.05s'); }
+    else { R.style.setProperty('--d0','1.15s'); setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); },1800); }
+    var act=D.querySelector('.pg.on'); if(act&&(act.dataset.pg==='n'||act.dataset.pg==='c')&&window.fpCalTab) window.fpCalTab('m');
+    requestAnimationFrame(function(){ R.classList.add('go4'); });
+    D.getElementById('tb').addEventListener('click',function(){ R.classList.remove('go4'); void R.offsetWidth; R.style.setProperty('--d0','.02s'); R.classList.add('go4'); });
+    var sh=function(k){ R.classList.remove('sh-n','sh-c'); if(k) R.classList.add('sh-'+k); };
+    D.getElementById('h4c').onclick=function(){ sh('c'); }; D.getElementById('h4n').onclick=function(){ sh('n'); };
+    D.getElementById('sh4bg').onclick=function(){ sh(''); };
+    D.addEventListener('keydown',function(e){ if(e.key==='Escape') sh(''); });
+    Array.prototype.forEach.call(D.querySelectorAll('.pg.sh4'),function(p){ var y0=null,dy=0;
+      p.addEventListener('touchstart',function(e){ if(p.scrollTop>0) return; y0=e.touches[0].clientY; dy=0; p.style.transition='none'; },{passive:true});
+      p.addEventListener('touchmove',function(e){ if(y0==null) return; dy=Math.max(0,e.touches[0].clientY-y0); p.style.transform='translateY('+dy+'px)'; },{passive:true});
+      p.addEventListener('touchend',function(){ if(y0==null) return; p.style.transition=''; p.style.transform=''; if(dy>90) sh(''); y0=null; dy=0; }); });
+    var tbd=D.getElementById('tbd'), h4d=D.getElementById('h4d'); if(tbd&&h4d){ var ud=function(){ h4d.hidden=tbd.hidden; }; ud(); new MutationObserver(ud).observe(tbd,{attributes:true}); }
+    var h=D.querySelector('.h4.now'), tmn=function(t){ var p=String(t||'').split(':'); return p.length>1 ? +p[0]*60 + +p[1] : NaN; };
+    if(h){ var s=tmn(h.dataset.s), e=tmn(h.dataset.e), z=D.getElementById('h4z'), bb=D.getElementById('h4b'), bp=D.getElementById('h4p');
+      var hm=function(x){ var a=Math.floor(x/60), b=x%60; return (a?a+' ó ':'')+b+' p'; };
+      var tick=function(){ if(!(e>s)) return; var n=new Date(), c=n.getHours()*60+n.getMinutes(), w=Math.max(0,Math.min(100,(c-s)/(e-s)*100));
+        if(z) z.textContent = c<s ? 'Kezdés '+hm(s-c)+' múlva' : c<e ? 'Zárásig '+hm(e-c) : 'Vége a mai műszaknak — szép munka!';
+        if(bb) bb.style.width=w+'%'; if(bp) bp.textContent=Math.round(w)+'%'; };
+      setTimeout(tick, parseFloat(getComputedStyle(R).getPropertyValue('--d0'))*1000+400); setInterval(tick,30000); }
+    Array.prototype.forEach.call(D.querySelectorAll('.h4 [data-n]'),function(b){ var n=parseFloat(b.dataset.n)||0, half=n%1!==0, t0=0;
+      var st=function(ts){ t0=t0||ts; var k=Math.min(1,(ts-t0)/1100), v=n*(1-Math.pow(1-k,3)); b.textContent = (k<1 ? Math.round(v) : (half ? String(n).replace('.',',') : n)); if(k<1) requestAnimationFrame(st); };
+      setTimeout(function(){ requestAnimationFrame(st); }, parseFloat(getComputedStyle(R).getPropertyValue('--d0'))*1000+300); });
+  }catch(e){}
 })();
 </script></body></html>`;
 }
