@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-002141";</script>
+<script>window.FP_BUILD="20261215-003304";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -26311,6 +26311,26 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
     const em = String(x.email || "").toLowerCase(), lc = String(x.loc || "").toLowerCase();
     return H.some(s=> (s.e && String(s.e).toLowerCase() === em) || (lc && lc.indexOf(String(s.n).toLowerCase()) >= 0) || (em && em.split("@")[0] === String(s.e || "").toLowerCase().split("@")[0])); }catch(e){ return false; } };
   /* ---------- admin: boltválasztó ---------- */
+  let KVL = null;
+  function kvAll(){
+    if(KVL && KVL.ok && !KVL.err) return Promise.resolve({ docs:Array.from(KVL.map.values()) });
+    if(KVL && KVL.wait && !KVL.err) return KVL.wait;
+    try{ if(KVL && KVL.un) KVL.un(); }catch(e){}
+    const L = KVL = { map:new Map(), ok:false, err:null, un:null };
+    L.wait = new Promise((res, rej)=>{
+      let first = true;
+      const to = setTimeout(()=>{ if(first){ first = false; L.err = new Error("timeout"); try{ L.un && L.un(); }catch(e){} S.db.collectionGroup("kv").get().then(res, rej); } }, 30000);
+      try{
+        L.un = S.db.collectionGroup("kv").onSnapshot({ includeMetadataChanges:true }, snap=>{
+          snap.docChanges().forEach(ch=>{ const p = ch.doc.ref.path; if(ch.type === "removed") L.map.delete(p); else L.map.set(p, ch.doc); });
+          if(snap.metadata.fromCache) return;
+          L.ok = true; if(first){ first = false; clearTimeout(to); res({ docs:Array.from(L.map.values()) }); } },
+          e=>{ L.err = e; if(first){ first = false; clearTimeout(to); S.db.collectionGroup("kv").get().then(res, rej); } });
+      }catch(e){ L.err = e; clearTimeout(to); first = false; S.db.collectionGroup("kv").get().then(res, rej); }
+    });
+    return L.wait;
+  }
+  window.__fpKvStop = ()=>{ try{ if(KVL && KVL.un) KVL.un(); }catch(e){} KVL = null; };
   async function storeList(){
     const today = new Date(), tk = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
     const by = {};
@@ -26320,7 +26340,8 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
     /* 2) minden bolt mentett adata — így az is látszik, amelyik még nem küldött névjegyet */
     let groupErr = null;
     try{
-      const g = await S.db.collectionGroup("kv").get();
+      /* 💸 takarékos: egy élő figyelő az összes bolt adatára — az első betöltés után csak a MEGVÁLTOZOTT dokumentumokat kéri le (régen 2 percenként mindent újra) */
+      const g = await kvAll();
       g.docs.forEach(d=>{ const uid = d.ref.parent.parent && d.ref.parent.parent.id; if(!uid) return; const it = get(uid); it.kv[d.id] = d.data();
         /* utolsó mentés: csak a bolt saját mentései számítanak (az admin üzenetei / beállításai nem) */
         const dd = d.data() || {}, ms = dd.n || 0; if(dd.by !== "admin" && !NOSEED.includes(d.id) && ms > (it.ms0 || 0)) it.ms0 = ms;
@@ -28549,8 +28570,9 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
   function chatWatch(uid, cb){
     const map = new Map(), meta = {}; const emit = ()=> cb(Array.from(map.values()).sort((a, b)=> a.ms - b.ms), meta);
     const put = d=>{ if(String(d.id).charAt(0) === "_"){ meta[d.id] = d.data() || {}; return; } map.set(d.id, Object.assign({ _id:d.id }, d.data())); };
-    chatCol(uid).get().then(s=>{ s.docs.forEach(put); emit(); }).catch(()=> emit());
-    return chatCol(uid).onSnapshot(s=>{ let ch = false, onlyT = true; s.docChanges().forEach(c=>{ if(c.doc.id !== "_typ") onlyT = false; if(c.type === "removed"){ map.delete(c.doc.id); delete meta[c.doc.id]; } else put(c.doc); ch = true; }); if(ch){ if(onlyT) cb(Array.from(map.values()).sort((a, b)=> a.ms - b.ms), meta, "typ"); else emit(); } }, ()=>{});
+    /* 💸 takarékos: nincs külön .get() (régen minden üzenetet kétszer olvasott le) — az első pillanatkép is mindent hoz */
+    let first = true;
+    return chatCol(uid).onSnapshot(s=>{ if(first){ first = false; s.docs.forEach(put); emit(); return; } let ch = false, onlyT = true; s.docChanges().forEach(c=>{ if(c.doc.id !== "_typ") onlyT = false; if(c.type === "removed"){ map.delete(c.doc.id); delete meta[c.doc.id]; } else put(c.doc); ch = true; }); if(ch){ if(onlyT) cb(Array.from(map.values()).sort((a, b)=> a.ms - b.ms), meta, "typ"); else emit(); } }, ()=>{ if(first){ first = false; emit(); } });
   }
   /* „látta” jelzés: a beszélgetés megnyitásakor elmentjük, meddig olvasta (upto) és mikor (at) */
   const seenSent = {};
@@ -28583,22 +28605,40 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
   function presStart(){
     if(presOn) return; presOn = true;
     const beat = ()=> presWrite(!document.hidden); beat();
-    setInterval(()=>{ if(!document.hidden) beat(); }, 40000);
+    /* 💸 takarékos: 2,5 percenként jelez (régen 40 mp — minden jelzést minden nyitott gép letöltött) */
+    setInterval(()=>{ if(!document.hidden) beat(); }, 150000);
     document.addEventListener("visibilitychange", beat); window.addEventListener("pagehide", ()=> presWrite(false));
   }
+  /* 💸 takarékos: a bolt csak az admin jelenlétét figyeli folyamatosan (1 dokumentum); a többi bolt állapotát csak nyitott chatnél (presFull) */
+  let presMode = "", presFullN = 0, presTick = null;
+  const presRun = ()=> presSubs.forEach(f=>{ try{ f(); }catch(e){} });
+  function presListen(){
+    if(!S.db) return;
+    const want = S.admin || presFullN > 0 ? "all" : "admin";
+    if(presUnsub && presMode === want) return;
+    if(presUnsub){ try{ presUnsub(); }catch(e){} presUnsub = null; }
+    presMode = want;
+    try{
+      presUnsub = want === "all"
+        ? (()=>{ const u1 = S.db.collection("presence").onSnapshot(sn=>{ sn.docChanges().forEach(c=>{ if(c.type === "removed") delete PRES[c.doc.id]; else PRES[c.doc.id] = c.doc.data() || {}; }); presRun(); }, ()=>{});
+            const u2 = !S.admin && S.user ? S.db.collection("boltok").doc(S.user.uid).collection("live").doc("av").onSnapshot(d=>{ const id = "av_" + S.user.uid; if(d.exists) PRES[id] = d.data() || {}; else delete PRES[id]; presRun(); }, ()=>{}) : null;
+            return ()=>{ try{ u1(); }catch(e){} try{ u2 && u2(); }catch(e){} }; })()
+        : (()=>{ const one = (ref, id)=> ref.onSnapshot(d=>{ if(d.exists) PRES[id] = d.data() || {}; else delete PRES[id]; presRun(); }, ()=>{});
+            const u1 = one(S.db.collection("presence").doc("admin"), "admin"), u2 = S.user ? one(S.db.collection("boltok").doc(S.user.uid).collection("live").doc("av"), "av_" + S.user.uid) : null; return ()=>{ try{ u1(); }catch(e){} try{ u2 && u2(); }catch(e){} }; })();
+    }catch(e){ presUnsub = ()=>{}; }
+  }
+  window.fpPresFull = on=>{ presFullN = Math.max(0, presFullN + (on ? 1 : -1)); if(presSubs.size) presListen(); };
   function presWatch(fn){
     presSubs.add(fn);
-    if(presUnsub || !S.db) return;
-    const run = ()=> presSubs.forEach(f=>{ try{ f(); }catch(e){} });
-    try{ S.db.collection("presence").get().then(sn=>{ sn.docs.forEach(d=>{ if(!PRES[d.id]) PRES[d.id] = d.data() || {}; }); run(); }).catch(()=>{}); }catch(e){}
-    try{ presUnsub = S.db.collection("presence").onSnapshot(sn=>{ sn.docChanges().forEach(c=>{ if(c.type === "removed") delete PRES[c.doc.id]; else PRES[c.doc.id] = c.doc.data() || {}; }); run(); }, ()=>{}); }catch(e){ presUnsub = ()=>{}; }
-    setInterval(run, 30000);
+    if(!S.db) return;
+    presListen();
+    if(!presTick) presTick = setInterval(presRun, 30000);
   }
   function presAgo(t){ const m = Math.round((Date.now() - t) / 60000); if(m < 1) return "épp most"; if(m < 60) return m + " perce"; const h = Math.round(m / 60); if(h < 24) return h + " órája"; const d = new Date(t); return `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}. ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; }
   function presInfo(id){
     const p = PRES[String(id || "").toLowerCase()]; if(!p || !p.t) return { k:"", t:"", s:"" };
     const a = Date.now() - p.t;
-    if(p.on && a < 95000) return { k:"live", t:"elérhető most", s:"🟢 Elérhető" };
+    if(p.on && a < 200000) return { k:"live", t:"elérhető most", s:"🟢 Elérhető" };
     if(a < 15 * 60000) return { k:"away", t:"nem aktív · " + presAgo(p.t), s:"🟡 Nem aktív" };
     return { k:"", t:"utoljára bent: " + presAgo(p.t), s:"⚪ Nincs bent" };
   }
@@ -28623,7 +28663,13 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
     if(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== "checkbox" && ae.type !== "radio") a += " · ✍️ ír";
     return a;
   }
-  function avWrite(view){ if(!S.db || !S.user) return; try{ S.db.collection("presence").doc("admin").set({ view:view, t:Date.now() }, { merge:true }).catch(()=>{}); }catch(e){} }
+  /* 💸 takarékos: az admin „melyik boltban van, mit csinál” jelzése a bolt saját dokumentumában (boltok/<bolt>/live/av) — így csak az érintett bolt tölti le, nem mind */
+  let avUid = "";
+  function avWrite(view){ if(!S.db || !S.user) return;
+    const put = (u, v)=>{ if(!u) return; try{ S.db.collection("boltok").doc(u).collection("live").doc("av").set({ view:v, t:Date.now() }, { merge:true }).catch(()=>{}); }catch(e){} };
+    const u = view && view.uid ? String(view.uid) : avUid;
+    if(view && avUid && avUid !== u) put(avUid, null);
+    put(u, view || null); avUid = view ? u : ""; }
   function avTick(force){
     if(!S.admin || !S.db) return;
     const pr = avPref(), act = (window.FP_EMBED || (S.on && S.target && !document.querySelector(".ax"))) && pr.vis && S.target && !document.hidden;
@@ -28730,7 +28776,7 @@ window.fpBrkNote=function(){return window.fpBrkMin()?window.fpBrkLen()+" szünet
   }
   /* --- a bolt oldalán: felugró ablak + lent az élő jelzés --- */
   let alView = null, alWasIn = false, alOpen = false, alLeftT = null, alPrevAct = "";
-  const alIn = ()=>{ const p = PRES.admin, v = p && p.view; return !!(v && S.user && v.uid === S.user.uid && Date.now() - (v.t || 0) < 75000) ? v : null; };
+  const alIn = ()=>{ const p = S.user && PRES["av_" + S.user.uid], v = p && p.view; return !!(v && S.user && v.uid === S.user.uid && Date.now() - (v.t || 0) < 75000) ? v : null; };
   function admLiveInit(){
     css();
     presWatch(()=>{ const v = alIn();
@@ -29147,9 +29193,9 @@ service cloud.firestore {
       bb.onclick = openBug; window.fpOpenBug = openBug; setTimeout(()=>{ try{ bugBadge(false); }catch(e){} }, 0);
     }
     btn.onclick = ()=>{
-      if(panel){ tyW.stop(); if(curUnsub){ try{ curUnsub(); }catch(e){} curUnsub = null; } panel.remove(); panel = null; badge(); return; }
+      if(panel){ tyW.stop(); if(curUnsub){ try{ curUnsub(); }catch(e){} curUnsub = null; } if(panel.__pf) try{ fpPresFull(false); }catch(e){} panel.remove(); panel = null; badge(); return; }
       if(!CF.chat) return;
-      panel = document.createElement("div"); panel.className = "ch-panel chs v2";
+      panel = document.createElement("div"); panel.className = "ch-panel chs v2"; try{ fpPresFull(true); panel.__pf = 1; }catch(e){}
       panel.innerHTML = `<div class="ch-h">${myPhoto() ? `<i class="ph" style="background-image:url('${myPhoto()}')"></i>` : `<i>${CH_SVG}</i>`}<div><b>Üzenetek</b><small>${esc(shopName())} · admin és boltok</small></div>${sndBtn()}<button type="button" class="ch-x" title="Bezárás">✕</button></div>${notifBar()}
         <div class="chs-body"><div class="chs-side"><input class="chs-q" type="search" placeholder="🔎 Bolt keresése" autocomplete="off"><div class="chs-list"></div></div>
         <div class="chs-main"><div class="chs-hd"></div><div class="ch-list"></div><div class="ch-who"></div>
@@ -29179,7 +29225,7 @@ service cloud.firestore {
       sb.onclick = go;
       ta.addEventListener("keydown", e=>{ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); if(e.repeat || e.isComposing) return; go(); } });
       ta.addEventListener("input", ()=>{ ta.style.height = "auto"; ta.style.height = Math.min(120, ta.scrollHeight) + "px"; });
-      panel.querySelector(".ch-x").onclick = ()=>{ tyW.stop(); if(curUnsub){ try{ curUnsub(); }catch(e){} curUnsub = null; } panel.remove(); panel = null; badge(); };
+      panel.querySelector(".ch-x").onclick = ()=>{ tyW.stop(); if(curUnsub){ try{ curUnsub(); }catch(e){} curUnsub = null; } if(panel.__pf) try{ fpPresFull(false); }catch(e){} panel.remove(); panel = null; badge(); };
       wireTools(panel); titleFlash(0);
       document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && panel) drawMsgs(); });
       openRoom(cur || "hq"); if(window.innerWidth < 700) panel.classList.remove("conv");
