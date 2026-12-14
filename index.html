@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-094932";</script>
+<script>window.FP_BUILD="20261214-112723";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -33375,7 +33375,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
     <div class="sx-mode" id="sxMode"><button type="button" data-m="ptouch">P-touch · 62 mm szalag</button><button type="button" data-m="postit">Post-it · 75 × 75 mm</button></div>
     <div class="sx-prev"><img id="sxSlipImg" alt="Selejt cetli előnézet"></div>
     <div class="sx-pnote" id="sxPNote"></div>
-    <div class="modal-actions sx-slip-acts"><button type="button" class="action-btn secondary" id="sxSlipClose">Bezárás</button><button type="button" class="action-btn secondary" id="sxSlipPng">🖼️ Kép mentése</button><button type="button" class="action-btn primary" id="sxSlipPrint">🖨 Nyomtatás</button></div>
+    <div class="modal-actions sx-slip-acts"><button type="button" class="action-btn secondary" id="sxSlipClose">Bezárás</button><button type="button" class="action-btn secondary" id="sxSlipPng">🖼️ Kép mentése</button><button type="button" class="action-btn secondary" id="sxSlipPdf" title="Az összes cetli egy fájlban — minden cetli külön oldal (a P-touch / QL nyomtató sorban nyomtatja és vágja)">📄 Egy PDF-ben</button><button type="button" class="action-btn primary" id="sxSlipPrint">🖨 Nyomtatás</button></div>
   </div>
 </div>
 <div class="modal-backdrop" id="kgModal">
@@ -66380,11 +66380,16 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   const sxYmPrev = ()=>{ const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return sxD(d).slice(0, 7); };
   const sxYmLbl = ym=>{ const [y, m] = ym.split("-").map(Number); return `${y}. ${HU_MON[m - 1]}`; };
   let sxCkMonth = null;
-  function sxCkState(ym){ const L = sx.items.filter(x=> sxYm(x.date) === ym), open = L.filter(x=> !x.chk);
+  /* 📦 „Elvitték” — a selejt már nincs a boltban (Martin, 2026-12-14): a 2026.08.02. előttiek mind elvitték; az ellenőrzésbe nem számít */
+  const SX_GONE_BEFORE = "2026-08-02";
+  const sxGone = x=> !!(x && (x.gone || String(x.date || "") < SX_GONE_BEFORE));
+  window.sxGone = sxGone;
+  const sxCkItems = ()=> sx.items.filter(x=> !sxGone(x));
+  function sxCkState(ym){ const L = sxCkItems().filter(x=> sxYm(x.date) === ym), open = L.filter(x=> !x.chk);
     const sk = (sx.ckSkip || {})[ym]; return { L, open, done:L.length - open.length, skipped:!!sk, complete: L.length > 0 && !open.length }; }
   /* melyik hónapot kell (még) ellenőrizni: az előző hónap, ha van benne ellenőrizetlen és nincs kihagyva */
   function sxCkDue(){ const pm = sxYmPrev(), st = sxCkState(pm); return st.L.length && st.open.length && !st.skipped ? pm : null; }
-  function sxCkPool(){ const ym = sxCkMonth || sxCkDue() || sxYmNow(); return sx.items.filter(x=> sxYm(x.date) === ym); }
+  function sxCkPool(){ const ym = sxCkMonth || sxCkDue() || sxYmNow(); return sxCkItems().filter(x=> sxYm(x.date) === ym); }
   function sxCheck(x, via){
     if(!x || x.chk) return false;
     const d = new Date(); x.chk = { by:sxBy || "", t:`${sxHu(sxD(d))} ${sxNow()}`, at:Date.now() };
@@ -66399,9 +66404,9 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   const sxFold = t=> String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
   function sxCkScope(){
     const due = sxCkDue(), ym = sxCkMonth || due || sxYmNow(), y = sxCkYear || ym.slice(0, 4);
-    if(sxCkMode === "all") return { mode:"all", lbl:"Összes selejt", L:sx.items.slice(), ym, y };
-    if(sxCkMode === "y") return { mode:"y", lbl:`${y}. év`, L:sx.items.filter(x=> String(x.date).slice(0, 4) === y), ym, y };
-    return { mode:"m", lbl:sxYmLbl(ym), L:sx.items.filter(x=> sxYm(x.date) === ym), ym, y };
+    if(sxCkMode === "all") return { mode:"all", lbl:"Összes selejt", L:sxCkItems().slice(), ym, y };
+    if(sxCkMode === "y") return { mode:"y", lbl:`${y}. év`, L:sxCkItems().filter(x=> String(x.date).slice(0, 4) === y), ym, y };
+    return { mode:"m", lbl:sxYmLbl(ym), L:sxCkItems().filter(x=> sxYm(x.date) === ym), ym, y };
   }
   function sxCkPool(){ return sxCkScope().L; }
   const sxCkHit = (x, f, T)=> !T.length || T.every(t=> sxFold(x.name + " " + (x.code || "") + " " + (x.reason || "")).includes(t));
@@ -66413,11 +66418,11 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     /* időszak-választó */
     const seg = `<div class="sx-ck-seg">${[["m","📅 Hónap"],["y","🗓️ Év"],["all","♾️ Összes"]].map(([k, t])=> `<button type="button" data-ckmode="${k}" class="${sxCkMode === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
     let chips = "";
-    if(sc.mode === "m"){ const yms = Array.from(new Set(sx.items.map(x=> sxYm(x.date)))).sort().reverse().slice(0, 18); if(!yms.includes(ym)) yms.unshift(ym);
+    if(sc.mode === "m"){ const yms = Array.from(new Set(sxCkItems().map(x=> sxYm(x.date)))).sort().reverse().slice(0, 18); if(!yms.includes(ym)) yms.unshift(ym);
       chips = yms.map(m=>{ const S = sxCkState(m); const ic = S.complete ? "✅" : S.skipped ? "⏭️" : S.L.length ? "🔍" : "·";
         return `<button type="button" data-ckm="${m}" class="${m === ym ? "on" : ""}${S.complete ? " ok" : S.skipped ? " sk" : S.open.length ? " op" : ""}"><b>${ic} ${sxYmLbl(m)}</b><small>${S.L.length ? `${S.done}/${S.L.length} tétel` : "nincs selejt"}</small></button>`; }).join(""); }
-    else if(sc.mode === "y"){ const ys = Array.from(new Set(sx.items.map(x=> String(x.date).slice(0, 4)))).sort().reverse(); if(!ys.includes(sc.y)) ys.unshift(sc.y);
-      chips = ys.map(y=>{ const A = sx.items.filter(x=> String(x.date).slice(0, 4) === y), D = A.filter(x=> x.chk).length; return `<button type="button" data-cky="${y}" class="${y === sc.y ? "on" : ""}${A.length && D === A.length ? " ok" : A.length ? " op" : ""}"><b>${A.length && D === A.length ? "✅" : "🗓️"} ${y}</b><small>${A.length ? `${D}/${A.length} tétel` : "nincs selejt"}</small></button>`; }).join(""); }
+    else if(sc.mode === "y"){ const ys = Array.from(new Set(sxCkItems().map(x=> String(x.date).slice(0, 4)))).sort().reverse(); if(!ys.includes(sc.y)) ys.unshift(sc.y);
+      chips = ys.map(y=>{ const A = sxCkItems().filter(x=> String(x.date).slice(0, 4) === y), D = A.filter(x=> x.chk).length; return `<button type="button" data-cky="${y}" class="${y === sc.y ? "on" : ""}${A.length && D === A.length ? " ok" : A.length ? " op" : ""}"><b>${A.length && D === A.length ? "✅" : "🗓️"} ${y}</b><small>${A.length ? `${D}/${A.length} tétel` : "nincs selejt"}</small></button>`; }).join(""); }
     document.getElementById("sxCkMonths").innerHTML = seg + (chips ? `<div class="sx-ck-chips">${chips}</div>` : "");
     const n = sc.L.length, dn = done0.length, pc = n ? Math.round(dn / n * 100) : 0;
     document.getElementById("sxCkBar").innerHTML = n ? `<div class="sx-ck-pb"><i style="width:${pc}%"></i></div><div class="sx-ck-acts"><b>${sc.lbl}: ${dn} / ${n} ellenőrizve (${pc}%)</b>
@@ -66902,6 +66907,23 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     const go = ()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast("A nyomtatás nem indult el — mentsd el képként."); } setTimeout(()=> fr.remove(), 60000); };
     Promise.all(ims.map(im=> im.complete ? 0 : new Promise(r=>{ im.onload = im.onerror = r; }))).then(()=> setTimeout(go, 50));
   }
+  /* 📄 az összes cetli EGY PDF-ben, cetlinként külön oldal (62 mm × cetli hossza) — a Brother nyomtató oldalanként vág (Martin, 2026-12-14) */
+  async function sxSlipPdf(){
+    if(!sxSlipCvs.length || !window.fpAdmPdf) return;
+    const mode = sxPiMode(), c0 = sxSlipCvs[0], pt = mm=> mm * 72 / 25.4;
+    const wmm = mode === "postit" ? 75 : 62, hmm = mode === "postit" ? 75 : c0.height / 300 * 25.4;
+    try{
+      const pages = [], done = new Map();
+      for(const cv of sxSlipCvs){
+        if(!done.has(cv)){ const cp = document.createElement("canvas"); cp.width = cv.width; cp.height = cv.height; cp.getContext("2d").drawImage(cv, 0, 0); done.set(cv, await window.fpAdmPdf.page(cp, 0.95)); }
+        pages.push(done.get(cv));
+      }
+      const bytes = window.fpAdmPdf.build(pages, pt(wmm), pt(hmm));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([bytes], { type:"application/pdf" })); a.download = sxSlipName() + "_" + pages.length + "db.pdf";
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast(`📄 ${pages.length} selejt cetli egy PDF-ben elmentve ✓`);
+    }catch(e){ toast("A PDF nem készült el: " + (e && e.message || e)); }
+  }
   function sxSlipPng(){
     if(!sxSlipCvs.length) return;
     const n = sxSlipCvs.length, base = sxSlipName();
@@ -66980,6 +67002,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     document.addEventListener("keydown", e=>{ if(e.key === "Escape" && m.classList.contains("show")) close(); });
     document.getElementById("sxSlipPrint").onclick = sxSlipPrint;
     document.getElementById("sxSlipPng").onclick = sxSlipPng;
+    document.getElementById("sxSlipPdf").onclick = sxSlipPdf;
     /* vonalkódolvasó bárhonnan */
     document.addEventListener("keydown", e=>{
       if(typeof activePage === "undefined" || activePage !== "selejt") return;
@@ -67039,7 +67062,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     document.getElementById("sxHistOpen").onclick = ()=> sxHistModal();
     document.getElementById("sxSaved").addEventListener("click", e=>{ if(e.target.closest("[data-hist]")) sxHistModal(); });
     /* 📚 korábbi selejtek: egy gombbal, szűrhetően (időszak, név / vonalkód, fajta, ellenőrzés, forrás, ki rögzítette) */
-    const HS = { per:"30", a:"", b:"", q:"", kind:"all", st:"all", src:"all", who:"", lim:300 };
+    const HS = { per:"30", a:"", b:"", q:"", kind:"all", st:"all", src:"all", who:"", lim:300, gone:"here" };
     function sxHistRange(){
       const t = new Date(), d = n=>{ const x = new Date(t); x.setDate(x.getDate() + n); return sxD(x); }, today = sxToday(), ds = sx.items.map(x=> x.date).filter(Boolean).sort();
       const p = HS.per;
@@ -67057,6 +67080,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       const [a, b] = sxHistRange(), T = sxFold(HS.q).split(" ").filter(Boolean);
       return sx.items.filter(x=> x.date >= a && x.date <= b
         && (HS.kind === "all" || sxKindOf(x) === HS.kind)
+        && (HS.gone === "all" || (HS.gone === "gone" ? sxGone(x) : !sxGone(x)))
         && (HS.st === "all" || (HS.st === "ok" ? !!x.chk : !x.chk))
         && (HS.src === "all" || (HS.src === "imp" ? !!x.imp : !x.imp))
         && (!HS.who || sxWho(x) === HS.who)
@@ -67085,19 +67109,19 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         const cu = b.querySelector(".sx-hcus"); if(HS.per === "custom"){ const [a0, b0] = sxHistRange(); if(!cu.firstChild){ cu.innerHTML = `<label><span>Ettől</span><input type="date" data-hd="a"></label><label><span>Eddig</span><input type="date" data-hd="b"></label>`; cu.querySelectorAll("[data-hd]").forEach(i=> i.onchange = ()=>{ HS[i.dataset.hd] = i.value; HS.lim = 300; draw(); }); }
           cu.querySelector('[data-hd="a"]').value = HS.a || a0; cu.querySelector('[data-hd="b"]').value = HS.b || b0; cu.hidden = false; } else { cu.hidden = true; }
         const W = Array.from(new Set(sx.items.map(sxWho).filter(Boolean))).sort((x, y)=> x.localeCompare(y, "hu"));
-        b.querySelector(".sx-hfl").innerHTML = segH("kind", [["all","Mind"],["x","🗑️ Selejt"],["su","🛡️ ShieldUp"]]) + segH("st", [["all","Mind"],["open","🔍 Ellenőrizetlen"],["ok","✅ Ellenőrizve"]]) + segH("src", [["all","Mind"],["man","✍️ Rögzített"],["imp","📥 Feltöltött"]])
+        b.querySelector(".sx-hfl").innerHTML = segH("gone", [["here","🗑️ Itt van"],["gone","📦 Elvitték"],["all","Mind"]]) + segH("st", [["all","Mind"],["open","🔍 Ellenőrizetlen"],["ok","✅ Ellenőrizve"]]) + segH("src", [["all","Mind"],["man","✍️ Rögzített"],["imp","📥 Feltöltött"]])
           + (W.length ? `<label class="sx-hwho"><span>👤</span><select data-hwho="1"><option value="">Mindenki</option>${W.map(w=> `<option value="${sxE(w)}"${HS.who === w ? " selected" : ""}>${sxE(w)}</option>`).join("")}</select></label>` : "");
         const sel = b.querySelector("[data-hwho]"); if(sel) sel.onchange = ()=>{ HS.who = sel.value; HS.lim = 300; draw(); };
         const [a, z, lbl] = sxHistRange(), L = sxHistList(), T = sxFold(HS.q).split(" ").filter(Boolean), days = new Set(L.map(x=> x.date));
-        const filt = HS.kind !== "all" || HS.st !== "all" || HS.src !== "all" || HS.who || T.length;
-        b.querySelector(".sx-hsum").innerHTML = `<div><b>${lbl}</b>${a !== z && HS.per !== "custom" ? ` <small>${sxHu(a)} – ${sxHu(z)}</small>` : ""}<span><b>${L.length}</b> tétel · <b>${sxSum(L)}</b> db · ${days.size} nap · 🗑️ ${sxSum(L.filter(x=> sxKindOf(x) === "x"))} db · 🛡️ ${sxSum(L.filter(x=> sxKindOf(x) === "su"))} db${sxIsSop() ? ` · 💰 <b>${sxFt(sxVal(L))}</b>` : ""}${filt ? ` · <i>szűrve</i>` : ""}</span></div>
-          <div class="sx-hacts">${filt ? `<button type="button" class="action-btn secondary" data-hclr="1">✕ Szűrők törlése</button>` : ""}<button type="button" class="action-btn secondary" data-hsall="1"${L.length ? "" : " disabled"}>${L.length && L.every(x=> SEL.has(x.id)) ? "☐ Kijelölés törlése" : "☑ Mind kijelölése"}</button><button type="button" class="action-btn primary sx-hslip" data-hslip="1"${SEL.size ? "" : " disabled"}>🏷️ Cetli nyomtatása${SEL.size ? ` (${(()=>{ let n = 0; sx.items.forEach(x=>{ if(SEL.has(x.id)) n += Math.max(1, parseInt(x.qty, 10) || 1); }); return n; })()} db)` : " — jelölj ki tételeket"}</button><button type="button" class="action-btn primary" data-hxls="1"${L.length ? "" : " disabled"}>⬇ Excel — ez a lista</button></div>`;
+        const filt = HS.kind !== "all" || HS.gone !== "here" || HS.st !== "all" || HS.src !== "all" || HS.who || T.length;
+        b.querySelector(".sx-hsum").innerHTML = `<div><b>${lbl}</b>${a !== z && HS.per !== "custom" ? ` <small>${sxHu(a)} – ${sxHu(z)}</small>` : ""}<span><b>${L.length}</b> tétel · <b>${sxSum(L)}</b> db · ${days.size} nap · 📦 elvitték: ${sxSum(L.filter(sxGone))} db${sxIsSop() ? ` · 💰 <b>${sxFt(sxVal(L))}</b>` : ""}${filt ? ` · <i>szűrve</i>` : ""}</span></div>
+          <div class="sx-hacts">${filt ? `<button type="button" class="action-btn secondary" data-hclr="1">✕ Szűrők törlése</button>` : ""}<button type="button" class="action-btn secondary" data-hsall="1"${L.length ? "" : " disabled"}>${L.length && L.every(x=> SEL.has(x.id)) ? "☐ Kijelölés törlése" : "☑ Mind kijelölése"}</button>${SEL.size ? `<button type="button" class="action-btn secondary" data-hgoall="1">📦 Kijelöltek: elvitték / visszaállítás</button>` : ""}<button type="button" class="action-btn primary sx-hslip" data-hslip="1"${SEL.size ? "" : " disabled"}>🏷️ Cetli nyomtatása${SEL.size ? ` (${(()=>{ let n = 0; sx.items.forEach(x=>{ if(SEL.has(x.id)) n += Math.max(1, parseInt(x.qty, 10) || 1); }); return n; })()} db)` : " — jelölj ki tételeket"}</button><button type="button" class="action-btn primary" data-hxls="1"${L.length ? "" : " disabled"}>⬇ Excel — ez a lista</button></div>`;
         const mark = t=>{ let h = sxE(t); if(!T.length) return h; const f = sxFold(t); const R = []; T.forEach(w=>{ if(w.length < 2) return; let i = f.indexOf(w); while(i >= 0){ R.push([i, i + w.length]); i = f.indexOf(w, i + w.length); } });
           if(!R.length || f.length !== String(t).length) return h; R.sort((x, y)=> x[0] - y[0]); let out = "", p = 0; R.forEach(([s1, e1])=>{ if(s1 < p) return; out += sxE(String(t).slice(p, s1)) + "<mark>" + sxE(String(t).slice(s1, e1)) + "</mark>"; p = e1; }); return out + sxE(String(t).slice(p)); };
         const G = {}; L.slice(0, HS.lim).forEach(x=> (G[x.date] = G[x.date] || []).push(x));
         const today = sxToday();
         b.querySelector(".sx-hlist").innerHTML = L.length ? Object.keys(G).sort().reverse().map(dk=>{ const all = L.filter(x=> x.date === dk);
-            return `<div class="sx-hday"><button type="button" class="sx-hck${all.every(x=> SEL.has(x.id)) ? " on" : ""}" data-hselday="${dk}" title="Az egész nap kijelölése">${all.every(x=> SEL.has(x.id)) ? "✓" : ""}</button><b>${dk === today ? "Ma" : sxHu(dk)} <small>${sxWd(dk)}</small></b><em>${all.length} tétel · ${sxSum(all)} db</em></div>` + G[dk].map(x=> `<div class="sx-hit${sxKindOf(x) === "su" ? " su" : ""}${x.chk ? " ok" : ""}${SEL.has(x.id) ? " sel" : ""}"><button type="button" class="sx-hck${SEL.has(x.id) ? " on" : ""}" data-hsel="${x.id}" title="Kijelölés cetlihez">${SEL.has(x.id) ? "✓" : ""}</button><span class="k">${sxKindOf(x) === "su" ? "🛡️" : "🗑️"}</span><div class="t"><b>${mark(x.name)}</b><small>${[x.time, x.code ? `<span class="sx-code">${mark(x.code)}</span>` : "", x.reason ? mark(x.reason) : "", sxWho(x) ? "👤 " + mark(sxWho(x)) : "", x.imp ? "📥 feltöltött" : "", x.lateAt ? `⏪ utólag rögzítve: ${sxE(x.lateAt)}` : "", x.moved ? `📅 áthelyezve (${sxE(sxHu(x.moved.from))} → ${sxE(sxHu(x.date))})` : ""].filter(Boolean).join(" · ")}</small></div><button type="button" class="sx-hdt" data-hdate="${x.id}" title="Másik napra tenném">📅</button>${sxIsSop() ? (x.price ? `<span class="sx-hpr" title="Bruttó egységár / db">${sxFt(x.price)}<small>/db</small></span>` : `<button type="button" class="sx-hpb" data-hpr="${x.id}" title="Bruttó egységár megadása">💰 ár?</button>`) : ""}<em>${x.qty} db</em><span class="s" title="${x.chk ? "Ellenőrizve: " + sxE(x.chk.t || "") : "Még nincs ellenőrizve"}">${x.chk ? "✅" : "🔍"}</span></div>`).join(""); }).join("")
+            return `<div class="sx-hday"><button type="button" class="sx-hck${all.every(x=> SEL.has(x.id)) ? " on" : ""}" data-hselday="${dk}" title="Az egész nap kijelölése">${all.every(x=> SEL.has(x.id)) ? "✓" : ""}</button><b>${dk === today ? "Ma" : sxHu(dk)} <small>${sxWd(dk)}</small></b><em>${all.length} tétel · ${sxSum(all)} db</em></div>` + G[dk].map(x=> `<div class="sx-hit${sxKindOf(x) === "su" ? " su" : ""}${x.chk ? " ok" : ""}${SEL.has(x.id) ? " sel" : ""}${sxGone(x) ? " gone" : ""}"><button type="button" class="sx-hck${SEL.has(x.id) ? " on" : ""}" data-hsel="${x.id}" title="Kijelölés cetlihez">${SEL.has(x.id) ? "✓" : ""}</button><span class="k">${sxKindOf(x) === "su" ? "🛡️" : "🗑️"}</span><div class="t"><b>${mark(x.name)}</b><small>${[x.time, x.code ? `<span class="sx-code">${mark(x.code)}</span>` : "", x.reason ? mark(x.reason) : "", sxWho(x) ? "👤 " + mark(sxWho(x)) : "", x.imp ? "📥 feltöltött" : "", x.lateAt ? `⏪ utólag rögzítve: ${sxE(x.lateAt)}` : "", x.moved ? `📅 áthelyezve (${sxE(sxHu(x.moved.from))} → ${sxE(sxHu(x.date))})` : ""].filter(Boolean).join(" · ")}</small></div>${String(x.date) < SX_GONE_BEFORE ? `<span class="sx-hgo old" title="A ${sxHu(SX_GONE_BEFORE)} előtti selejtet már elvitték">📦 elvitték</span>` : `<button type="button" class="sx-hgo${x.gone ? " on" : ""}" data-hgo="${x.id}" title="${x.gone ? "Mégis itt van — visszaállítás" : "Jelöld, ha már elvitték (nincs a boltban) — az ellenőrzésbe nem számít"}">${x.gone ? "📦 elvitték ↺" : "📦 Elvitték"}</button>`}<button type="button" class="sx-hdt" data-hdate="${x.id}" title="Másik napra tenném">📅</button>${sxIsSop() ? (x.price ? `<span class="sx-hpr" title="Bruttó egységár / db">${sxFt(x.price)}<small>/db</small></span>` : `<button type="button" class="sx-hpb" data-hpr="${x.id}" title="Bruttó egységár megadása">💰 ár?</button>`) : ""}<em>${x.qty} db</em><span class="s" title="${x.chk ? "Ellenőrizve: " + sxE(x.chk.t || "") : "Még nincs ellenőrizve"}">${x.chk ? "✅" : "🔍"}</span></div>`).join(""); }).join("")
             + (L.length > HS.lim ? `<button type="button" class="action-btn secondary sx-hmore" data-hmore="1">▾ Továbbiak (még ${L.length - HS.lim} tétel)</button>` : "")
           : `<div class="sx-ck-empty sk">${sx.items.length ? "Ebben az időszakban / ezzel a szűréssel nincs selejt." : "Még nincs elmentett selejt."}</div>`;
       };
@@ -67106,9 +67130,11 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       b.addEventListener("click", e=>{ const t = e.target;
         if(t === b || t.closest(".sx-modx")){ close(); return; }
         const pr = t.closest("[data-hper]"); if(pr){ HS.per = pr.dataset.hper; HS.lim = 300; draw(); return; }
-        for(const k of ["kind","st","src"]){ const x = t.closest(`[data-h${k}]`); if(x){ HS[k] = x.dataset["h" + k]; HS.lim = 300; draw(); return; } }
-        if(t.closest("[data-hclr]")){ Object.assign(HS, { q:"", kind:"all", st:"all", src:"all", who:"", lim:300 }); q.value = ""; draw(); return; }
+        for(const k of ["kind","st","src","gone"]){ const x = t.closest(`[data-h${k}]`); if(x){ HS[k] = x.dataset["h" + k]; HS.lim = 300; draw(); return; } }
+        if(t.closest("[data-hclr]")){ Object.assign(HS, { q:"", kind:"all", st:"all", src:"all", who:"", lim:300, gone:"here" }); q.value = ""; draw(); return; }
         if(t.closest("[data-hmore]")){ HS.lim += 300; draw(); return; }
+        const hg = t.closest("[data-hgo]"); if(hg){ const x = sx.items.find(i=> i.id === hg.dataset.hgo); if(x){ if(x.gone) delete x.gone; else x.gone = { at:Date.now(), by:sxBy || "" }; sxSave(); sxDraw(); toast(x.gone ? `📦 Elvitték: ${x.name}` : `↺ Újra itt van: ${x.name}`); } draw(); return; }
+        if(t.closest("[data-hgoall]")){ const L = sx.items.filter(x=> SEL.has(x.id) && String(x.date) >= SX_GONE_BEFORE); const on = L.some(x=> !x.gone); L.forEach(x=>{ if(on) x.gone = x.gone || { at:Date.now(), by:sxBy || "" }; else delete x.gone; }); if(L.length){ sxSave(); sxDraw(); toast(on ? `📦 ${L.length} tétel: elvitték` : `↺ ${L.length} tétel újra itt van`); } SEL.clear(); draw(); return; }
         const hs = t.closest("[data-hsel]"); if(hs){ const id = hs.dataset.hsel; SEL.has(id) ? SEL.delete(id) : SEL.add(id); draw(); return; }
         const hsd = t.closest("[data-hselday]"); if(hsd){ const all = sxHistList().filter(x=> x.date === hsd.dataset.hselday), on = all.every(x=> SEL.has(x.id)); all.forEach(x=> on ? SEL.delete(x.id) : SEL.add(x.id)); draw(); return; }
         if(t.closest("[data-hsall]")){ const L = sxHistList(), on = L.length && L.every(x=> SEL.has(x.id)); if(on) SEL.clear(); else L.forEach(x=> SEL.add(x.id)); draw(); return; }
@@ -79211,6 +79237,18 @@ html.m-app #vjBtn small{display:none;}
 #sxHistMod .sx-hslip[disabled]{opacity:.55;cursor:default}
 body[data-theme="light"] #sxHistMod .sx-hck{border-color:#c99a2e}
 #sxSlipModal.sx-ontop{z-index:2147483000 !important}
+</style>
+
+<style id="sxGoneCss">
+/* Selejt: „Elvitték” jelölés (2026-12-14) */
+#sxHistMod .sx-hit.gone{opacity:.55}
+#sxHistMod .sx-hit.gone .t b{text-decoration:line-through;text-decoration-thickness:1px}
+#sxHistMod .sx-hgo{flex:none;border:1px solid rgba(240,199,102,.4);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:700 12px/1.2 inherit;cursor:pointer;white-space:nowrap;margin-right:6px}
+#sxHistMod .sx-hgo:hover{background:rgba(240,199,102,.14)}
+#sxHistMod .sx-hgo.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+#sxHistMod .sx-hgo.old{cursor:default;border-style:dashed;opacity:.85}
+body[data-theme="light"] #sxHistMod .sx-hgo{border-color:#c99a2e}
+@media (max-width:620px){#sxHistMod .sx-hgo{padding:3px 7px;font-size:11px}}
 </style>
 </body>
 </html>
