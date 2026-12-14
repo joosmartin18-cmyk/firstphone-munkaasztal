@@ -974,6 +974,8 @@ ${dutyHtml}${hero}${h4}${w4}
     D.getElementById('h4c').onclick=function(){ sh('c'); }; D.getElementById('h4f').onclick=function(){ sh('f'); }; D.getElementById('h4n').onclick=function(){ sh('n'); };
     D.getElementById('sh4bg').onclick=function(){ sh(''); };
     D.addEventListener('keydown',function(e){ if(e.key==='Escape') sh(''); });
+    /* a felcsúszó lapok a .c rétegen belül a sötétítés ALÁ kerültek (nem lehetett kattintani) → a body-ba */
+    if(R.classList.contains('ui-uj')) Array.prototype.forEach.call(D.querySelectorAll('.pg.sh4'),function(p){ D.body.appendChild(p); });
     Array.prototype.forEach.call(D.querySelectorAll('.pg.sh4'),function(p){ var y0=null,dy=0;
       p.addEventListener('touchstart',function(e){ if(p.scrollTop>0) return; y0=e.touches[0].clientY; dy=0; p.style.transition='none'; },{passive:true});
       p.addEventListener('touchmove',function(e){ if(y0==null) return; dy=Math.max(0,e.touches[0].clientY-y0); p.style.transform='translateY('+dy+'px)'; },{passive:true});
