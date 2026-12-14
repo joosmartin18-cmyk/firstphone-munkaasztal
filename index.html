@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-183300";</script>
+<script>window.FP_BUILD="20261214-184322";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -63355,6 +63355,9 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     return thr;
   }
   let calBusy = false, calLast = "";
+  /* egyszemélyes bolt (pontosan 1 nevesített dolgozó) — ott nincs kérés-funkció (Martin) */
+  function fpSoloShop(){ try{ return employees().filter(e=> e && e.name).length === 1; }catch(e){ return false; } }
+  window.fpSoloShop = fpSoloShop;
   async function calPublish(manual){
     if(!calOk()) return false;
     const C = calCloud();
@@ -63367,7 +63370,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       for(const p of employees()){
         const ev = calEvents(p.id, from, thr), evs = calEvStr(ev), old = calInfo[p.id] || {};
         if(!calTokens[p.id]) calTokens[p.id] = calRnd();
-        const data = { t:calTokens[p.id], ics:calIcs(p, ev), ev:evs, name:p.name || "", n:ev.length, through:thr, at:firebase.firestore.FieldValue.serverTimestamp() };
+        const data = { t:calTokens[p.id], ics:calIcs(p, ev), ev:evs, name:p.name || "", n:ev.length, through:thr, solo:fpSoloShop(), at:firebase.firestore.FieldValue.serverTimestamp() };
         if(typeof old.evN !== "string"){ data.evN = evs; data.thrN = thr; } /* első feltöltés: ehhez mérjük a későbbi változásokat */
         await calDoc(p.id).set(data, { merge:true });
         calInfo[p.id] = Object.assign({}, old, data, { at:new Date() }); delete calInfo[p.id].ics;
@@ -63574,7 +63577,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
       m.innerHTML = `<div class="ad-bg"></div><div class="ad-box">
         <button type="button" class="ad-x" aria-label="Bezárás">✕</button>
         <div class="ad-hd"><div class="ad-ic">📲</div><div><h3>FirstPhone dolgozói app</h3><small>A saját beosztásod mindig a zsebedben — telepítés 1 perc alatt</small></div></div>
-        <div class="ad-dev"><b>🛠️ Az app fejlesztése folyamatban van</b><span>Most elsősorban a <b>beosztást</b> lehet benne látni, a beosztással kapcsolatos <b>értesítéseket</b> és a <b>kéréseket</b>. Később <b>több funkció</b> is elérhető lesz — ezekről szólunk.</span></div>
+        <div class="ad-dev"><b>🛠️ Az app fejlesztése folyamatban van</b><span>Most elsősorban a <b>beosztást</b> lehet benne látni, a beosztással kapcsolatos <b>értesítéseket</b>${fpSoloShop() ? "" : " és a <b>kéréseket</b>"}. Később <b>több funkció</b> is elérhető lesz — ezekről szólunk.</span></div>
         <div class="ad-cols">
           <div class="ad-l">
             <div class="ad-st"><span>1</span>Kinek a telefonjára?</div>
@@ -63592,7 +63595,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
               <li><i>🔢</i><b>Számok</b> — hány napod és órád van a hónapban, hány nap a következő műszakig</li>
               <li><i>🔔</i><b>Értesítés</b> — szól a telefon, ha jön az új beosztás vagy megváltozik a tiéd (fent a csengő ikon)</li>
               <li><i>🗓️</i><b>Telefon naptárába</b> — a műszakjaid az iPhone / Google naptárban is megjelennek (fent a naptár ikon)</li>
-              <li><i>🙋</i><b>Kérés</b> — szabadnap, fél nap vagy „szeretnék dolgozni” kérés egy napra; a bolt a Munkaasztalban látja</li>
+              ${fpSoloShop() ? "" : `<li><i>🙋</i><b>Kérés</b> — szabadnap, fél nap vagy „szeretnék dolgozni” kérés egy napra; a bolt a Munkaasztalban látja</li>`}
             </ul>
             <div class="ad-tip">💡 Mindenki <b>csak a saját</b> beosztását látja. Ha új telefont kap, ugyanez a QR-kód újra működik.</div>
           </div>
@@ -73667,7 +73670,7 @@ setInterval(function(){ try{ var h = document.getElementById("ksHero"); if(!h ||
     /* új (még be nem állított) bolt: a régi újdonságokat nem mutatjuk, mind „látott” */
     try{ var C0 = window.FP_CLOUD, s0 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null");
       if((window.FP_DEMO || (C0 && C0.on && !C0.admin)) && !(s0 && s0.settings && s0.settings.configured)){ localStorage.setItem(K, JSON.stringify(NEWS.map(function(x){ return x.id; }))); return true; } }catch(e){}
-    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), SOLO = (function(){ try{ var s1 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return ((s1 && s1.settings && s1.settings.employees) || []).filter(function(e){ return e && e.name; }).length === 1; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ if(x.solo && !SOLO) return false; return window.FP_DEMO === "pv" ? /-2026-12-08$/.test(x.id) : (!x.proba || PV); });
+    var PV = (function(){ try{ return localStorage.getItem("fp_proba") === "1"; }catch(e){ return false; } })(), SOLO = (function(){ try{ var s1 = JSON.parse(localStorage.getItem("firstphone_beosztas_tervezo_v2") || "null"); return ((s1 && s1.settings && s1.settings.employees) || []).filter(function(e){ return e && e.name; }).length === 1; }catch(e){ return false; } })(), NV = NEWS.filter(function(x){ if(x.solo && !SOLO) return false; return window.FP_DEMO === "pv" ? /-2026-12-08$/.test(x.id) : (!x.proba || PV); }).map(function(x){ /* egyszemélyes boltnál nincs kérés (Martin) — a kérésről szóló pont kimarad */ if(!SOLO || !x.p) return x; var sk = []; x.p.forEach(function(t, i){ if(/^🙋/.test(t)) sk.push(i); }); if(!sk.length) return x; return Object.assign({}, x, { sk:sk, p:x.p.filter(function(t, i){ return sk.indexOf(i) < 0; }).map(function(t){ return t.replace(", az értesítések és a kérések", " és az értesítések"); }) }); });
     var S0 = seen(), n0 = NV.filter(function(x){ return S0.indexOf(x.id) < 0; })[0]; if(!n0) return true; if(document.querySelector(".tts-back")) return false; if((!n0.both && !document.documentElement.classList.contains("ui-uj")) || document.getElementById("fcLogin") || (function(){ var a = document.getElementById("fcAdmin"); return !!(a && a.getClientRects().length && getComputedStyle(a).display !== "none" && getComputedStyle(a).visibility !== "hidden"); })() || document.querySelector(".ui-newsback, .modal-backdrop.show, .help-modal.show")) return false;
     var S = seen(), uj = document.documentElement.classList.contains("ui-uj"), L = NV.filter(function(x){ return S.indexOf(x.id) < 0 && (x.both || uj); }); if(!L.length) return true;
     if(window.fpDia){ try{
@@ -78115,7 +78118,7 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
     var p = tx.split(/\s+[—–-]\s+|:\s/), h = p[0], r = p.slice(1).join(" — ");
     if(h.length > 70){ h = h.slice(0, 68).replace(/\s+\S*$/, "") + "…"; }
     return '<div class="nx-gen"><span class="ic a-pop">' + E(ic) + '</span><b class="a-up" style="--d:.35s">' + E(h) + '</b>' + (r ? '<p class="a-up" style="--d:.7s">' + E(r) + '</p>' : '') + '</div>'; }
-  window.fpNewsX = function(n){ var L = S[n.id] || [], P = n.p || [];
+  window.fpNewsX = function(n){ var L = S[n.id] || [], P = n.p || []; if(n.sk) L = L.filter(function(h, i){ return n.sk.indexOf(i) < 0; });
     return '<div class="hx-scr nx-scr ui-news-anim">' + P.map(function(t, i){ return '<div class="hx-sc nx-sc"><span class="nx-k">' + (i + 1) + ' / ' + P.length + '</span>' + (L[i] || gen(t, i)) + '</div>'; }).join("") + '<div class="hx-dots">' + P.map(function(){ return '<i></i>'; }).join("") + '</div></div>'; };
 })();
 </script>

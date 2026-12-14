@@ -360,7 +360,7 @@ function page(o) {
     ${x.done ? `<p class="du-ok">✓ Elküldve${x.done ? " — " + esc(x.done) : ""}${x.at ? " · " + esc(hhmm(x.at)) : ""}. Köszi! Többet nem kérdezem.</p>`
       : `<p>Ma a határidő: ${esc(x.x || x.t)}. Ha elküldted, nyomd meg — és többet nem kérdezem.</p><button type="button" class="b p du-b" data-d="${esc(x.d)}" data-k="${esc(x.k)}"><i>✓</i><span>Igen, elküldtem<small>a mai dolgozóknak sem szól többet</small></span></button><div class="st du-s"></div>`}</div>`).join("");
   return `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<title>${esc(o.name || "Beosztás")} · FirstPhone</title><link rel="manifest" href="${esc(o.base)}/manifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>${esc(o.name || "Beosztás")} · FirstPhone</title>${o.solo ? `<script>document.documentElement.classList.add("solo4")</script><style>/* egyszemélyes bolt: nincs kérés (Martin, 2026-12-14) */ html.solo4 .tb button[data-to="r"],html.solo4 .pg[data-pg="r"]{display:none !important;} html.solo4.ui-uj #tb{display:none !important;} html.solo4.ui-uj .c{padding-bottom:40px !important;}</style>` : ""}<link rel="manifest" href="${esc(o.base)}/manifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Beosztás"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#111116">
 <link rel="apple-touch-icon" href="/cal-icon.png"><link rel="icon" href="/cal-icon.png"><style>
 :root{color-scheme:dark;--bg:#0f0f14;--card:#1a1a22;--card2:#22222c;--line:#2d2d38;--tx:#f3f3f6;--dim:#a3a3b2;--gold:#f5b300;--blue:#7fa9ff;}
@@ -1033,7 +1033,7 @@ export async function onRequest(context) {
   const path = `boltok/${uid}/cal/${emp}`, url = new URL(request.url);
   const base = `${url.origin}/cal/${uid}/${emp}/${tok}`;
   try {
-    const d = await fsGet(sa, path, ["t", "ics", "ev", "name", "sub", "subAll", "subAt", "push", "req"]);
+    const d = await fsGet(sa, path, ["t", "ics", "ev", "name", "sub", "subAll", "subAt", "push", "req", "solo"]);
     if (!d) return txt("Ez a naptár nem létezik (vagy törölték).", 404);
     if (!same(d.t, tok)) return txt("Ez a naptár link már nem érvényes.", 404);
 
@@ -1102,7 +1102,7 @@ export async function onRequest(context) {
     let duty = []; try { duty = await dutyFor(sa, uid, d.ev); } catch (e) {}
     if (duty.some(x => !x.done)) context.waitUntil(dutyTick(sa, uid, url.origin).catch(() => {}));
     const reqs = (d.req || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(x => x && x.d >= budaToday());
-    return new Response(page({ name: d.name, ev, base, ics: base + ".ics", web: base + ".ics", vapid: vk, shop, duty, reqs }), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    return new Response(page({ name: d.name, ev, base, ics: base + ".ics", web: base + ".ics", vapid: vk, shop, duty, reqs, solo: !!d.solo }), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   } catch (e) {
     return txt("Hiba: " + String((e && e.message) || e), 502);
   }
