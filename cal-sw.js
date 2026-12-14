@@ -35,3 +35,27 @@ self.addEventListener("notificationclick", e => {
     return self.clients.openWindow(u);
   })());
 });
+
+/* 📦 mentett oldal: ha a szerver/felhő nem válaszol (pl. a napi felhő-keret elfogyott), a legutóbb betöltött saját oldal jön, felül jelzéssel */
+const PG = "fp-cal-pages-v1";
+self.addEventListener("fetch", e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || r.mode !== "navigate" || u.origin !== self.location.origin || !/^\/cal\/[^/]+\/[^/]+\/[^/.]+\/?$/.test(u.pathname)) return;
+  const key = u.origin + u.pathname;
+  e.respondWith((async () => {
+    let res = null;
+    try { res = await fetch(r); } catch (_) {}
+    if (res && res.ok) { try { const c = await caches.open(PG); await c.put(key, new Response(await res.clone().text(), { headers: { "content-type": "text/html; charset=utf-8", "x-fp-at": String(Date.now()) } })); } catch (_) {} return res; }
+    try {
+      const old = await (await caches.open(PG)).match(key);
+      if (old) {
+        const at = +old.headers.get("x-fp-at") || 0, d = new Date(at), p = n => String(n).padStart(2, "0");
+        const when = at ? `${d.getMonth() + 1}.${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}` : "";
+        const bar = `<div style="position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483647;background:#fbac01;color:#1a1205;border-radius:14px;padding:9px 12px;font:600 13px/1.35 system-ui;box-shadow:0 8px 24px rgba(0,0,0,.4);display:flex;gap:10px;align-items:center" onclick="location.reload()"><span style="flex:1">☁️ A felhő most nem elérhető — ez a legutóbb betöltött állapot${when ? " (" + when + ")" : ""}.</span><b style="white-space:nowrap">↻ Újra</b></div>`;
+        const h = (await old.text()).replace(/<body([^>]*)>/i, m => m + bar);
+        return new Response(h, { headers: { "content-type": "text/html; charset=utf-8" } });
+      }
+    } catch (_) {}
+    return res || new Response("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><body style='background:#0c0a08;color:#eee;font:16px system-ui;padding:30px;text-align:center'><p>☁️ Nincs internet.</p><button onclick='location.reload()' style='padding:12px 22px;border-radius:99px;border:0;background:#fbac01;font-weight:700'>↻ Újra</button>", { headers: { "content-type": "text/html; charset=utf-8" } });
+  })());
+});

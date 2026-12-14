@@ -301,6 +301,21 @@ async function handleOut(request, sa, origin) {
 
 /* ---- segédek ---- */
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* ⚠ barátságos hibaoldal (pl. ha a felhő napi kerete elfogyott — Firestore 429); a telefon a legutóbbi mentett oldalt mutatja (cal-sw.js), ha van */
+function errPage(msg) {
+  const q = /429|RESOURCE|quota/i.test(msg);
+  const h = `<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0c0a08"><title>FirstPhone beosztás</title>
+<style>html,body{margin:0;min-height:100%;background:#0c0a08;color:#f3ece0;font:16px/1.45 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.w{min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;text-align:center}
+.c{max-width:340px}.i{width:76px;height:76px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;font-size:38px;background:radial-gradient(circle at 30% 25%,#ffd25e,#fbac01);color:#1a1205;box-shadow:0 12px 40px rgba(251,172,1,.25);animation:p 2.4s ease-in-out infinite}
+@keyframes p{50%{transform:scale(1.06)}}h1{font-size:21px;margin:0 0 8px}p{margin:0 0 18px;color:#cbbfa9}
+button{border:0;border-radius:999px;padding:13px 26px;font:700 16px system-ui;background:#fbac01;color:#1a1205}small{display:block;margin-top:16px;color:#8a7f6c;font-size:12px}</style></head>
+<body><div class="w"><div class="c"><div class="i">☁️</div><h1>${q ? "A felhő most pihen" : "Most nem érem el a felhőt"}</h1>
+<p>${q ? "A mai beosztás-lekérések elérték a napi keretet. Reggel 9 órától újra működik — addig, ha ezen a telefonon már megnyitottad, a legutóbbi állapotot mutatom." : "Próbáld újra pár perc múlva."}</p>
+<button onclick="location.reload()">↻ Újra</button><small>${q ? "Kód: 429" : String(msg).replace(/[<>&]/g, "").slice(0, 60)}</small></div></div>
+<script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('/cal-sw.js',{scope:'/cal/'}).catch(function(){});}catch(e){}</script></body></html>`;
+  return new Response(h, { status: q ? 503 : 502, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+}
 const txt = (s, st = 200) => new Response(s, { status: st, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const same = (a, b) => { a = String(a || ""); b = String(b || ""); if (!a || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -940,6 +955,7 @@ ${dutyHtml}${hero}${h4}${w4}
   function k8(s){ s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; var b=atob(s), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
   if(!KEY){ st('Az értesítés most nem érhető el.','err'); return; }
   if(ios && !standalone){ nt.innerHTML='iPhone-on előbb tedd ki ezt az oldalt a <b>főképernyőre</b>, és onnan nyisd meg:<ol class="how"><li>Lent a <b>Megosztás</b> gomb (négyzet felfelé nyíllal)</li><li><b>„Főképernyőhöz adás”</b> → Hozzáadás</li><li>Nyisd meg a főképernyőről a <b>Beosztás</b> ikont, és ott nyomd meg az 🔔 gombot</li></ol>'; return; }
+  try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('/cal-sw.js',{scope:'/cal/'}).catch(function(){}); }catch(e){}
   if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){ st('Ez a böngésző nem tud értesítést küldeni — próbáld Chrome-ban (Android) vagy iPhone-on a főképernyőről.','err'); return; }
   var reg=null;
   function on(){ nb.hidden=true; nx.hidden=false; st('✓ Értesítés bekapcsolva ezen a telefonon.','ok'); }
@@ -1192,6 +1208,6 @@ export async function onRequest(context) {
     const reqs = (d.req || []).map(x => { try { return JSON.parse(x); } catch (e) { return null; } }).filter(x => x && x.d >= budaToday());
     return new Response(page({ name: d.name, ev, base, ics: base + ".ics", web: base + ".ics", vapid: vk, shop, duty, reqs, solo: !!d.solo }), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
   } catch (e) {
-    return txt("Hiba: " + String((e && e.message) || e), 502);
+    return errPage(String((e && e.message) || e));
   }
 }
