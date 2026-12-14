@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261214-092406";</script>
+<script>window.FP_BUILD="20261214-094456";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -66835,7 +66835,11 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     y += pad - 10;
     if(c){ c.lineWidth = BW; c.strokeStyle = "#000"; rr(P + BW / 2, cy + BW / 2, IW - BW, y - cy - BW, R); c.stroke(); }
     y += 18;
-    font("600", 21); text(`FirstPhone ${[state.settings.location, state.settings.placeDetail].filter(Boolean).join(" · ")} · selejt cetli · készült: ${sxHu(sxToday())} ${sxNow()}`, W / 2, y + 22, "center"); y += 32;
+    /* lábléc: két rövid sor, mindig befér a szalag szélességébe (Martin, 2026-12-14: a hosszú sor a P-touch-on levágódott) */
+    const fit = (t, w, px)=>{ let s = px; font(w, s); while(s > 14 && ctx.measureText(t).width > IW - 40){ s--; font(w, s); } return s; };
+    const l1 = "FirstPhone " + (state.settings.location || ""), l2 = "Készült: " + sxHu(sxToday()) + " " + sxNow();
+    let s1 = fit(l1, "800", 26); text(l1, W / 2, y + s1, "center"); y += s1 + 8;
+    let s2 = fit(l2, "600", 22); text(l2, W / 2, y + s2, "center"); y += s2 + 6;
     return y + P;
   }
   /* egy cetli = egy darab: a 2 db-os tételből 2 cetli lesz */
@@ -66873,8 +66877,8 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   function sxOpenSlip(items){
     sxSlipItems = items.slice();
     const n = sxPieces(items).length;
-    document.getElementById("sxSlipT").textContent = items.length > 1 ? `🏷️ Napi selejt cetli · ${n} cetli` : `🏷️ Selejt cetli${n > 1 ? " · " + n + " cetli" : ""}`;
-    document.getElementById("sxSlipS").textContent = (items.length > 1 ? `${sxHu(items[0].date)} · ${items.length} tétel` : items[0].name) + " — darabonként egy cetli, fekete logóval.";
+    document.getElementById("sxSlipT").textContent = items.length > 1 ? `🏷️ ${new Set(items.map(x=> x.date)).size > 1 ? "Selejt cetlik" : "Napi selejt cetli"} · ${n} cetli` : `🏷️ Selejt cetli${n > 1 ? " · " + n + " cetli" : ""}`;
+    document.getElementById("sxSlipS").textContent = (items.length > 1 ? (new Set(items.map(x=> x.date)).size > 1 ? `${sxHu(items[0].date)} – ${sxHu(items[items.length - 1].date)}` : sxHu(items[0].date)) + ` · ${items.length} tétel` : items[0].name) + " — darabonként egy cetli, fekete logóval.";
     document.getElementById("sxSlipModal").classList.add("show");
     sxRenderSlip();
   }
@@ -66964,7 +66968,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     ["sxFrom","sxTo"].forEach(id=> document.getElementById(id).addEventListener("change", ()=>{ document.querySelectorAll("#sxQuick button").forEach(b=> b.classList.remove("on")); sxRangeInfo(); }));
     document.getElementById("sxXlsx").onclick = sxXlsx;
     /* cetli ablak */
-    const m = document.getElementById("sxSlipModal"), close = ()=>{ m.classList.remove("show"); if(activePage === "selejt") cEl.focus({ preventScroll:true }); };
+    const m = document.getElementById("sxSlipModal"), close = ()=>{ m.classList.remove("show", "sx-ontop"); if(document.getElementById("sxHistMod")) return; if(activePage === "selejt") cEl.focus({ preventScroll:true }); };
     document.getElementById("sxMode").onclick = e=>{ const b = e.target.closest("[data-m]"); if(!b) return; try{ localStorage.setItem("firstphone_selejt_mode", b.dataset.m); }catch(_){} sxRenderSlip(); };
     document.getElementById("sxSlipClose").onclick = close;
     m.addEventListener("click", e=>{ if(e.target === m) close(); });
@@ -67066,6 +67070,8 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         <div class="sx-hlist"></div></div>`;
       document.body.appendChild(b);
       const q = b.querySelector(".sx-hq input"); q.value = HS.q;
+      /* 🏷️ korábbi selejtek kijelölése → cetli (Martin, 2026-12-14) */
+      const SEL = new Set();
       const segH = (k, L)=> `<div class="sx-ck-seg">${L.map(([v, t])=> `<button type="button" data-h${k}="${v}" class="${HS[k] === v ? "on" : ""}">${t}</button>`).join("")}</div>`;
       const draw = ()=>{
         const ys = Array.from(new Set(sx.items.map(x=> String(x.date).slice(0, 4)).filter(y=> /^\d{4}$/.test(y)))).sort().reverse();
@@ -67080,13 +67086,13 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         const [a, z, lbl] = sxHistRange(), L = sxHistList(), T = sxFold(HS.q).split(" ").filter(Boolean), days = new Set(L.map(x=> x.date));
         const filt = HS.kind !== "all" || HS.st !== "all" || HS.src !== "all" || HS.who || T.length;
         b.querySelector(".sx-hsum").innerHTML = `<div><b>${lbl}</b>${a !== z && HS.per !== "custom" ? ` <small>${sxHu(a)} – ${sxHu(z)}</small>` : ""}<span><b>${L.length}</b> tétel · <b>${sxSum(L)}</b> db · ${days.size} nap · 🗑️ ${sxSum(L.filter(x=> sxKindOf(x) === "x"))} db · 🛡️ ${sxSum(L.filter(x=> sxKindOf(x) === "su"))} db${sxIsSop() ? ` · 💰 <b>${sxFt(sxVal(L))}</b>` : ""}${filt ? ` · <i>szűrve</i>` : ""}</span></div>
-          <div class="sx-hacts">${filt ? `<button type="button" class="action-btn secondary" data-hclr="1">✕ Szűrők törlése</button>` : ""}<button type="button" class="action-btn primary" data-hxls="1"${L.length ? "" : " disabled"}>⬇ Excel — ez a lista</button></div>`;
+          <div class="sx-hacts">${filt ? `<button type="button" class="action-btn secondary" data-hclr="1">✕ Szűrők törlése</button>` : ""}<button type="button" class="action-btn secondary" data-hsall="1"${L.length ? "" : " disabled"}>${L.length && L.every(x=> SEL.has(x.id)) ? "☐ Kijelölés törlése" : "☑ Mind kijelölése"}</button><button type="button" class="action-btn primary sx-hslip" data-hslip="1"${SEL.size ? "" : " disabled"}>🏷️ Cetli nyomtatása${SEL.size ? ` (${(()=>{ let n = 0; sx.items.forEach(x=>{ if(SEL.has(x.id)) n += Math.max(1, parseInt(x.qty, 10) || 1); }); return n; })()} db)` : " — jelölj ki tételeket"}</button><button type="button" class="action-btn primary" data-hxls="1"${L.length ? "" : " disabled"}>⬇ Excel — ez a lista</button></div>`;
         const mark = t=>{ let h = sxE(t); if(!T.length) return h; const f = sxFold(t); const R = []; T.forEach(w=>{ if(w.length < 2) return; let i = f.indexOf(w); while(i >= 0){ R.push([i, i + w.length]); i = f.indexOf(w, i + w.length); } });
           if(!R.length || f.length !== String(t).length) return h; R.sort((x, y)=> x[0] - y[0]); let out = "", p = 0; R.forEach(([s1, e1])=>{ if(s1 < p) return; out += sxE(String(t).slice(p, s1)) + "<mark>" + sxE(String(t).slice(s1, e1)) + "</mark>"; p = e1; }); return out + sxE(String(t).slice(p)); };
         const G = {}; L.slice(0, HS.lim).forEach(x=> (G[x.date] = G[x.date] || []).push(x));
         const today = sxToday();
         b.querySelector(".sx-hlist").innerHTML = L.length ? Object.keys(G).sort().reverse().map(dk=>{ const all = L.filter(x=> x.date === dk);
-            return `<div class="sx-hday"><b>${dk === today ? "Ma" : sxHu(dk)} <small>${sxWd(dk)}</small></b><em>${all.length} tétel · ${sxSum(all)} db</em></div>` + G[dk].map(x=> `<div class="sx-hit${sxKindOf(x) === "su" ? " su" : ""}${x.chk ? " ok" : ""}"><span class="k">${sxKindOf(x) === "su" ? "🛡️" : "🗑️"}</span><div class="t"><b>${mark(x.name)}</b><small>${[x.time, x.code ? `<span class="sx-code">${mark(x.code)}</span>` : "", x.reason ? mark(x.reason) : "", sxWho(x) ? "👤 " + mark(sxWho(x)) : "", x.imp ? "📥 feltöltött" : "", x.lateAt ? `⏪ utólag rögzítve: ${sxE(x.lateAt)}` : "", x.moved ? `📅 áthelyezve (${sxE(sxHu(x.moved.from))} → ${sxE(sxHu(x.date))})` : ""].filter(Boolean).join(" · ")}</small></div><button type="button" class="sx-hdt" data-hdate="${x.id}" title="Másik napra tenném">📅</button>${sxIsSop() ? (x.price ? `<span class="sx-hpr" title="Bruttó egységár / db">${sxFt(x.price)}<small>/db</small></span>` : `<button type="button" class="sx-hpb" data-hpr="${x.id}" title="Bruttó egységár megadása">💰 ár?</button>`) : ""}<em>${x.qty} db</em><span class="s" title="${x.chk ? "Ellenőrizve: " + sxE(x.chk.t || "") : "Még nincs ellenőrizve"}">${x.chk ? "✅" : "🔍"}</span></div>`).join(""); }).join("")
+            return `<div class="sx-hday"><button type="button" class="sx-hck${all.every(x=> SEL.has(x.id)) ? " on" : ""}" data-hselday="${dk}" title="Az egész nap kijelölése">${all.every(x=> SEL.has(x.id)) ? "✓" : ""}</button><b>${dk === today ? "Ma" : sxHu(dk)} <small>${sxWd(dk)}</small></b><em>${all.length} tétel · ${sxSum(all)} db</em></div>` + G[dk].map(x=> `<div class="sx-hit${sxKindOf(x) === "su" ? " su" : ""}${x.chk ? " ok" : ""}${SEL.has(x.id) ? " sel" : ""}"><button type="button" class="sx-hck${SEL.has(x.id) ? " on" : ""}" data-hsel="${x.id}" title="Kijelölés cetlihez">${SEL.has(x.id) ? "✓" : ""}</button><span class="k">${sxKindOf(x) === "su" ? "🛡️" : "🗑️"}</span><div class="t"><b>${mark(x.name)}</b><small>${[x.time, x.code ? `<span class="sx-code">${mark(x.code)}</span>` : "", x.reason ? mark(x.reason) : "", sxWho(x) ? "👤 " + mark(sxWho(x)) : "", x.imp ? "📥 feltöltött" : "", x.lateAt ? `⏪ utólag rögzítve: ${sxE(x.lateAt)}` : "", x.moved ? `📅 áthelyezve (${sxE(sxHu(x.moved.from))} → ${sxE(sxHu(x.date))})` : ""].filter(Boolean).join(" · ")}</small></div><button type="button" class="sx-hdt" data-hdate="${x.id}" title="Másik napra tenném">📅</button>${sxIsSop() ? (x.price ? `<span class="sx-hpr" title="Bruttó egységár / db">${sxFt(x.price)}<small>/db</small></span>` : `<button type="button" class="sx-hpb" data-hpr="${x.id}" title="Bruttó egységár megadása">💰 ár?</button>`) : ""}<em>${x.qty} db</em><span class="s" title="${x.chk ? "Ellenőrizve: " + sxE(x.chk.t || "") : "Még nincs ellenőrizve"}">${x.chk ? "✅" : "🔍"}</span></div>`).join(""); }).join("")
             + (L.length > HS.lim ? `<button type="button" class="action-btn secondary sx-hmore" data-hmore="1">▾ Továbbiak (még ${L.length - HS.lim} tétel)</button>` : "")
           : `<div class="sx-ck-empty sk">${sx.items.length ? "Ebben az időszakban / ezzel a szűréssel nincs selejt." : "Még nincs elmentett selejt."}</div>`;
       };
@@ -67098,6 +67104,10 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
         for(const k of ["kind","st","src"]){ const x = t.closest(`[data-h${k}]`); if(x){ HS[k] = x.dataset["h" + k]; HS.lim = 300; draw(); return; } }
         if(t.closest("[data-hclr]")){ Object.assign(HS, { q:"", kind:"all", st:"all", src:"all", who:"", lim:300 }); q.value = ""; draw(); return; }
         if(t.closest("[data-hmore]")){ HS.lim += 300; draw(); return; }
+        const hs = t.closest("[data-hsel]"); if(hs){ const id = hs.dataset.hsel; SEL.has(id) ? SEL.delete(id) : SEL.add(id); draw(); return; }
+        const hsd = t.closest("[data-hselday]"); if(hsd){ const all = sxHistList().filter(x=> x.date === hsd.dataset.hselday), on = all.every(x=> SEL.has(x.id)); all.forEach(x=> on ? SEL.delete(x.id) : SEL.add(x.id)); draw(); return; }
+        if(t.closest("[data-hsall]")){ const L = sxHistList(), on = L.length && L.every(x=> SEL.has(x.id)); if(on) SEL.clear(); else L.forEach(x=> SEL.add(x.id)); draw(); return; }
+        if(t.closest("[data-hslip]")){ const L = sx.items.filter(x=> SEL.has(x.id)).sort((p, r)=> (p.date + (p.time || "")).localeCompare(r.date + (r.time || ""))); if(L.length){ document.getElementById("sxSlipModal").classList.add("sx-ontop"); sxOpenSlip(L); } return; }
         const hdt = t.closest("[data-hdate]"); if(hdt){ const x = sx.items.find(i=> i.id === hdt.dataset.hdate); if(x) sxDateEdit(x, hdt, draw); return; }
         /* 💰 Sopron: hiányzó ár pótlása a listában */
         const hp = t.closest("[data-hpr]"); if(hp){ const x = sx.items.find(i=> i.id === hp.dataset.hpr); if(!x) return;
@@ -67107,7 +67117,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
           w.querySelector("button").onclick = ok; return; }
         if(t.closest("[data-hxls]")){ const [a, z] = sxHistRange(); const L = sxHistList().slice().sort((p, r)=> (p.date + (p.time || "")).localeCompare(r.date + (r.time || ""))); if(L.length) sxXlsx({ a:L[0].date < a ? L[0].date : a, b:z, list:L }); return; } });
       const close = ()=>{ if(!b.isConnected) return; b.classList.add("out"); setTimeout(()=> b.remove(), 180); document.removeEventListener("keydown", esc, true); };
-      const esc = e=>{ if(e.key === "Escape" && document.getElementById("sxHistMod") === b){ if(q.value && document.activeElement === q){ q.value = ""; HS.q = ""; draw(); } else close(); e.preventDefault(); e.stopPropagation(); } };
+      const esc = e=>{ if(e.key === "Escape" && document.getElementById("sxSlipModal").classList.contains("show")){ document.getElementById("sxSlipClose").click(); e.preventDefault(); e.stopPropagation(); return; } if(e.key === "Escape" && document.getElementById("sxHistMod") === b){ if(q.value && document.activeElement === q){ q.value = ""; HS.q = ""; draw(); } else close(); e.preventDefault(); e.stopPropagation(); } };
       document.addEventListener("keydown", esc, true);
     }
     window.sxHistModal = sxHistModal;
@@ -79185,5 +79195,17 @@ html.m-app #vjBtn small{display:none;}
   tick(); setInterval(tick, 1500); addEventListener("resize", tick);
 })();
 </script>
+
+<style id="sxHselCss">
+/* Korábbi selejtek: kijelölés cetlihez (2026-12-14) */
+#sxHistMod .sx-hck{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid rgba(240,199,102,.55);background:transparent;color:#1a1408;font:900 15px/1 system-ui,sans-serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;margin-right:8px}
+#sxHistMod .sx-hck.on{background:#FBAC01;border-color:#FBAC01}
+#sxHistMod .sx-hday{display:flex;align-items:center}
+#sxHistMod .sx-hit.sel{outline:2px solid rgba(251,172,1,.55);outline-offset:-2px}
+#sxHistMod .sx-hacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#sxHistMod .sx-hslip[disabled]{opacity:.55;cursor:default}
+body[data-theme="light"] #sxHistMod .sx-hck{border-color:#c99a2e}
+#sxSlipModal.sx-ontop{z-index:2147483000 !important}
+</style>
 </body>
 </html>
