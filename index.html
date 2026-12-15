@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-113947";</script>
+<script>window.FP_BUILD="20261215-115757";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -30444,9 +30444,9 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         document.body.appendChild(m);
         try{ window.fpDetFx && fpDetFx(m, { wait:wait.length, sx:sxN, tix:openT.length, emp:emps.length, ks:ksOk, ksd:x.ks && x.ks.rep ? x.ks.diff : null }); }catch(e){}
         /* ⚙️ beállítások ennél a boltnál — eltérés az általánostól */
-        const DS = [["chat","💬 Chat"],["dm","🏬 Boltok egymás közt"],["gif","🎞️ GIF-ek"],["bug","🐞 Hibabejelentés"]].concat((window.FP_APPS || []).map(a=> ["mod:" + a.k, a.i + " " + a.t])).concat([["wolt","🛵 Wolt cetli"]]);
+        const DS = [["chat","💬 Chat"],["dm","🏬 Boltok egymás közt"],["gif","🎞️ GIF-ek"],["bug","🐞 Hibabejelentés"]].concat((window.FP_APPS || []).map(a=> ["mod:" + a.k, a.i + " " + a.t])).concat([]);   /* a Wolt cetli a Cetli generátorral együtt megszűnt (2026-12-15) */
         const isKapX = ()=> /^kaposv[aá]r/i.test(String(((stOf(x).settings || {}).location) || x.loc || "").trim());
-        const LKA = ["mod:cetli","mod:specko","mod:elado"], lockX = ()=> !isKapX();   /* Kaposváron kívül alapból zárva */
+        const LKA = ["mod:specko","mod:elado"], lockX = ()=> !isKapX();   /* Kaposváron kívül alapból zárva */
         const reqX = k=>{ const se = stOf(x).settings || {}; const a = k.slice(4); return +((se.appReq || {})[a] || (a === "cetli" ? se.cetliReq : 0)) || 0; };
         const dsG = k=> LKA.includes(k) && lockX() ? false : k === "wolt" ? (appC.wolt === true || (appC.wolt !== false && isKapX())) : k.startsWith("mod:") ? modOnG(k.slice(4)) : appC[k] !== false;
         const dsOv = k=>{ const p = perOf(x); if(!p) return false; return k.startsWith("mod:") ? !!(p.mods && p.mods[k.slice(4)] !== undefined) : p[k] !== undefined; };
@@ -62575,14 +62575,18 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     { k:"teendo",   i:"✅", t:"Teendők", d:"közös to-do lista, határidő, pipálás" },
     { k:"specko",   i:"📱", t:"Speckó", d:"telefon-adatlapok A4-re, Wordből, logókkal" },
     { k:"elado",    i:"💡", t:"Eladássegéd", d:"eladási puska bármilyen termékre, AI, tréning" }
-  ];
+  ].filter(a=> a.k !== "cetli");   /* Martin (2026-12-15): a Cetli generátor megszűnik — se a beállításokban, se az adminban nem kapcsolható */
   /* amit az admin minden boltnál (vagy ennél a boltnál) kikapcsolt, azt a bolt sem kapcsolhatja vissza */
   const admOff = (kind, k)=>{ try{ const c = window.fpAdminCfg ? window.fpAdminCfg() : null; return !!(c && c[kind] && c[kind][k] === false); }catch(e){ return false; } };
   window.fpAdmOff = admOff;
   const isKapSet = set=> /^kaposv[aá]r/i.test(String((set && set.location) || "").trim());
   /* Martin: az ÚJ boltoknál (az első beállításkor `cetliLock`) a Cetli generátor alapból zárva, amíg az admin be nem kapcsolja (mods.cetli = true) */
   /* Martin: új boltnál a Cetli, a Speckó és az Eladássegéd a „Továbbiak” közt, zárva — kérésre az admin kapcsolja be */
-  const LOCK_APPS = ["cetli","specko","elado"];
+  const LOCK_APPS = ["specko","elado"];
+  /* Martin (2026-12-15): a Cetli generátor törlése — ma csak ott látszik („Lezárva, törlés alatt”), ahol használták (Kaposvár / admin bekapcsolta); 2026-12-16-tól sehol */
+  const CETLI_GONE = "2026-12-16";
+  const cetliUsedIn = set=> isKapSet(set) || (()=>{ let c = {}; try{ c = (window.fpAdminCfg && fpAdminCfg()) || {}; }catch(e){} return !!(c.mods && c.mods.cetli === true); })();
+  const cetliAliveIn = set=>{ const d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return t < CETLI_GONE && cetliUsedIn(set); };
   const admModOn = k=>{ let c = {}; try{ c = (window.fpAdminCfg && fpAdminCfg()) || {}; }catch(e){} return !!(c.mods && c.mods[k] === true); };
   /* Martin (2026-11-23): Kaposváron kívül MINDEN boltnál zárva, amíg az admin be nem kapcsolja (Kaposváron soha) */
   const appLockIn = (set, k)=> LOCK_APPS.includes(k) && !/^kaposv[aá]r/i.test(String((set && set.location) || "").trim()) && !admModOn(k);
@@ -62595,7 +62599,7 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
   window.fpAppReq = (k, set)=>{ try{ const s = state.settings; if(set){ s.appReq = Object.assign({}, s.appReq, { [k]:Date.now() }); if(k === "cetli") s.cetliReq = Date.now(); saveState(); } return +((s.appReq || {})[k] || (k === "cetli" ? s.cetliReq : 0)) || 0; }catch(e){ return 0; } };
   window.fpCetliReq = set=> window.fpAppReq("cetli", set);
   window.__fpCetliLockTest = on=>{ state.settings.cetliLock = on ? Date.now() : undefined; saveState(); try{ fpApplyFeats(); }catch(e){} document.querySelectorAll("#pageSwitch .ps-btn[data-page]").forEach(b=> b.classList.toggle("ps-off", !modOn(b.dataset.page))); };
-  const modOnIn = (set, k)=> !appLockIn(set, k) && (k === "tudastar" || (k === "specko" ? isKapSet(set) || admModOn(k) : true) && (!admOff("mods", k) && !(set && set.modules && set.modules[k] === false)));
+  const modOnIn = (set, k)=> (k !== "cetli" || cetliAliveIn(set)) && !appLockIn(set, k) && (k === "tudastar" || (k === "specko" ? isKapSet(set) || admModOn(k) : true) && (!admOff("mods", k) && !(set && set.modules && set.modules[k] === false)));
   const modOn = k=> modOnIn(state.settings, k);
   window.fpModOn = modOn;
   /* funkciók programonként — minden bolt mindent kap (a P-touch nyomtatás csak Kaposváron), itt kapcsolhatók ki egyenként */
@@ -80139,6 +80143,30 @@ html.fp-lite #fpFh .tick span{animation:fhTk 12s linear infinite !important}html
       clearInterval(t); show(false);
     }catch(e){}
   }, 2000);
+})();
+</script>
+<style id="cetliGoneCss">
+/* 🏷️ Cetli generátor: lezárva, törlés alatt (Martin, 2026-12-15) */
+#fpCetliGone{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f0d0b;border-radius:inherit;}
+#fpCetliGone .cg-c{max-width:520px;text-align:center;color:#f4efe6;font-family:inherit;}
+#fpCetliGone .cg-i{width:84px;height:84px;margin:0 auto 18px;border-radius:24px;display:grid;place-items:center;font-size:40px;background:rgba(251,172,1,.12);border:1px solid rgba(251,172,1,.4);}
+#fpCetliGone h2{margin:0 0 10px;font-size:28px;font-weight:800;color:#fff;}
+#fpCetliGone h2 b{color:#FBAC01;}
+#fpCetliGone p{margin:0 0 8px;font-size:15px;line-height:1.5;color:#cfc6b8;}
+#fpCetliGone .cg-t{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;background:#FBAC01;color:#1a1408;font-weight:800;font-size:13px;}
+body[data-theme="light"] #fpCetliGone{background:#f7f3ec;} body[data-theme="light"] #fpCetliGone .cg-c{color:#2a241b;} body[data-theme="light"] #fpCetliGone h2{color:#1a1408;} body[data-theme="light"] #fpCetliGone p{color:#5c5345;}
+</style>
+<script id="cetliGoneJs">
+/* a Cetli oldal helyett csak a „Lezárva, törlés alatt” tábla (a generátor nem tölthető be) */
+(function(){
+  function tick(){ var h = document.getElementById("cetliHost"); if(!h) return;
+    if(!document.getElementById("fpCetliGone")){ if(getComputedStyle(h).position === "static") h.style.position = "relative";
+      var d = document.createElement("div"); d.id = "fpCetliGone"; d.setAttribute("role", "status");
+      d.innerHTML = '<div class="cg-c"><div class="cg-i">🔒</div><h2>A Cetli generátor <b>lezárva</b></h2><p>A Cetli generátor megszűnik, most <b>törlés alatt</b> van — már nem lehet használni.</p><p>Holnaptól a menüből is eltűnik.</p><span class="cg-t">Lezárva · törlés alatt</span></div>';
+      h.appendChild(d); }
+    var f = h.querySelector("iframe"); if(f && f.style.visibility !== "hidden") f.style.visibility = "hidden";
+  }
+  setInterval(tick, 700); tick();
 })();
 </script>
 </body>
