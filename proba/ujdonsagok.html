@@ -1,0 +1,133 @@
+<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Újdonságok · próba</title>
+<style>
+:root{--y:#FBAC01;--y2:#f0c766;--tx:#f3ece0;--mu:#b9ad97;--ok:#3ecf6a;--red:#e03131}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#16120d;color:var(--tx);font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif}
+.pb{position:fixed;left:0;right:0;top:0;z-index:90;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px;background:rgba(0,0,0,.82);font-size:13px}
+.pb b{color:var(--y)}.pb button{border:1px solid #5a4a2a;background:#221c12;color:#f3ece0;border-radius:999px;padding:5px 12px;font:600 12.5px system-ui;cursor:pointer}
+.app{position:fixed;inset:0;display:grid;place-items:center;color:#5d5444;font-size:20px;background:repeating-linear-gradient(135deg,#1d1914 0 30px,#1a1611 30px 60px)}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.05)}100%{opacity:1;transform:none}}
+@keyframes bl{50%{opacity:.25}}@keyframes tk{to{transform:translateX(-100%)}}@keyframes fade{from{opacity:0}}@keyframes out{to{opacity:0}}
+.d{--dl:0s;animation:up .5s var(--dl) both}
+/* ===== 1. felhő-hír (Stúdió) ===== */
+#fh{position:fixed;inset:0;z-index:60;overflow:auto;padding:52px 16px 24px;background:radial-gradient(900px 500px at 50% 0%,rgba(251,172,1,.1),transparent 65%),#0c0a08;display:grid;place-items:start center;animation:fade .4s both}
+#fh.out{animation:out .35s both}
+#fh .w{width:min(680px,100%);text-align:center}
+#fh .art{min-height:170px;display:grid;place-items:center;margin-bottom:8px}
+#fh h1{margin:6px 0 8px;font-size:clamp(23px,4.4vw,32px)}#fh h1 em{font-style:normal;color:var(--y)}
+#fh .lead{color:var(--mu);margin:0 auto 16px;max-width:540px}
+#fh .facts{display:grid;gap:8px;text-align:left;margin:0 0 18px}
+#fh .f{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(251,172,1,.15)}
+#fh .f i{flex:none;font-style:normal;font-size:20px;width:30px;text-align:center}#fh .f b{display:block}#fh .f span{color:var(--mu);font-size:14px}
+.btn{border:0;border-radius:999px;padding:14px 30px;font:800 16px system-ui;background:var(--y);color:#1a1205;cursor:pointer;box-shadow:0 10px 26px rgba(251,172,1,.25)}
+.btn.gh{background:transparent;color:var(--mu);border:1px solid rgba(255,255,255,.18);box-shadow:none}
+#fh .sig{margin-top:10px;color:#7d725f;font-size:13px}
+.stu{width:330px;max-width:100%;height:170px;border-radius:14px;overflow:hidden;position:relative;background:linear-gradient(#1b2338,#0f1424)}
+.stu .wall{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(251,172,1,.08) 0 2px,transparent 2px 40px)}
+.stu .an{position:absolute;left:40px;bottom:34px;font-size:64px;animation:pop .5s .2s both}
+.stu .desk{position:absolute;left:0;right:0;bottom:24px;height:26px;background:#2b2418;border-top:3px solid var(--y)}
+.stu .scr{position:absolute;right:16px;top:18px;width:120px;height:72px;border-radius:8px;background:#0c0a08;border:2px solid #3a4258;display:grid;place-items:center;font-size:36px;animation:pop .5s .6s both}
+.stu .live{position:absolute;left:10px;top:10px;background:var(--red);color:#fff;font:900 11px system-ui;padding:2px 7px;border-radius:4px}.stu .live b{animation:bl 1s steps(2) infinite}
+.stu .tick{position:absolute;left:0;right:0;bottom:0;background:var(--y);color:#1a1205;font:800 12px system-ui;white-space:nowrap;overflow:hidden;padding:4px 0;text-align:left}.stu .tick span{display:inline-block;padding-left:100%;animation:tk 12s linear infinite}
+/* ===== 2. újdonságok diasor ===== */
+#nw{position:fixed;inset:0;z-index:60;background:#0c0a08;display:grid;grid-template-rows:auto 1fr auto;padding:46px 0 0;animation:fade .35s both}
+#nw .top{display:flex;align-items:center;gap:12px;padding:12px 22px}
+#nw .top .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:#1a1205;font-size:20px}
+#nw .top b{font-size:17px}#nw .top small{display:block;color:var(--mu);font-size:12px}
+#nw .top .x{margin-left:auto;border:0;background:rgba(255,255,255,.08);color:var(--tx);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+#nw .bar{display:flex;gap:5px;padding:0 22px}#nw .bar i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}#nw .bar i b{display:block;height:100%;width:0;background:var(--y)}
+#nw .bar i.done b{width:100%}#nw .bar i.on b{animation:grow var(--t,9s) linear forwards}@keyframes grow{to{width:100%}}
+#nw .sl{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;padding:18px 40px;overflow:auto;min-height:0}
+#nw .sc{position:relative;height:min(52vh,420px);border-radius:24px;background:radial-gradient(500px 300px at 30% 20%,rgba(251,172,1,.14),transparent 60%),#15110c;border:1px solid rgba(251,172,1,.18);display:grid;place-items:center;overflow:hidden}
+#nw .tx .tag{display:inline-block;font:800 11px system-ui;letter-spacing:.08em;color:#1a1205;background:var(--y);padding:3px 10px;border-radius:99px}
+#nw .tx .tag.soon{background:#3a4258;color:#cfe0ff}
+#nw .tx h2{font-size:clamp(22px,3vw,32px);margin:10px 0 6px;letter-spacing:-.3px}#nw .tx p.l{color:var(--mu);margin:0 0 14px}
+#nw .pt{display:flex;gap:10px;padding:9px 12px;border-radius:12px;margin:0 0 6px;border:1px solid transparent;transition:.3s;opacity:.55}
+#nw .pt.on{opacity:1;background:rgba(251,172,1,.08);border-color:rgba(251,172,1,.3)}#nw .pt i{font-style:normal;font-size:18px}#nw .pt span{font-size:14.5px}#nw .pt b{color:var(--y2)}
+#nw .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px 18px;border-top:1px solid rgba(255,255,255,.06)}
+#nw .ft .n{color:var(--mu);font-size:13px}
+/* --- jelenetek --- */
+.lab{position:absolute;width:150px;padding:8px;background:#fff;color:#111;border-radius:10px;box-shadow:0 14px 30px rgba(0,0,0,.5);font:700 10px system-ui;text-align:center}
+.lab .lg{font:900 11px system-ui;letter-spacing:.06em}.lab .hd{margin:5px 0;background:#111;color:#fff;border-radius:6px;padding:3px;font:900 11px system-ui}
+.lab .dt{background:#111;color:#fff;border-radius:8px;padding:6px 0;font:900 20px system-ui}.lab .dw{font:800 9px system-ui;margin:3px 0 5px}
+.lab .bc{height:22px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px)}
+.l1{animation:prt 1.2s .3s cubic-bezier(.2,.8,.2,1) both}.l2{animation:prt 1.2s 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes prt{from{opacity:0;transform:translateY(-120px) rotate(0)}}
+.prn{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:200px;height:46px;border-radius:12px;background:#2b2b2b;border:3px solid #444}
+.prn::after{content:"";position:absolute;left:24px;right:24px;bottom:6px;height:5px;border-radius:3px;background:#111}
+.chip{position:absolute;padding:6px 12px;border-radius:99px;font:800 12px system-ui;animation:pop .45s both}
+.phn{position:absolute;width:110px;height:200px;border-radius:22px;background:#111;border:4px solid #333;display:grid;place-items:center;font-size:40px}
+.phn .fl{position:absolute;inset:0;border-radius:18px;background:#fff;opacity:0;animation:fl .5s 1s both}@keyframes fl{30%{opacity:.9}to{opacity:0}}
+.doc{position:absolute;width:86px;height:110px;border-radius:6px;background:#f6f1e7;box-shadow:0 10px 24px rgba(0,0,0,.5);padding:8px}.doc i{display:block;height:5px;border-radius:3px;background:#c9bfae;margin:6px 0}
+.mon{position:absolute;width:220px;height:150px;border-radius:12px;background:#1b2338;border:4px solid #3a4258}
+.fly{animation:fly 1.2s 1.4s cubic-bezier(.4,0,.2,1) both}@keyframes fly{from{transform:translate(-160px,10px) scale(.7) rotate(-8deg);opacity:0}}
+.nm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap;background:#0c0a08;border:1px solid var(--y);color:var(--y);font:800 11px ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:8px;overflow:hidden;max-width:92%}
+.nm span{display:inline-block;overflow:hidden;white-space:nowrap;width:0;vertical-align:bottom;animation:typ 1.6s 2.6s steps(40) forwards}@keyframes typ{to{width:34ch}}
+.day{position:absolute;width:250px;padding:12px;border-radius:18px;background:#1b160f;border:1px solid rgba(251,172,1,.3)}
+.day .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}.day .hd b{font-size:34px;color:var(--y);line-height:1}
+.pr{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);margin:6px 0;animation:up .4s both}
+.pr .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:900 11px system-ui;color:#1a1205}
+.pr .tm{margin-left:auto;font:800 12px ui-monospace,Menlo,monospace;padding:3px 8px;border-radius:8px;background:rgba(251,172,1,.15);color:var(--y)}
+.trk{height:8px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:10px;position:relative}.trk i{position:absolute;top:0;bottom:0;left:9%;right:45%;border-radius:5px;background:var(--y);animation:tr 1.4s .8s both}@keyframes tr{from{right:91%}}
+.door{position:absolute;inset:0;display:flex}.door i{flex:1;background:var(--y);display:grid;place-items:center;font:900 30px system-ui;color:#1a1205;font-style:normal}
+.door i:first-child{animation:dl 1s .7s cubic-bezier(.6,0,.2,1) forwards;border-right:2px solid #c78800;justify-content:end;padding-right:6px}.door i:last-child{animation:dr 1s .7s cubic-bezier(.6,0,.2,1) forwards;justify-content:start;padding-left:6px}
+@keyframes dl{to{transform:translateX(-102%)}}@keyframes dr{to{transform:translateX(102%)}}
+.bell{font-size:70px;animation:pop .5s 1.4s both,ring .5s 1.9s 3}@keyframes ring{25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+.cal{display:grid;grid-template-columns:repeat(7,34px);gap:5px}.cal i{height:34px;border-radius:9px;background:#221c13;display:grid;place-items:center;font:800 12px system-ui;font-style:normal;color:#e8dcc6}
+.cal i.p{color:#7d725f;filter:blur(1px);opacity:.6}.cal i.t{background:var(--y);color:#1a1205}.cal i.w{background:#2b2418}
+.soon{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:84%}.soon div{padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px dashed rgba(251,172,1,.35);text-align:center;font:700 13px system-ui;animation:pop .45s both}.soon div i{display:block;font-style:normal;font-size:30px;margin-bottom:4px}
+.crane{position:absolute;top:14px;right:18px;font-size:34px;animation:bl 1.6s ease-in-out infinite}
+@media (max-width:860px){#nw .sl{grid-template-columns:1fr;padding:12px 16px;gap:14px;align-content:start}#nw .sc{height:240px}#nw .top{padding:10px 14px}#nw .bar{padding:0 14px}#nw .ft{padding:10px 14px 14px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style></head><body>
+<div class="pb">PRÓBA · <b>így látja a bolt</b> · <button id="b1">▶ 1. Felhő-hír</button><button id="b2">▶ 2. Újdonságok</button><button id="b0">↻ Elejétől</button></div>
+<div class="app">A Munkaasztal (a bolt programja)</div>
+<div id="host"></div>
+<script>
+const H=document.getElementById("host");
+const TK="RENDKÍVÜLI · A FELHŐ TEGNAP ESTE MEGTELT · ADAT NEM VESZETT EL · REGGEL 9 ÓTA MINDEN MŰKÖDIK · A PROGRAM TAKARÉKOSABB LETT ·";
+const FF=[["🕘","A hír röviden","dec. 14. estétől dec. 15. reggel 9-ig a felhő nem tudott menteni (elfogyott a napi kerete)."],["📡","Kiesett adások","Felhőbe mentés, gépek közti frissítés, chat, dolgozói app."],["🗂️","Kárjelentés","Nincs kár: a közben beírt adatok a gépen megmaradtak, és feltöltődtek."],["🛠️","Szakértőink szerint","A program átalakítás után sokkal kevesebbet terheli a felhőt."],["📞","Nézőink figyelmébe","Ha tegnap este dolgoztatok, nézzétek meg az adatokat. Hiány esetén: 💬 chat vagy 🐞 hibajegy."]];
+function felho(next){
+  H.innerHTML=`<div id="fh"><div class="w"><div class="art d"><div class="stu"><div class="wall"></div><span class="live"><b>●</b> ÉLŐ</span><span class="an">🧑‍💼</span><div class="scr">☁️</div><div class="desk"></div><div class="tick"><span>${TK}</span></div></div></div>
+  <h1 class="d" style="--dl:.2s"><em>FirstPhone Híradó</em> 📺</h1><p class="lead d" style="--dl:.3s">Jó reggelt, kedves nézőink! Főhírünk: a Munkaasztal felhője tegnap este megtelt, de reggel 9 óra óta ismét a régi formájában dolgozik.</p>
+  <div class="facts">${FF.map((f,j)=>`<div class="d" style="--dl:${.4+j*.1}s"><div class="f"><i>${f[0]}</i><div><b>${f[1]}</b><span>${f[2]}</span></div></div></div>`).join("")}</div>
+  <button class="btn d" style="--dl:.95s">Köszönjük a figyelmet! 📺</button><div class="sig d" style="--dl:1s">— Admin</div></div></div>`;
+  H.querySelector("#fh .btn").onclick=()=>{const e=H.querySelector("#fh");e.classList.add("out");setTimeout(()=>{H.innerHTML="";if(next)setTimeout(news,700)},350)};
+}
+const lab=(cls,st,d,dw)=>`<div class="lab ${cls}" style="${st}"><div class="lg">FIRSTPHONE</div><div class="hd">🗑️ SELEJT</div><div class="dt">${d}</div><div class="dw">${dw}</div><div class="bc"></div></div>`;
+const SL=[
+{tag:"ÚJ",ic:"🗑️",t:"Selejt cetli — új kinézet",l:"A selejt cetlin most a dátum a legfontosabb, és minden darab külön cetlit kap.",
+ sc:`<div class="prn"></div>${lab("l1","left:calc(50% - 160px);top:90px;transform:rotate(-6deg)","2026.12.15.","HÉTFŐ · 10:24")}${lab("l2","left:calc(50% + 10px);top:96px;transform:rotate(5deg)","2026.12.15.","HÉTFŐ · 10:24")}<span class="chip" style="right:20px;bottom:20px;background:var(--y);color:#1a1205;animation-delay:2.4s">2 db = 2 cetli</span>`,
+ p:[["📅","Nagyban a <b>dátum</b>, alatta a nap és az idő."],["✂️","<b>Egy cetli = egy darab</b> — 2 darabnál 2 cetli készül."],["📚","A <b>Korábbiak</b> között kijelölheted a régi selejteket, és kinyomtathatod a cetlijüket."],["📄","<b>Egy PDF-ben</b>: minden cetli egy fájlban, a P-touch sorban kinyomtatja és darabolja."],["📦","<b>Elvitték</b> jelölés — ami már nincs a boltban, az az Ellenőrzésbe nem számít."]]},
+{tag:"ÚJ",ic:"📷",t:"Fotók — az appból, magától elnevezve",l:"Papírt mostantól a dolgozói appból fotózhattok, a Munkaasztal pedig felismeri, mi az.",
+ sc:`<div class="phn" style="left:calc(50% - 190px);top:40px">📷<i class="fl"></i></div><div class="mon" style="left:calc(50% - 40px);top:60px"></div><div class="doc fly" style="left:calc(50% + 30px);top:78px"><i></i><i style="width:70%"></i><i></i><i style="width:50%"></i><i></i></div><div class="nm"><span>ÁTVÉTELI_ELISMERVÉNY_Honor_X5c_Plus_64GB_2026.12.15.</span></div>`,
+ p:[["📲","Fotózni a <b>dolgozói appban</b> lehet (fent a 📷) — a kép a „Fotók és dokumentumok” közé kerül."],["✨","<b>Feljavítás</b>: világosabb, élesebb, jól olvasható kép."],["🏷️","<b>Felismeri</b>: átvételi, számla, zárás, sztornó, téves bevitel, pénz ki/be, leltár — és dátummal elnevezi."],["✏️","Ha téved, a képre kattintva <b>„Mi ez?”</b> gombbal vagy a névben átírhatod."]]},
+{tag:"ÚJ",ic:"👤",t:"Egyéni munkaidő",l:"Egy dolgozó mostantól a nyitvatartástól eltérő időben is beosztható.",
+ sc:`<div class="day" style="left:calc(50% - 125px);top:40px"><div class="hd"><b>16</b><span>kedd<br><small style="color:var(--mu)">9:00–20:00 nyitva</small></span></div>
+ <div class="pr" style="animation-delay:.3s"><span class="av" style="background:#f0c766">MA</span>Minta Anna<span class="tm">9:00–20:00</span></div>
+ <div class="pr" style="animation-delay:.6s"><span class="av" style="background:#7cc7ff">MB</span>Minta Béla<span class="tm">10:00–15:30</span></div><div class="trk"><i></i></div></div><span class="chip" style="right:18px;bottom:18px;background:#2b2418;color:var(--y);border:1px solid var(--y);animation-delay:1.8s">👤 Egyéni idő</span>`,
+ p:[["📅","A naptárban a napra kattintva: <b>👤 Egyéni idő</b>."],["⏱️","Dolgozónként megadod, <b>mettől meddig</b> van bent (pl. 10:00–15:30)."],["🧮","A munkaidő, a nyomtatványok és az app is ezzel számol."],["📲","Az appból kérhetik is: <b>„Csak egy adott időben tudok”</b>."]]},
+{tag:"ÚJ",ic:"🔔",t:"Leltárnapi jelzés",l:"Leltárnapon a program magától szól, hogy ne maradjon el.",
+ sc:`<span class="bell">🔔</span><div class="door"><i>LEL</i><i>TÁR</i></div>`,
+ p:[["🗓️","Leltárnapon <b>naponta 4-szer</b> szól: nyitás után, délben, délután és zárás előtt."],["▶️","<b>Mehet a leltár</b> — egy kattintással a Leltárban vagy."],["✅","Ha a leltár kész, aznap már <b>nem jelez</b>."]]},
+{tag:"APRÓSÁGOK",ic:"✨",t:"Apró javítások",l:"Kisebb dolgok, amik a mindennapokat könnyítik.",
+ sc:`<div class="cal">${Array.from({length:21},(_,i)=>`<i class="${i<9?"p":i===9?"t":i%7>4?"w":""}" style="animation:pop .3s ${i*.03}s both">${i+6}</i>`).join("")}</div>`,
+ p:[["🌫️","A Beosztásban az <b>elmúlt napok halványabbak</b> — a mai és a következő napok ugranak ki."],["🏠","A Kezdőlapon a <b>Közelgő</b> és a kérések tömörebbek, több fér el."],["✉️","A szállítási cetlin az <b>e-mail cím mindig egy sorban</b> marad."],["☁️","Az app felhő-kimaradáskor a <b>legutóbbi állapotot</b> mutatja."]]},
+{tag:"HAMAROSAN",soon:1,ic:"🚧",t:"Ami most készül",l:"Ezeken dolgozunk — ha elkészülnek, szólunk!",
+ sc:`<span class="crane">🏗️</span><div class="soon"><div style="animation-delay:.2s"><i>🔁</i>Műszakcsere kérése az appból</div><div style="animation-delay:.4s"><i>⏰</i>Emlékeztető műszak előtt</div><div style="animation-delay:.6s"><i>👀</i>„Látták” jelzés a kéréseknél</div><div style="animation-delay:.8s"><i>🧠</i>Eladássegéd és Tudástár</div></div>`,
+ p:[["📲","<b>Dolgozói app</b>: műszakcsere kérése, emlékeztető műszak előtt, „Látták” jelzés a kéréseknél."],["🧠","<b>Eladássegéd</b> és <b>Tudástár</b> — még nincs teljesen kész."],["💬","Ötleted van? Írd meg az adminnak a chatben!"]]}];
+let I=0,T=null,P=null;
+function news(){I=0;H.innerHTML=`<div id="nw"><div><div class="top"><span class="ic">✨</span><div><b>Újdonságok</b><small>Mi változott a Munkaasztalban?</small></div><button class="x" title="Bezárás">✕</button></div><div class="bar">${SL.map(()=>"<i><b></b></i>").join("")}</div></div><div class="sl"></div>
+<div class="ft"><button class="btn gh" data-k="-1">← Vissza</button><span class="n"></span><button class="btn" data-k="1">Tovább →</button></div></div>`;
+ H.querySelector(".x").onclick=close;H.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>go(I+ +b.dataset.k));draw();}
+function close(){clearTimeout(T);clearInterval(P);const e=H.querySelector("#nw");if(e){e.style.animation="out .3s both";setTimeout(()=>H.innerHTML="",300)}}
+function go(i){if(i>=SL.length){close();return}I=Math.max(0,i);draw()}
+function draw(){clearTimeout(T);clearInterval(P);const s=SL[I],dur=Math.max(8,s.p.length*2.6);
+ H.querySelectorAll(".bar i").forEach((x,j)=>{x.className=j<I?"done":j===I?"on":"";x.style.setProperty("--t",dur+"s");const b=x.querySelector("b");b.style.animation="none";void b.offsetWidth;b.style.animation=""});
+ H.querySelector(".sl").innerHTML=`<div class="sc d">${s.sc}</div><div class="tx"><span class="tag ${s.soon?"soon":""} d" style="--dl:.1s">${s.tag}</span><h2 class="d" style="--dl:.15s">${s.ic} ${s.t}</h2><p class="l d" style="--dl:.2s">${s.l}</p>${s.p.map((p,j)=>`<div class="pt d" style="--dl:${.3+j*.08}s"><i>${p[0]}</i><span>${p[1]}</span></div>`).join("")}</div>`;
+ H.querySelector(".n").textContent=(I+1)+" / "+SL.length;H.querySelector("[data-k='-1']").style.visibility=I?"visible":"hidden";H.querySelector("[data-k='1']").textContent=I===SL.length-1?"Rendben, értem ✓":"Tovább →";
+ const pts=H.querySelectorAll(".pt");let k=0;const hl=()=>pts.forEach((p,j)=>p.classList.toggle("on",j===k));hl();P=setInterval(()=>{k=(k+1)%pts.length;hl()},2600);
+ T=setTimeout(()=>{if(I<SL.length-1)go(I+1)},dur*1000);}
+document.getElementById("b1").onclick=()=>{close();felho(false)};document.getElementById("b2").onclick=()=>{H.innerHTML="";news()};document.getElementById("b0").onclick=()=>{close();setTimeout(()=>felho(true),320)};
+felho(true);
+</script></body></html>
