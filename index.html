@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-121109";</script>
+<script>window.FP_BUILD="20261215-122625";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -36081,7 +36081,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
   .wo-ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6mm 2mm;margin-top:2.2mm;padding:1.4mm 2.4mm;border-top:0.4mm solid #000;font:700 2.5mm/1.2 Arial,sans-serif;} .wo-ft b{font-weight:900;}
   .csj-empty{padding:10mm 4mm;text-align:center;font:700 3.4mm Arial,sans-serif;color:#888;}
 
-  body.ft-off-szallitas .tab-btn[data-tab="szallitas"],body.ft-off-erkezett .tab-btn[data-tab="erkezett"],body.ft-off-foglalo .tab-btn[data-tab="foglalo"],body.ft-off-visszaaru .tab-btn[data-tab="visszaaru"],body.ft-off-szabad .tab-btn[data-tab="szabad"],body.ft-off-ora .tab-btn[data-tab="ora"],body.ft-off-koszonet .tab-btn[data-tab="koszonet"]{display:none !important;}
+  body.ft-off-szallitas .tab-btn[data-tab="szallitas"],body.ft-off-kikuld .tab-btn[data-tab="kikuld"],html body #cetliTabs .tab-btn:is([data-tab="szallitas"],[data-tab="kikuld"]),body.ft-off-erkezett .tab-btn[data-tab="erkezett"],body.ft-off-foglalo .tab-btn[data-tab="foglalo"],body.ft-off-visszaaru .tab-btn[data-tab="visszaaru"],body.ft-off-szabad .tab-btn[data-tab="szabad"],body.ft-off-ora .tab-btn[data-tab="ora"],body.ft-off-koszonet .tab-btn[data-tab="koszonet"]{display:none !important;}
   /* űrlap */
   .og-mmpills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px;}
   .og-mmpills span{font-size:11.5px;font-weight:700;color:var(--text-dim);margin-right:2px;}
@@ -58945,9 +58945,12 @@ function kkHas(){ return ['phone','zip','city','street','house'].some(k=> KK[k].
 function kkActive(){ return ftOnC('kikuldes') && kkHas(); }
 /* funkciók: a bolt beállításában kikapcsolható cetlitípusok / Kiküldős — a szülő oldal küldi (FP.setFeats) */
 var FT_OFF = [];
-function ftOnC(k){ return (FT_OFF || []).indexOf(k) < 0; }
+function ftOnC(k){ if(k === 'szallitas' || k === 'kikuld') return false;   /* Martin (2026-12-15): a Szállítási címke és a Kiküldős nem kell */
+  return (FT_OFF || []).indexOf(k) < 0; }
+setTimeout(function(){ try{ ftApply(); }catch(e){} }, 0);
 function ftApply(){
-  ['szallitas','erkezett','foglalo','visszaaru','szabad','ora','koszonet','kikuldes','wolt'].forEach(k=> document.body.classList.toggle('ft-off-' + k, !ftOnC(k)));
+  ['szallitas','erkezett','foglalo','visszaaru','szabad','ora','koszonet','kikuldes','kikuld','wolt'].forEach(k=> document.body.classList.toggle('ft-off-' + k, !ftOnC(k)));
+  document.querySelectorAll('.tab-btn[data-tab="szallitas"],.tab-btn[data-tab="kikuld"]').forEach(b=> b.style.setProperty('display','none','important'));
   const act = document.body.dataset.tab;
   if(act && !ftOnC(act)){ const b = Array.from(document.querySelectorAll('.tab-btn[data-tab]')).find(x=> ftOnC(x.dataset.tab)); if(b) b.click(); }
 }
@@ -59240,8 +59243,8 @@ function woClear(){ Object.assign(WOS, { ord:'', name:'', items:'', time:'', not
   woRender();
 })();
 function ogStoreCheck(){
-  if(typeof ftOnC === 'function' && !ftOnC('wolt') && document.body.dataset.tab === 'wolt'){ const b = document.querySelector('.tab-btn[data-tab="szallitas"]'); if(b) b.click(); }
-  if(typeof ftOnC === 'function' && !ftOnC('ora') && document.body.dataset.tab === 'ora'){ const b = document.querySelector('.tab-btn[data-tab="szallitas"]'); if(b) b.click(); }
+  if(typeof ftOnC === 'function' && !ftOnC('wolt') && document.body.dataset.tab === 'wolt'){ const b = document.querySelector('.tab-btn[data-tab="erkezett"]'); if(b) b.click(); }
+  if(typeof ftOnC === 'function' && !ftOnC('ora') && document.body.dataset.tab === 'ora'){ const b = document.querySelector('.tab-btn[data-tab="erkezett"]'); if(b) b.click(); }
 }
 (function ogInit(){
   if(!ogEl('slipContent-ora')) return;
