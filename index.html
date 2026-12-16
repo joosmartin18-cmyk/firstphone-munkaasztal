@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261215-122625";</script>
+<script>window.FP_BUILD="20261216-201752";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -29310,23 +29310,23 @@ html body #fcAdmin#fcAdmin .ax-ph, html body #fcAdmin#fcAdmin .ax-pane, html bod
   html body #fcAdmin#fcAdmin .ax-rr{ position:fixed !important; top:10px !important; right:24px !important; left:auto !important; bottom:auto !important; transform:none !important; width:auto !important; max-height:none !important; padding:0 !important; margin:0 !important; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; z-index:41 !important; overflow:visible !important; }
 }
 /* összecsukott (ikonos) menü: ha a menü nincs rögzítve, vagy kisebb a képernyő */
-html.axr-rail body #fcAdmin#fcAdmin .ax-app, html.axr-rail body #fcAdmin#fcAdmin .ax-app.side{ padding-left:64px !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-app, html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-app.side{ padding-left:64px !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-app, html body #fcAdmin#fcAdmin .ax-app.side{ padding-left:64px !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav{ width:64px !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav{ width:64px !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav{ width:64px !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:hover, html.axr-rail body #fcAdmin#fcAdmin .ax-nav:focus-within{ width:232px !important; box-shadow:16px 0 40px rgba(0,0,0,.35) !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:hover, html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:focus-within{ width:232px !important; box-shadow:16px 0 40px rgba(0,0,0,.35) !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:hover, html body #fcAdmin#fcAdmin .ax-nav:focus-within{ width:232px !important; box-shadow:16px 0 40px rgba(0,0,0,.35) !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button .ps-t{ opacity:0 !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button .ps-t{ opacity:0 !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button .ps-t{ opacity:0 !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button em{ position:absolute !important; top:5px !important; right:8px !important; min-width:8px !important; width:8px !important; height:8px !important; padding:0 !important; font-size:0 !important; border-radius:9px !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button em{ position:absolute !important; top:5px !important; right:8px !important; min-width:8px !important; width:8px !important; height:8px !important; padding:0 !important; font-size:0 !important; border-radius:9px !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) > button em{ position:absolute !important; top:5px !important; right:8px !important; min-width:8px !important; width:8px !important; height:8px !important; padding:0 !important; font-size:0 !important; border-radius:9px !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp{ font-size:0 !important; padding:8px 6px !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp{ font-size:0 !important; padding:8px 6px !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp{ font-size:0 !important; padding:8px 6px !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp::after{ content:""; display:block; height:1px; background:var(--u4); }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp::after{ content:""; display:block; height:1px; background:var(--u4); }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-grp::after{ content:""; display:block; height:1px; background:var(--u4); } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop b{ display:none !important; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop b{ display:none !important; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop b{ display:none !important; } }
-html.axr-rail body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop{ border-bottom:0; }
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop{ border-bottom:0; }
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop{ border-bottom:0; } }
 /* felső sáv: kereső + gombok */
 html body #fcAdmin#fcAdmin .ax-hdr .ax-search{ flex:0 1 420px !important; }
@@ -76155,7 +76155,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ui-pinbtn .axhb i{ display:block; height:2px
 html body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop .ui-adlogo{height:20px;width:auto;max-width:118px;object-fit:contain;flex:0 1 auto;min-width:0;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 html body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop:has(> .ui-adlogo:not([hidden])) b::before{content:none !important}
 html body #fcAdmin#fcAdmin#fcAdmin .ax-nav .ui-navtop:has(> .ui-adlogo:not([hidden])) b{flex:none !important;overflow:visible !important;text-overflow:clip !important;font:700 15px/20px Manrope,Inter,system-ui,sans-serif !important;color:var(--ax-tx,#f3f1ea) !important;margin-left:2px}
-html.axr-rail body #fcAdmin#fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop .ui-adlogo{display:none !important}
+html.axr-rail:not(.m-app) body #fcAdmin#fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop .ui-adlogo{display:none !important}
 @media (min-width:900px) and (max-width:1099px){ html body #fcAdmin#fcAdmin#fcAdmin .ax-nav:not(:hover):not(:focus-within) .ui-navtop .ui-adlogo{display:none !important} }
 #fcAdmin.th-light .ax-nav .ui-navtop .ui-adlogo{filter:drop-shadow(0 2px 4px rgba(120,80,0,.2))}
 </style>
@@ -80173,5 +80173,48 @@ body[data-theme="light"] #fpCetliGone{background:#f7f3ec;} body[data-theme="ligh
   setInterval(tick, 700); tick();
 })();
 </script>
+<style id="axAppCss">
+/* Admin telefonon appszerű (Martin, 2026-12-16): tapadó alsó fülsáv, sárga aktív ikon-kapszula, tömörebb Irányítópult */
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin nav.ax-nav.ax-nav{ left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; inset:auto 0 0 0 !important; width:auto !important; height:auto !important; border-radius:22px 22px 0 0 !important; background:#14110d !important; border:0 !important; border-top:1px solid rgba(255,255,255,.08) !important; box-shadow:0 -10px 30px rgba(0,0,0,.45) !important; padding:6px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important; gap:0 !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light nav.ax-nav.ax-nav{ background:#fbf8f1 !important; border-top-color:rgba(0,0,0,.08) !important; box-shadow:0 -8px 24px rgba(0,0,0,.10) !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button{ flex:0 0 74px !important; min-width:74px !important; width:74px !important; height:58px !important; min-height:58px !important; padding:4px 2px 2px !important; margin:0 !important; gap:3px !important; background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; color:rgba(255,255,255,.55) !important; transform:none !important; justify-content:flex-start !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light .ax-nav > button{ color:rgba(0,0,0,.5) !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-i{ width:52px !important; height:30px !important; min-height:30px !important; display:grid !important; place-items:center !important; border-radius:15px !important; transition:background .2s, transform .2s !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-t{ font-size:10.5px !important; line-height:13px !important; font-weight:600 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:72px !important; display:block !important; -webkit-line-clamp:unset !important; opacity:1 !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on{ color:#FBAC01 !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light .ax-nav > button.on{ color:#b77a00 !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button{ position:relative !important; isolation:isolate !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button::after{ content:"" !important; position:absolute !important; top:4px !important; left:50% !important; width:56px !important; height:32px !important; margin-left:-28px !important; border-radius:16px !important; background:linear-gradient(135deg,#ffd35c,#FBAC01) !important; box-shadow:0 4px 14px rgba(251,172,1,.35) !important; z-index:-1 !important; opacity:0 !important; transform:scale(.6) !important; transition:opacity .2s, transform .25s !important; display:block !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on::after{ opacity:1 !important; transform:none !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on .ps-i{ background:#1a1206 !important; color:#1a1206 !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-t{ color:inherit !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on .ps-t{ font-weight:800 !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button em:not([hidden]){ position:absolute !important; top:2px !important; right:8px !important; left:auto !important; min-width:18px !important; width:auto !important; max-width:none !important; height:18px !important; z-index:2 !important; text-align:center !important; padding:0 5px !important; border-radius:9px !important; font-size:10px !important; line-height:18px !important; background:#ef4444 !important; color:#fff !important; border:2px solid #14110d !important; box-shadow:none !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-app{ padding-left:0 !important; padding-bottom:calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Irányítópult: tömörebb számkártyák */
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-big{ gap:10px !important; }
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-bk{ padding:14px 14px 12px !important; border-radius:20px !important; min-height:0 !important; }
+@media (max-width:899px){
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin nav.ax-nav.ax-nav{ left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; inset:auto 0 0 0 !important; width:auto !important; height:auto !important; border-radius:22px 22px 0 0 !important; background:#14110d !important; border:0 !important; border-top:1px solid rgba(255,255,255,.08) !important; box-shadow:0 -10px 30px rgba(0,0,0,.45) !important; padding:6px 6px calc(8px + env(safe-area-inset-bottom, 0px)) !important; gap:0 !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light nav.ax-nav.ax-nav{ background:#fbf8f1 !important; border-top-color:rgba(0,0,0,.08) !important; box-shadow:0 -8px 24px rgba(0,0,0,.10) !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button{ flex:0 0 74px !important; min-width:74px !important; width:74px !important; height:58px !important; min-height:58px !important; padding:4px 2px 2px !important; margin:0 !important; gap:3px !important; background:transparent !important; background-image:none !important; border:0 !important; box-shadow:none !important; color:rgba(255,255,255,.55) !important; transform:none !important; justify-content:flex-start !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light .ax-nav > button{ color:rgba(0,0,0,.5) !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-i{ width:52px !important; height:30px !important; min-height:30px !important; display:grid !important; place-items:center !important; border-radius:15px !important; transition:background .2s, transform .2s !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-t{ font-size:10.5px !important; line-height:13px !important; font-weight:600 !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:72px !important; display:block !important; -webkit-line-clamp:unset !important; opacity:1 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on{ color:#FBAC01 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin.th-light .ax-nav > button.on{ color:#b77a00 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button{ position:relative !important; isolation:isolate !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button::after{ content:"" !important; position:absolute !important; top:4px !important; left:50% !important; width:56px !important; height:32px !important; margin-left:-28px !important; border-radius:16px !important; background:linear-gradient(135deg,#ffd35c,#FBAC01) !important; box-shadow:0 4px 14px rgba(251,172,1,.35) !important; z-index:-1 !important; opacity:0 !important; transform:scale(.6) !important; transition:opacity .2s, transform .25s !important; display:block !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on::after{ opacity:1 !important; transform:none !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on .ps-i{ background:#1a1206 !important; color:#1a1206 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button .ps-t{ color:inherit !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button.on .ps-t{ font-weight:800 !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-nav > button em:not([hidden]){ position:absolute !important; top:2px !important; right:8px !important; left:auto !important; min-width:18px !important; width:auto !important; max-width:none !important; height:18px !important; z-index:2 !important; text-align:center !important; padding:0 5px !important; border-radius:9px !important; font-size:10px !important; line-height:18px !important; background:#ef4444 !important; color:#fff !important; border:2px solid #14110d !important; box-shadow:none !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-app{ padding-left:0 !important; padding-bottom:calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+/* Irányítópult: tömörebb számkártyák */
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-big{ gap:10px !important; }
+html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-bk{ padding:14px 14px 12px !important; border-radius:20px !important; min-height:0 !important; }
+}
+</style>
 </body>
 </html>
