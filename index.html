@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261216-201752";</script>
+<script>window.FP_BUILD="20261216-203540";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -80216,5 +80216,162 @@ html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-big{ gap:10px !important;
 html body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .d4-bk{ padding:14px 14px 12px !important; border-radius:20px !important; min-height:0 !important; }
 }
 </style>
+<style id="axM1Css">
+/* Admin telefonon „Munkaasztal-app” (Martin, 2026-12-16, proba/admin-app3.html 1-es): lebegő fülsáv csúszó kapszulával + Több lap, Irányítópulton óra-kártya és bolt-gyűrűk. Csak html.m-app. */
+@property --m1p{syntax:"<percentage>";inherits:false;initial-value:0%}
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin nav.ax-nav.ax-nav{display:none !important}
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-app{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important}
+#m1Tb{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;height:66px;display:flex;align-items:center;padding:0 6px;border-radius:33px;background:#1a1612;border:1px solid rgba(255,255,255,.09);box-shadow:0 14px 34px rgba(0,0,0,.6);font-family:inherit}
+html:has(#fpAdBoot:not([hidden]):not([style*="none"])) #m1Tb{opacity:0;pointer-events:none}
+#m1Tb .m1pl{position:absolute;left:6px;top:7px;height:52px;border-radius:26px;background:linear-gradient(135deg,#ffd35c,#FBAC01);box-shadow:0 6px 18px rgba(251,172,1,.4);transition:transform .4s cubic-bezier(.3,1.3,.5,1),width .4s;z-index:0}
+#m1Tb .m1pl.mv{animation:m1sq .45s cubic-bezier(.3,1.3,.5,1)}
+@keyframes m1sq{40%{scale:1.18 .82}70%{scale:.94 1.06}}
+#m1Tb button{position:relative;z-index:1;flex:1;min-width:0;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:rgba(247,242,232,.42);font-family:inherit;font-weight:700;font-size:10.5px;line-height:1.1;background:none;border:0;padding:0;transition:color .25s}
+#m1Tb button.on{color:#1a1206}
+#m1Tb button.on svg{animation:m1bump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes m1bump{35%{transform:translateY(-7px) scale(1.15)}}
+#m1Tb svg,#m1Sh svg,#m1H svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#m1Tb .m1b{position:absolute;top:2px;left:calc(50% + 5px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff5a5f;color:#fff;font-size:10.5px;font-weight:800;line-height:15px;text-align:center;border:2px solid #1a1612;animation:m1pop .5s cubic-bezier(.3,1.6,.5,1) both}
+#m1Tb .m1b[hidden]{display:none}
+@keyframes m1pop{from{transform:scale(0)}}
+#m1Sh{position:fixed;inset:0;z-index:9001;pointer-events:none;font-family:inherit}
+#m1Sh .bk{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+#m1Sh .pn{position:absolute;left:0;right:0;bottom:0;background:#1a1612;color:#f7f2e8;border-radius:28px 28px 0 0;padding:10px 18px calc(28px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .5s cubic-bezier(.3,1.22,.45,1)}
+#m1Sh.on{pointer-events:auto}#m1Sh.on .bk{opacity:1}#m1Sh.on .pn{transform:none}
+#m1Sh .hd{width:42px;height:5px;border-radius:3px;background:#3d362d;margin:0 auto 16px}
+#m1Sh h2{font-size:22px;margin:0 0 14px;color:inherit}
+#m1Sh .gr{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px}
+#m1Sh .gr button{display:flex;flex-direction:column;align-items:center;gap:7px;font-family:inherit;font-weight:600;font-size:11.5px;line-height:1.2;color:rgba(247,242,232,.65);text-align:center;background:none;border:0;padding:0;position:relative}
+#m1Sh .gr button span{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,#221c16);color:var(--c);transition:transform .15s}
+#m1Sh .gr button:active span{transform:scale(.9)}
+#m1Sh .gr button.on span{background:linear-gradient(135deg,#ffd35c,#FBAC01);color:#1a1206}
+#m1Sh .gr .m1b{position:absolute;top:-4px;right:8px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff5a5f;color:#fff;font-size:10.5px;font-weight:800;line-height:19px}
+#fcAdmin.th-light ~ #m1Tb, html.m1-light #m1Tb{background:#fffdf8;border-color:rgba(0,0,0,.08);box-shadow:0 12px 28px rgba(0,0,0,.14)}
+html.m1-light #m1Tb button{color:rgba(30,20,5,.45)}html.m1-light #m1Tb button.on{color:#1a1206}html.m1-light #m1Tb .m1b{border-color:#fffdf8}
+html.m1-light #m1Sh .pn{background:#fffdf8;color:#1d160c}html.m1-light #m1Sh .gr button{color:rgba(30,20,5,.65)}html.m1-light #m1Sh .gr button span{background:color-mix(in srgb,var(--c) 16%,#f3ece0)}
+/* Irányítópult: óra-kártya + bolt-gyűrűk */
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-pane[data-pane="dash"] .d4-big{display:none !important}
+#m1H,#m1H *{box-sizing:border-box}
+#m1H{min-width:0;max-width:100%;margin:4px 0 14px;font-family:inherit;color:#f7f2e8}
+html.m-app body #fcAdmin#fcAdmin#fcAdmin#fcAdmin#fcAdmin .ax-pane[data-pane="dash"] > #m1H{order:-20 !important;grid-column:1/-1 !important;width:auto !important}
+#m1H .m1hero{position:relative;overflow:hidden;padding:18px;border-radius:28px;background:linear-gradient(160deg,#2a1f0b,#15110c 70%);border:1px solid rgba(251,172,1,.22);animation:m1fly .6s cubic-bezier(.2,.85,.25,1) both}
+#m1H .m1hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);transform:translateX(-110%);animation:m1shn 5s 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes m1shn{0%{transform:translateX(-110%)}35%,100%{transform:translateX(110%)}}
+@keyframes m1fly{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#m1H .m1tm{font-size:46px;font-weight:900;letter-spacing:-.03em;line-height:1;display:flex;align-items:baseline}
+#m1H .m1tm span{display:inline-block;animation:m1dg .6s cubic-bezier(.3,1.4,.5,1) both}
+#m1H .m1tm span:nth-child(2){animation-delay:.08s}#m1H .m1tm span:nth-child(4){animation-delay:.16s}#m1H .m1tm span:nth-child(5){animation-delay:.24s}
+@keyframes m1dg{from{transform:translateY(-26px);opacity:0}}
+#m1H .m1tm i{font-style:normal;color:#FBAC01;animation:m1bl 1s steps(1) infinite}
+@keyframes m1bl{50%{opacity:0}}
+#m1H .m1hi{font-size:13px;font-weight:800;letter-spacing:.06em;color:#FBAC01;text-transform:uppercase;margin-bottom:6px}
+#m1H .m1sub{color:rgba(247,242,232,.62);font-size:13px;margin-top:4px}
+#m1H .m1nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#m1H .m1nums button{background:rgba(0,0,0,.28);border:0;border-radius:16px;padding:10px 12px;text-align:left;color:inherit;font:inherit;transition:transform .15s}
+#m1H .m1nums button:active{transform:scale(.95)}
+#m1H .m1nums b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+#m1H .m1nums small{font-size:11.5px;color:rgba(247,242,232,.6);font-weight:600}
+#m1H .m1nums .m1bad b{color:#ff7a7f}
+#m1H .m1bar{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}
+#m1H .m1bar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#ffd35c,#FBAC01);border-radius:3px;transform-origin:left;animation:m1grw 1.2s .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes m1grw{from{transform:scaleX(0)}}
+#m1H .m1sec{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 10px;font-size:14px;font-weight:800}
+#m1H .m1sec button{background:none;border:0;color:#FBAC01;font-family:inherit;font-weight:700;font-size:13px;padding:0}
+#m1H .m1rings{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:none;margin:0 -2px}
+#m1H .m1rings::-webkit-scrollbar{display:none}
+#m1H .m1rings button{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:rgba(247,242,232,.65);font-family:inherit;font-weight:700;font-size:11px;line-height:1.2;animation:m1pop .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(.25s + var(--i)*.06s)}
+#m1H .m1rings button > em{font-style:normal;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#m1H .m1rg{position:relative;width:62px;height:62px;border-radius:50%;padding:3px;background:conic-gradient(var(--c) var(--m1p),#2b241c 0);animation:m1rg 1.2s .5s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes m1rg{to{--m1p:var(--p)}}
+#m1H .m1rg .m1av{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#14110d;border:3px solid #0f0c09}
+#m1H .m1rg.m1bad::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff5a5f;animation:m1pls 1.8s ease-out infinite}
+@keyframes m1pls{from{transform:scale(.85);opacity:.9}to{transform:scale(1.3);opacity:0}}
+html.m1-light #m1H{color:#1d160c}
+html body #m1H .m1hero.m1hero.ui-fa{background-color:transparent !important;background-image:linear-gradient(160deg,#2a1f0b,#15110c 70%) !important}
+html.m1-light body #m1H .m1hero.m1hero{background-color:transparent !important;background-image:linear-gradient(160deg,#fff3d1,#fffaf0 70%) !important;border-color:rgba(251,172,1,.4)}
+html.m1-light #m1H .m1nums button{background:rgba(0,0,0,.05)}html.m1-light #m1H .m1nums small,html.m1-light #m1H .m1sub,html.m1-light #m1H .m1rings button{color:rgba(30,20,5,.6)}
+html.m1-light #m1H .m1hi{color:#b77a00}html.m1-light #m1H .m1bar{background:rgba(0,0,0,.08)}html.m1-light #m1H .m1rg{background:conic-gradient(var(--c) var(--m1p),#e8e0d2 0)}html.m1-light #m1H .m1rg .m1av{border-color:#fbf7ef}
+.m1rip{position:fixed;z-index:9002;width:20px;height:20px;margin:-10px;border-radius:50%;background:rgba(251,172,1,.35);pointer-events:none;animation:m1rip .55s ease-out forwards}
+@keyframes m1rip{from{transform:scale(0);opacity:1}to{transform:scale(12);opacity:0}}
+html.fp-lite #m1H .m1hero::after,html.fp-lite #m1H .m1rg.m1bad::after{animation:none;display:none}
+@media (prefers-reduced-motion:reduce){#m1Tb *,#m1H,#m1H *{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+<script id="axM1Js">
+/* Admin telefonon „Munkaasztal-app” (Martin, 2026-12-16) — csak html.m-app */
+(function(){
+  var D=document, H=D.documentElement;
+  var IC={dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',shops:'<path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/>',sched:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',inbox:'<path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/>',tix:'<rect x="7" y="7" width="10" height="13" rx="5"/><path d="M12 7V4M4 13h3M17 13h3M5 7l3 2M19 7l-3 2M5 19l3-2M19 19l-3-2"/>',more:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',kedv:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',acc:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',ann:'<path d="M3 10v4h4l6 5V5L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',docs:'<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',train:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',set:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/>'};
+  var COL={sched:"#FBAC01",kedv:"#b388ff",acc:"#5aa2ff",ann:"#ff9f43",docs:"#3ecf8e",train:"#4dd0e1",set:"#c9c0b0",data:"#c9c0b0"};
+  var MAIN=[["dash","Áttekintés"],["shops","Boltok"],["inbox","Üzenetek"],["tix","Jegyek"],["more","Több"]];
+  var svg=function(k){ return '<svg viewBox="0 0 24 24">'+(IC[k]||IC.more)+'</svg>'; };
+  var on=function(){ if(!H.classList.contains("m-app")) return false; var A=D.getElementById("fcAdmin"); if(!A||!A.querySelector(".ax-nav")||A.hidden||!A.getClientRects().length) return false; var cs=getComputedStyle(A); return cs.display!=="none" && cs.visibility!=="hidden"; };
+  var navBtn=function(k){ return D.querySelector('#fcAdmin .ax-nav > button[data-nav="'+k+'"]'); };
+  var cur=function(){ var b=D.querySelector("#fcAdmin .ax-nav > button.on"); return b?b.dataset.nav:"dash"; };
+  var cnt=function(k){ var b=navBtn(k), e=b&&b.querySelector("em"); return e&&!e.hidden&&e.textContent.trim()?e.textContent.trim():""; };
+  function go(k){ var b=navBtn(k); if(b) b.click(); shut(); setTimeout(sync,30); }
+  function shut(){ var s=D.getElementById("m1Sh"); if(s) s.classList.remove("on"); }
+  function ensure(){
+    if(!on()){ ["m1Tb","m1Sh"].forEach(function(id){ var e=D.getElementById(id); if(e) e.remove(); }); return; }
+    if(!D.getElementById("m1Tb")){
+      var t=D.createElement("nav"); t.id="m1Tb"; t.innerHTML='<span class="m1pl"></span>'+MAIN.map(function(x){ return '<button type="button" data-m1="'+x[0]+'">'+svg(x[0])+x[1]+'<span class="m1b" hidden></span></button>'; }).join("");
+      D.body.appendChild(t);
+      t.addEventListener("click",function(e){ var b=e.target.closest("[data-m1]"); if(!b) return; var k=b.dataset.m1; if(k==="more"){ openMore(); return; } var p=t.querySelector(".m1pl"); p.classList.remove("mv"); void p.offsetWidth; p.classList.add("mv"); go(k); });
+      var s=D.createElement("div"); s.id="m1Sh"; s.innerHTML='<div class="bk"></div><div class="pn"><div class="hd"></div><h2>Továbbiak</h2><div class="gr"></div></div>'; D.body.appendChild(s);
+      s.addEventListener("click",function(e){ var b=e.target.closest("[data-m1g]"); if(b){ go(b.dataset.m1g); return; } if(e.target.classList.contains("bk")) shut(); });
+      var y0=null; s.addEventListener("touchstart",function(e){ y0=e.touches[0].clientY; },{passive:true});
+      s.addEventListener("touchmove",function(e){ if(y0===null) return; var d=e.touches[0].clientY-y0, p=s.querySelector(".pn"); if(d>0){ p.style.transition="none"; p.style.transform="translateY("+d+"px)"; } },{passive:true});
+      s.addEventListener("touchend",function(e){ if(y0===null) return; var d=e.changedTouches[0].clientY-y0, p=s.querySelector(".pn"); p.style.transition=""; p.style.transform=""; if(d>100) shut(); y0=null; },{passive:true});
+    }
+    sync();
+  }
+  function openMore(){
+    var g=D.querySelector("#m1Sh .gr"), c=cur();
+    g.innerHTML=[].slice.call(D.querySelectorAll("#fcAdmin .ax-nav > button[data-nav]")).filter(function(b){ return !/^(dash|shops|inbox|tix)$/.test(b.dataset.nav) && b.offsetParent!==null || (!/^(dash|shops|inbox|tix)$/.test(b.dataset.nav) && getComputedStyle(b).display!=="none"); }).map(function(b){ var k=b.dataset.nav, n=(b.querySelector(".ps-t")||b).textContent.trim(), x=cnt(k);
+      return '<button type="button" data-m1g="'+k+'" class="'+(k===c?"on":"")+'" style="--c:'+(COL[k]||"#FBAC01")+'"><span>'+svg(k)+'</span>'+n+(x?'<i class="m1b">'+x+'</i>':'')+'</button>'; }).join("");
+    D.getElementById("m1Sh").classList.add("on");
+  }
+  function sync(){
+    var t=D.getElementById("m1Tb"); if(!t) return;
+    H.classList.toggle("m1-light", !!D.querySelector("#fcAdmin.th-light"));
+    var c=cur(), inMain=/^(dash|shops|inbox|tix)$/.test(c)?c:"more", act=null;
+    [].forEach.call(t.querySelectorAll("[data-m1]"),function(b){ var k=b.dataset.m1, o=k===inMain; b.classList.toggle("on",o); if(o) act=b;
+      var bd=b.querySelector(".m1b"), x=k==="more"?"":cnt(k); if(bd.textContent!==x) bd.textContent=x; bd.hidden=!x; });
+    var p=t.querySelector(".m1pl"); if(act){ var w=act.offsetWidth+"px", tr="translateX("+(act.offsetLeft-6)+"px)"; if(p.style.width!==w) p.style.width=w; if(p.style.transform!==tr) p.style.transform=tr; }
+  }
+  /* Irányítópult: óra-kártya */
+  var sig="";
+  function num(el){ var b=el&&el.querySelector("b"); return b?b.textContent.trim():"0"; }
+  function hero(){
+    var pn=D.querySelector('#fcAdmin .ax-pane[data-pane="dash"]'); if(!on()||!pn){ return; }
+    var big=pn.querySelector(".d4-big"); if(!big) return;
+    var bk=big.querySelectorAll(".d4-bk"), act=num(bk[0]), cs=num(bk[1]), tx=num(bk[3]);
+    var rows=[].slice.call(pn.querySelectorAll(".d4-today .d4-row")), bad=0;
+    var R=rows.map(function(r,i){ var av=r.querySelector(".av"), nm=(r.querySelector(".nm b")||{}).textContent||"", none=/Nincs beosztva/i.test(r.textContent), inn=!!r.querySelector(".who .in");
+      if(none) bad++; return {m:av?av.textContent.trim():"?", bg:av?av.style.background:"#3ecf8e", n:nm.replace(/\s*(Pláza|Plaza|Center|Centrum)\b.*$/i,"").trim()||nm, c:none?"#ff5a5f":inn?"#3ecf8e":"#ff9f43", p:none?"18%":inn?"100%":"60%", bad:none}; });
+    var s=[act,cs,tx,JSON.stringify(R),D.querySelector("#fcAdmin.th-light")?1:0].join("|");
+    var box=D.getElementById("m1H");
+    if(box && box.parentElement===big.parentElement && s===sig){ clock(box); return; }
+    sig=s; if(box) box.remove();
+    box=D.createElement("section"); box.id="m1H";
+    var h=new Date().getHours(), gr=h<10?"Jó reggelt, Admin!":h<18?"Szép napot, Admin!":"Jó estét, Admin!";
+    var w=rows.length?Math.round((rows.length-bad)/rows.length*100):0;
+    box.innerHTML='<div class="m1hero"><div class="m1hi">'+gr+'</div><div class="m1tm"></div><div class="m1sub">'+rows.length+' bolt nyitva'+(bad?' · '+bad+' figyelmet kér':' · minden rendben')+'</div>'+
+      '<div class="m1nums"><button type="button" data-g="shops"><b data-n="'+act+'">0</b><small>aktív bolt</small></button><button type="button" data-g="shops"><b data-n="'+cs+'">0</b><small>csomag vár</small></button><button type="button" data-g="tix" class="'+(+tx?"m1bad":"")+'"><b data-n="'+tx+'">0</b><small>nyitott jegy</small></button></div>'+
+      '<div class="m1bar" style="--w:'+w+'%"><i></i></div></div>'+
+      (R.length?'<div class="m1sec">Boltok most <button type="button" data-g="sched">Részletek</button></div><div class="m1rings">'+R.map(function(r,i){ return '<button type="button" data-g="shops" style="--i:'+i+'"><span class="m1rg'+(r.bad?' m1bad':'')+'" style="--c:'+r.c+';--p:'+r.p+'"><span class="m1av" style="background:'+r.bg+'">'+r.m+'</span></span><em>'+r.n+'</em></button>'; }).join("")+'</div>':'');
+    big.parentElement.insertBefore(box,big);
+    clock(box,true);
+    [].forEach.call(box.querySelectorAll("[data-n]"),function(e,i){ var n=+e.dataset.n||0, t0=performance.now()+300+i*80; (function f(t){ var k=Math.max(0,Math.min(1,(t-t0)/900)); e.textContent=Math.round(n*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(f); else e.textContent=e.dataset.n; })(t0); });
+    box.addEventListener("click",function(e){ var b=e.target.closest("[data-g]"); if(b) go(b.dataset.g); });
+  }
+  function clock(box,force){ var tm=box.querySelector(".m1tm"); if(!tm) return; var d=new Date(), k=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0"); if(!force&&tm.dataset.k===k) return; tm.dataset.k=k;
+    var p=k.split(":"); tm.innerHTML=p[0].split("").map(function(c){return "<span>"+c+"</span>";}).join("")+"<i>:</i>"+p[1].split("").map(function(c){return "<span>"+c+"</span>";}).join(""); }
+  D.addEventListener("pointerdown",function(e){ if(!H.classList.contains("m-app")) return; var b=e.target.closest("#m1Tb button,#m1H button,#m1Sh .gr button"); if(!b) return; var s=D.createElement("span"); s.className="m1rip"; s.style.left=e.clientX+"px"; s.style.top=e.clientY+"px"; D.body.appendChild(s); setTimeout(function(){ s.remove(); },600); },true);
+  var pend=0; function tick(){ pend=0; try{ ensure(); hero(); }catch(e){} }
+  new MutationObserver(function(){ if(!pend){ pend=1; requestAnimationFrame(tick); } }).observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  setInterval(tick,5000); addEventListener("resize",function(){ setTimeout(sync,50); });
+  D.addEventListener("keydown",function(e){ if(e.key==="Escape") shut(); });
+})();
+</script>
 </body>
 </html>
