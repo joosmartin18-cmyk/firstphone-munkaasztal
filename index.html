@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261216-203540";</script>
+<script>window.FP_BUILD="20261217-092627";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -78060,11 +78060,14 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
     var h = Math.max(300, Math.round(innerHeight - top - lh - 22));
     var cur = parseInt(g.style.getPropertyValue("--calH"), 10) || 0;
     if(cur && g.classList.contains("fp-fit") && g.offsetHeight <= cur + 4){ var over = document.documentElement.scrollHeight - innerHeight; if(over > 0) h = Math.max(300, Math.min(h, cur - over)); else if(Math.abs(h - cur) < 60 && over > -40) h = cur; }
+    /* a naptár a tartalma miatt nem tud a kért magasságra zsugorodni → ne nőjön vissza (különben két érték közt ugrált: villogás) */
+    else if(cur && !fitRz && g.classList.contains("fp-fit") && g.offsetHeight > cur + 4) h = Math.min(h, cur);
+    fitRz = 0;
     try{ var nRows = Math.max(4, Math.round(g.children.length / 7)); if(g.style.getPropertyValue("--calRows") !== String(nRows)) g.style.setProperty("--calRows", String(nRows)); }catch(e){}
     var v = h + "px"; if(g.style.getPropertyValue("--calH") !== v){ g.style.setProperty("--calH", v); var s = document.getElementById("uiSide"); if(s) s.style.setProperty("--calH", v); }
     if(!g.classList.contains("fp-fit")) g.classList.add("fp-fit");
   }
-  addEventListener("resize", function(){ requestAnimationFrame(fit); });
+  var fitRz = 1; addEventListener("resize", function(){ fitRz = 1; requestAnimationFrame(fit); });
   setInterval(fit, 1200); setTimeout(fit, 300); setTimeout(fit, 700);
   window.fpCompactFit = fit;
   /* napszámláló keret: arány = ledolgozott nap / cél, szín = a dolgozó színe (a monogram háttere) */
