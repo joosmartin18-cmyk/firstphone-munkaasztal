@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261217-120424";</script>
+<script>window.FP_BUILD="20261217-154052";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -67989,8 +67989,9 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     const progUpd = ()=>{ const pb = $("ttProgBar"), nw = $("ttNow"); if(!pb || activePage !== "tudastar") return;
       const r = body.getBoundingClientRect(), h = body.offsetHeight - window.innerHeight * .6; const p = h > 0 ? Math.max(0, Math.min(1, -r.top / h + .02)) : 0; pb.style.width = Math.round(p * 100) + "%";
       let cur = null; body.querySelectorAll(".tt-sec").forEach(sec=>{ if(sec.getBoundingClientRect().top < 190) cur = sec; });
-      const ht = cur && cur.querySelector("h2,h3"); nw.textContent = ht ? "📍 " + ht.textContent.trim().slice(0, 60) : ""; };
-    window.addEventListener("scroll", ()=>{ if(sT) return; sT = requestAnimationFrame(()=>{ sT = null; topB.classList.toggle("show", window.scrollY > 700); progUpd(); }); }, { passive:true });
+      const ht = cur && cur.querySelector("h2,h3"), tx = ht ? "📍 " + ht.textContent.trim().slice(0, 60) : ""; if(nw.textContent !== tx) nw.textContent = tx; };
+    /* csak a Tudástáron (máshol — pl. Speckó — minden görgetési képkockán újraméretezte az oldalt, 2026-12-17) */
+    window.addEventListener("scroll", ()=>{ if(sT || activePage !== "tudastar") return; sT = requestAnimationFrame(()=>{ sT = null; topB.classList.toggle("show", window.scrollY > 700); progUpd(); }); }, { passive:true });
     topB.onclick = ()=> window.scrollTo({ top:0, behavior:"smooth" });
     window.addEventListener("resize", ()=>{ placeSeg(); setTop(); });
     window.ttShow = ()=>{ ttOne(); requestAnimationFrame(()=>{ placeSeg(); setTop(); }); };
@@ -68186,7 +68187,8 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
   document.addEventListener("click", e=>{ const g = e.target.closest && e.target.closest("[data-ma-go]"); if(!g || !document.getElementById("maPage").contains(g)) return; setPage(g.dataset.maGo, true); });
   setInterval(()=>{ try{ if(activePage === "ma" && !document.hidden) maRender(true); }catch(e){} }, 30000);
   /* élő óra */
-  setInterval(()=>{ const c = document.getElementById("maClock"); if(!c || document.hidden) return; const d = new Date(); c.innerHTML = `${pad2(d.getHours())}<i>:</i>${pad2(d.getMinutes())}`; }, 1000);
+  /* csak a Kezdőlapon és csak ha változott a perc — a másodpercenkénti újraírás az egész oldal stílusát újraszámoltatta (Speckó akadozás, 2026-12-17) */
+  setInterval(()=>{ if(activePage !== "ma" || document.hidden) return; const c = document.getElementById("maClock"); if(!c) return; const d = new Date(), v = `${pad2(d.getHours())}<i>:</i>${pad2(d.getMinutes())}`; if(c.__v !== v){ c.__v = v; c.innerHTML = v; } }, 1000);
   window.fpMaRender = maRender;
   /* óra-kártya: váltakozó kis üzenetek (kattintásra a következő) */
   function maMsgNext(){ const box = document.getElementById("maMsg"), M = window.__maM || []; if(!box || M.length < 2) return; window.__maI = ((window.__maI || 0) + 1) % M.length;
