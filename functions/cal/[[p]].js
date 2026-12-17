@@ -1,3 +1,4 @@
+import { readImg, split as ocrSplit, docCls } from "../api/ocr.js";
 /* FirstPhone Munkaasztal — 📅 beosztás a dolgozók saját naptárában + 🔔 értesítés (Cloudflare Pages Function, ingyenes)
    A Munkaasztal (Beosztás → 📅 Naptárba) dolgozónként elkészíti a műszakok naptárfájlját (.ics) és a bolt saját
    Firestore helyére menti: boltok/{bolt}/cal/{dolgozó} = { t: titkos kulcs, ics, ev, name, … }.
@@ -792,6 +793,16 @@ html.ui-uj.sh-n body .pg.sh4[data-pg="n"],html.ui-uj.sh-c body .pg.sh4[data-pg="
 .f4i svg{width:26px;height:26px;}
 .f4b b{font-size:15px;} .f4b small{font-size:11.5px;opacity:.7;}
 .f4nm{width:100%;box-sizing:border-box;margin:0 0 10px;}
+/* 📄 dokumentum szkennelés (Martin, 2026-12-17) */
+.f4w{flex-direction:row;align-items:center;gap:14px;text-align:left;padding:16px 16px;margin:12px 0 0;border-color:rgba(251,172,1,.55);background:linear-gradient(135deg,rgba(251,172,1,.26),rgba(251,172,1,.06));}
+.f4w .f4i{width:58px;height:58px;border-radius:18px;margin:0;flex:none;position:relative;overflow:hidden;}
+.f4w .f4i::after{content:"";position:absolute;left:8px;right:8px;height:2px;top:12px;background:#1a1000;border-radius:2px;opacity:.55;animation:f4sc 2.4s ease-in-out infinite;}
+@keyframes f4sc{0%,100%{transform:translateY(0)}50%{transform:translateY(32px)}}
+.f4w b{font-size:17px;} .f4w small{display:block;font-size:12px;opacity:.8;margin-top:3px;line-height:1.35;}
+.f4w .f4tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;} .f4w .f4tg i{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.28);color:#f0c766;}
+.f4r .f4c{display:inline-block;margin-top:4px;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#FBAC01;color:#1a1000;}
+.f4r.run small{color:#f0c766;opacity:1;}
+@media (prefers-reduced-motion:reduce){ .f4w .f4i::after{animation:none;} }
 .f4fx{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(251,172,1,.08);border:1px solid rgba(251,172,1,.25);cursor:pointer;}
 .f4fx input{width:20px;height:20px;accent-color:#FBAC01;flex:none;} .f4fx b{display:block;font-size:14px;} .f4fx small{display:block;font-size:11.5px;opacity:.75;}
 #f4l{display:flex;flex-direction:column;gap:8px;}
@@ -836,7 +847,8 @@ ${dutyHtml}${hero}${h4}${w4}
 <a class="b c4g" href="${esc(g)}"><i>🗓️</i><span>Google Naptár<small>Android, Gmail — „Hozzáadás” gomb</small></span></a>
 <a class="b c4o" id="oa" href="calshow:" hidden><i>📆</i><span>Naptár app megnyitása<small>ha már feliratkoztál</small></span></a>
 <a class="b c4d" href="${esc(o.ics)}"><i>⬇️</i><span>Csak letöltés (.ics)<small>egyszeri, nem frissül magától</small></span></a></div></section>
-<section class="pg sh4" data-pg="f"><div class="hd4"></div><div class="card"><h2>📷 Fotó a boltnak</h2><div class="nt">Amit itt lefotózol vagy kiválasztasz, az a bolt Munkaasztalában a <b>Fotók és dokumentumok</b> közé kerül — máshol nem jelenik meg.</div>
+<section class="pg sh4" data-pg="f"><div class="hd4"></div><div class="card"><h2>📷 Fotó és szkennelés a boltnak</h2><div class="nt">Amit itt lefotózol vagy szkennelsz, az a bolt Munkaasztalában a <b>Fotók és dokumentumok</b> közé kerül — máshol nem jelenik meg. Szkenneléskor a program megkeresi a lapot, kiegyenesíti, és <b>azonnal felismeri, milyen papír</b>.</div>
+<label class="f4b f4w"><input type="file" accept="image/*" capture="environment" id="f4doc"><span class="f4i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></span><span><b>Dokumentum szkennelése</b><small>lap kiegyenesítése, olvashatóvá tétele — több oldal is</small><span class="f4tg"><i>Átvételi</i><i>Számla</i><i>Zárás</i><i>Sztornó</i><i>Leltár</i></span></span></label>
 <div class="f4g"><label class="f4b"><input type="file" accept="image/*" capture="environment" id="f4cam"><span class="f4i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.6"/></svg></span><b>Fotó készítése</b><small>a telefon kamerájával</small></label>
 <label class="f4b"><input type="file" accept="image/*,application/pdf" multiple id="f4pick"><span class="f4i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 16l-5-5-9 9"/></svg></span><b>Választás</b><small>galéria vagy PDF</small></label></div>
 <input class="rq-in f4nm" id="f4nm" maxlength="80" placeholder="Megnevezés (nem kötelező) — pl. szállítólevél"><label class="f4fx"><input type="checkbox" id="f4fx" checked><span><b>✨ Feljavítás</b><small>világosabb, élesebb, jobban olvasható kép</small></span></label><div id="f4l"></div></div></section>
@@ -1045,11 +1057,12 @@ ${dutyHtml}${hero}${h4}${w4}
 })();
 </script><script>
 (function(){
-  var D=document, cam=D.getElementById('f4cam'), pk=D.getElementById('f4pick'), box=D.getElementById('f4l'), nm=D.getElementById('f4nm'), fx=D.getElementById('f4fx'); if(!cam||!box) return;
+  var D=document, dcm=D.getElementById('f4doc'), cam=D.getElementById('f4cam'), pk=D.getElementById('f4pick'), box=D.getElementById('f4l'), nm=D.getElementById('f4nm'), fx=D.getElementById('f4fx'); if(!cam||!box) return;
   try{ if(localStorage.getItem('fp_f4fx')==='0') fx.checked=false; fx.onchange=function(){ try{ localStorage.setItem('fp_f4fx', fx.checked?'1':'0'); }catch(e){} }; }catch(e){}
   var BASE=${JSON.stringify(o.base)}, list=[];
   function es(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||'')+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):'Küldés…')+'</small>'+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
+  var CLN={'ÁTVÉTELI_ELISMERVÉNY':'Átvételi elismervény','SZÁMLA':'Számla','ZÁRÁS':'Zárás','TÉVES_BEVITEL':'Téves bevitel','SZTORNÓ':'Sztornó','PÉNZ_KI':'Pénz ki','PÉNZ_BE':'Pénz be','LELTÁR':'Leltár'};
+  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||(x.p>=60?'run':''))+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):x.p>=60?'🔎 Küldés és felismerés…':'Küldés…')+'</small>'+(x.cls?'<span class="f4c">🏷️ Felismertem: '+es(CLN[x.cls]||x.cls)+'</span>':'')+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
   function cvOf(src,max){ var w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h)), c=D.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); var g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c; }
   /* ✨ feljavítás (Martin, 2026-12-14: „jó látható legyenek a képek”): szintek kifeszítése (a sötét/fakó kép kivilágosodik), enyhe világosítás, élesítés */
   function fix(c){ try{ var w=c.width, h=c.height, g=c.getContext('2d'), id=g.getImageData(0,0,w,h), p=id.data, N=w*h, hs=new Uint32Array(256), hr=new Uint32Array(256), hg=new Uint32Array(256), hb=new Uint32Array(256), i, j;
@@ -1064,6 +1077,7 @@ ${dutyHtml}${hero}${h4}${w4}
       var B=new Uint8Array(N), x, y; for(y=1;y<h-1;y++){ var r=y*w; for(x=1;x<w-1;x++){ var q=r+x; B[q]=(Y[q-w-1]+Y[q-w]+Y[q-w+1]+Y[q-1]+Y[q]+Y[q+1]+Y[q+w-1]+Y[q+w]+Y[q+w+1])/9; } }
       for(y=1;y<h-1;y++){ for(x=1;x<w-1;x++){ var q2=y*w+x, d=(Y[q2]-B[q2])*.8; if(d>-3&&d<3) continue; var k2=q2*4; p[k2]=Math.max(0,Math.min(255,p[k2]+d)); p[k2+1]=Math.max(0,Math.min(255,p[k2+1]+d)); p[k2+2]=Math.max(0,Math.min(255,p[k2+2]+d)); } }
       g.putImageData(id,0,0); }catch(e){} return c; }
+  function ocrOf(c){ var k=Math.min(1,1600/Math.max(c.width,c.height)), t=D.createElement('canvas'); t.width=Math.max(1,Math.round(c.width*k)); t.height=Math.max(1,Math.round(c.height*k)); var g=t.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,t.width,t.height); g.imageSmoothingQuality='high'; g.drawImage(c,0,0,t.width,t.height); var u=t.toDataURL('image/jpeg',.85); t.width=t.height=0; return u.split(',')[1]; }
   function jpeg(c,q){ return { url:c.toDataURL('image/jpeg',q), w:c.width, h:c.height }; }
   function thumb(c){ var k=Math.min(1,640/Math.max(c.width,c.height)), t=D.createElement('canvas'); t.width=Math.max(1,Math.round(c.width*k)); t.height=Math.max(1,Math.round(c.height*k)); var g=t.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(c,0,0,t.width,t.height); var u=t.toDataURL('image/jpeg',.8); if(u.length>250000) u=t.toDataURL('image/jpeg',.6); return u; }
   function loadImg(f){ return new Promise(function(ok,no){ var u=URL.createObjectURL(f), im=new Image(); im.onload=function(){ ok({im:im,u:u}); }; im.onerror=function(){ URL.revokeObjectURL(u); no(new Error('Ezt a képet nem tudom megnyitni.')); }; im.src=u; }); }
@@ -1072,14 +1086,32 @@ ${dutyHtml}${hero}${h4}${w4}
     var isPdf=/pdf/i.test(f.type)||/[.]pdf$/i.test(f.name||''), x={ n:(nm.value.trim()||(isPdf?(f.name||'PDF'):'Fotó')), p:10 };
     list.unshift(x); draw();
     var job = isPdf ? (f.size>8*1024*1024 ? Promise.reject(new Error('Túl nagy PDF (legfeljebb 8 MB).')) : b64(f).then(function(d){ return { kind:'pdf', d:d, th:'', w:0, h:0 }; }))
-      : loadImg(f).then(function(r){ var c=cvOf(r.im,2600); URL.revokeObjectURL(r.u); if(fx&&fx.checked) fix(c); var big=jpeg(c,.88), sm={ url:thumb(c) }; if(big.url.length>11000000) big=jpeg(c,.7); c.width=c.height=0; x.th=sm.url; x.p=35; draw(); return { kind:'img', d:big.url.split(',')[1], th:sm.url, w:big.w, h:big.h }; });
+      : loadImg(f).then(function(r){ var c=cvOf(r.im,2600); URL.revokeObjectURL(r.u); if(fx&&fx.checked) fix(c); var big=jpeg(c,.88), sm={ url:thumb(c) }, oc=ocrOf(c); if(big.url.length>11000000) big=jpeg(c,.7); c.width=c.height=0; x.th=sm.url; x.p=35; draw(); return { kind:'img', d:big.url.split(',')[1], th:sm.url, w:big.w, h:big.h, ocr:[oc] }; });
+    return send(x, job);
+  }
+  function send(x, job){
     return job.then(function(b){ b.name=nm.value.trim(); x.p=60; draw();
       return fetch(BASE+'/photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'A szerver nem válaszolt.'}; }); }); })
-      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
+      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; x.cls=j.cls||''; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
       .catch(function(e){ x.st='err'; x.err=(e&&e.message)||''; draw(); });
   }
   function go(inp){ var fs=Array.prototype.slice.call(inp.files||[]); inp.value=''; if(!fs.length) return; var p=Promise.resolve(); fs.forEach(function(f){ p=p.then(function(){ return one(f); }); }); p.then(function(){ nm.value=''; }); }
   cam.onchange=function(){ go(cam); }; pk.onchange=function(){ go(pk); };
+  /* 📄 szkennelés: lap keresése, sarkok, kiegyenesítés (/cal-scan.js) → 1 oldal = kép, több = PDF; a szerver azonnal felismeri a fajtáját */
+  var scP=null; function scLoad(){ if(window.fpCalScan) return Promise.resolve(); if(scP) return scP; scP=new Promise(function(ok,no){ var s=D.createElement('script'); s.src='/cal-scan.js?v=1'; s.onload=function(){ ok(); }; s.onerror=function(){ scP=null; no(new Error('A szkenner nem töltődött be — van net?')); }; D.head.appendChild(s); }); return scP; }
+  try{ setTimeout(function(){ scLoad().catch(function(){}); }, 2500); }catch(e){}
+  function blobOf(c,q){ return new Promise(function(ok){ c.toBlob(function(b){ ok(b); },'image/jpeg',q); }); }
+  function scan(f){
+    return scLoad().then(function(){ return window.fpCalScan(f); }).then(function(r){ if(!r||!r.pages||!r.pages.length) return;
+      var P=r.pages, x={ n:nm.value.trim()||(P.length>1?'Dokumentum ('+P.length+' oldal)':'Dokumentum'), p:20, th:thumb(P[0]) }; list.unshift(x); draw();
+      var oc=P.slice(0,4).map(ocrOf), job;
+      if(P.length===1){ var big=jpeg(P[0],.88); if(big.url.length>11000000) big=jpeg(P[0],.72); job=Promise.resolve({ kind:'img', d:big.url.split(',')[1], th:x.th, w:big.w, h:big.h, ocr:oc }); }
+      else job=Promise.all(P.map(function(c){ return blobOf(c,.85).then(function(b){ return b.arrayBuffer().then(function(a){ return { u8:new Uint8Array(a), w:c.width, h:c.height }; }); }); }))
+        .then(function(pg){ var pdf=window.fpCalScanPdf(pg); if(pdf.size>8*1024*1024) throw new Error('Túl nagy (legfeljebb 8 MB) — kevesebb oldallal próbáld.'); return b64(pdf).then(function(d){ return { kind:'pdf', d:d, th:x.th, w:0, h:0, ocr:oc }; }); });
+      return send(x, job).then(function(){ P.forEach(function(c){ c.width=c.height=0; }); nm.value=''; });
+    }).catch(function(e){ alert((e&&e.message)||'Nem sikerült a szkennelés.'); });
+  }
+  if(dcm) dcm.onchange=function(){ var f=dcm.files&&dcm.files[0]; dcm.value=''; if(f) scan(f); };
 })();
 </script>
 </body></html>`;
@@ -1164,8 +1196,27 @@ export async function onRequest(context) {
       const dd = `${bt.getFullYear()}.${pad(bt.getMonth() + 1)}.${pad(bt.getDate())}.`;
       const nm = nm0 ? (nm0.includes(dd) ? nm0 : nm0.replace(/\s+/g, "_") + "_" + dd) : (kind === "pdf" ? "PDF_" : "FOTÓ_") + dd;
       for (let i = 0; i < n; i++) await fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) });
-      await fsPatch(sa, sp, { name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: Math.max(0, Math.round(+b.w || 0)), h: Math.max(0, Math.round(+b.h || 0)), th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: Date.now() });
-      return json({ ok: true, id, name: nm });
+      /* 🏷️ azonnali felismerés (Martin, 2026-12-17): az app kis képeket is küld (ocr, oldalanként ≤4) → Workers AI kiolvassa → docCls → név + fajta.
+         Amíg fut, ai:"run" (a bolti gép ne olvassa ki még egyszer); ha nem sikerül, ai:"" → a Munkaasztal később megpróbálja. */
+      const OC = (Array.isArray(b.ocr) ? b.ocr : []).slice(0, 4).map(x => String(x || "")).filter(x => x.length > 200 && x.length < 2.6e6 && /^[A-Za-z0-9+/=]+$/.test(x));
+      const at0 = Date.now(), doAi = !!(env.AI && env.AI.run && OC.length);
+      await fsPatch(sa, sp, Object.assign({ name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: Math.max(0, Math.round(+b.w || 0)), h: Math.max(0, Math.round(+b.h || 0)), th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: at0 }, doAi ? { ai: "run", aiRunAt: at0 } : {}));
+      if (!doAi) return json({ ok: true, id, name: nm });
+      try {
+        const out = []; let title = "";
+        for (let i = 0; i < OC.length; i++) { const r = ocrSplit((await readImg(env.AI, "data:image/jpeg;base64," + OC[i])).raw); if (!title && r.title) title = r.title; out.push(OC.length > 1 ? `— ${i + 1}. oldal —\n${r.text || ""}` : (r.text || "")); }
+        const txt = out.join("\n\n").trim().slice(0, 60000), C = docCls(txt, at0);
+        const patch = { ai: "ok", txt, aiT: title.slice(0, 80), aiAt: Date.now() };
+        let nm2 = nm;
+        if (C) { patch.cls = C.cls; patch.lt = C.lt ? 1 : 0; if (!nm0) nm2 = C.name.slice(0, 90); }
+        else if (!nm0 && title) nm2 = (title.slice(0, 60) + "_" + dd).replace(/\s+/g, "_");
+        if (nm2 !== nm) patch.name = nm2;
+        await fsPatch(sa, sp, patch);
+        return json({ ok: true, id, name: nm2, cls: C ? C.cls : "", title });
+      } catch (e) {
+        await fsPatch(sa, sp, { ai: "" }).catch(() => {});
+        return json({ ok: true, id, name: nm, cls: "" });
+      }
     }
     if (act === "req") {
       const b = await request.json().catch(() => ({}));

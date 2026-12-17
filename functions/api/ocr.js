@@ -90,3 +90,46 @@ export async function onRequest({ request, env }) {
     return json({ ok: false, error: String((e && e.message) || e) }, 502);
   }
 }
+
+/* ===== 🏷️ papír-fajta felismerése a kiolvasott szövegből — a dolgozói app szkennelésénél a SZERVER azonnal felismeri (Martin, 2026-12-17).
+   Másolat az index.html scan-moduljának docCls-éből (ha ott változik a szabály, itt is írd át!). A dátum budapesti idő szerint. */
+const clsDate = t=>{ const d = new Date(new Date(t || Date.now()).toLocaleString("en-US", { timeZone:"Europe/Budapest" })), p = v=> String(v).padStart(2, "0"); return `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}.`; };
+  const clsN = s=> String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[ \t]+/g, " ");
+  const CLS_BR = ["Apple","iPhone","Samsung","Honor","Vivo","Xiaomi","Redmi","POCO","Motorola","Nokia","Oppo","Realme","OnePlus","Google","Huawei","ZTE","Alcatel","TCL","Doro","Nothing","Sony","Blackview","Ulefone","Tecno","Infinix","HMD","CAT","Oukitel","Cubot","Hammer","Maxcom","myPhone"];
+  function clsPhone(raw){
+    const L = String(raw || "").split(/\n/);
+    for(const ln0 of L){ const cells = ln0.split("|").map(s=> s.trim());
+      for(const c of cells){ const m = c.match(new RegExp("\\b(" + CLS_BR.join("|") + ")\\b", "i")); if(!m) continue;
+        let s = c.slice(m.index).split(/\s\+\s|\(|\+|\|/)[0].replace(/\s\d[\d ]*\s*Ft\b.*$/i, "");
+        s = s.replace(/\bdual\s*sim\b/ig, " ").replace(/\b\d{1,2}\s*GB\s*RAM\b/ig, " ").replace(/\bRAM\s*\d{1,2}\s*GB\b/ig, " ").replace(/\b\d{1,2}\s*\/\s*(\d{2,4}\s*(GB|TB))\b/ig, " $1").replace(/\b(\d{2,4})\s+(GB|TB)\b/ig, "$1$2")
+          .replace(/\b(NFC|LTE|eSIM|DS)\b/ig, " ").replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+        if(/^apple iphone/i.test(s) === false && /^iphone/i.test(s)) s = "Apple " + s;
+        if(s.split(" ").length >= 2 && s.length <= 60) return s; } }
+    return "";
+  }
+  function docCls(txt, at){
+    const raw = String(txt || ""), pages = raw.split(/—\s*\d+\.\s*oldal\s*—/).map(s=> s.trim()).filter(Boolean), P = pages.length ? pages : [raw];
+    const kind = t=>{ const n = clsN(t);
+      if(/ATVETELI\s*ELISMERVENY/.test(n)) return "AT";
+      if(/\bSZAMLA\b/.test(n) && (/[A-Z]{3,6}\s?\d{4}\s?\/\s?\d{3,7}/.test(n) || /KIALLITAS|TELJESITES|FIZETESI HATARIDO/.test(n))) return "SZ";
+      if(/NAPI FORGALMI JELENTES|PENZTAR.?JELENTES|ZARAS SORSZAMA|\bNAPNYITAS\b/.test(n)) return "Z";
+      if(/SZTORNO/.test(n)) return /TEVES\s*BEVITEL/.test(n) ? "TB" : "ST";
+      if(/PENZMOZGAS/.test(n)) return /BEFIZETES/.test(n) && !/KIFIZETES/.test(n) ? "BE" : /KIFIZETES/.test(n) ? "KI" : "";
+      if(/\bLELTAR/.test(n)) return "LT";
+      return ""; };
+    const K = P.map(kind), first = K.find(Boolean); if(!first) return null;
+    const same = K.filter(k=> k === first).length, d = clsDate(at), all = clsN(raw);
+    const nm = s=> s.replace(/\s+/g, "_") + "_" + d;
+    if(first === "AT"){ if(same > 1) return { cls:"ÁTVÉTELI_ELISMERVÉNY", name:nm("ÁTVÉTELI_ELISMERVÉNYEK") }; const ph = clsPhone(P[K.indexOf("AT")]); return { cls:"ÁTVÉTELI_ELISMERVÉNY", name:nm("ÁTVÉTELI_ELISMERVÉNY" + (ph ? " " + ph : "")) }; }
+    if(first === "SZ"){ if(same > 1) return { cls:"SZÁMLA", name:nm("SZÁMLÁK") }; const m = clsN(P[K.indexOf("SZ")]).match(/\b([A-Z]{3,6})\s?(\d{4})\s?\/\s?(\d{3,7})\b/); return { cls:"SZÁMLA", name:nm("SZÁMLA" + (m ? " " + m[1] + m[2] + "-" + m[3] : "")) }; }
+    if(first === "Z") return { cls:"ZÁRÁS", name:nm("ZÁRÁS") };
+    if(first === "TB") return { cls:"TÉVES_BEVITEL", name:nm("TÉVES_BEVITEL") };
+    if(first === "ST"){ const m = (all + "\n").match(/<+\s*SZTORNO\s*>+\s*[\r\n]*\s*[-–—]*\s*([A-Z][A-Z ]{2,24}?)\s*[-–—]*\s*[\r\n]/); let r = m ? m[1].trim() : "";
+      const RM = { "VISSZARU":"VISSZÁRU", "VEVO ELALLASA":"VEVŐ_ELÁLLÁSA", "UGYFEL ELALLASA":"ÜGYFÉL_ELÁLLÁSA", "ELALLAS":"ELÁLLÁS", "HIBAS TERMEK":"HIBÁS_TERMÉK", "GARANCIA":"GARANCIA", "CSERE":"CSERE", "ARVALTOZAS":"ÁRVÁLTOZÁS" }; r = RM[r] || (/^[A-Z ]{3,24}$/.test(r) ? r : "");
+      return { cls:"SZTORNÓ", name:nm("SZTORNÓ" + (r ? " " + r : "")) }; }
+    if(first === "KI") return { cls:"PÉNZ_KI", name:nm("PÉNZ_KI") };
+    if(first === "BE") return { cls:"PÉNZ_BE", name:nm("PÉNZ_BE") };
+    if(first === "LT") return { cls:"LELTÁR", name:nm("LELTÁR"), lt:1 };
+    return null;
+  }
+export { readImg, split, docCls };
