@@ -1062,7 +1062,7 @@ ${dutyHtml}${hero}${h4}${w4}
   var BASE=${JSON.stringify(o.base)}, list=[];
   function es(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var CLN={'ÁTVÉTELI_ELISMERVÉNY':'Átvételi elismervény','SZÁMLA':'Számla','ZÁRÁS':'Zárás','TÉVES_BEVITEL':'Téves bevitel','SZTORNÓ':'Sztornó','PÉNZ_KI':'Pénz ki','PÉNZ_BE':'Pénz be','LELTÁR':'Leltár'};
-  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||(x.p>=60?'run':''))+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):x.p>=60?'🔎 Küldés és felismerés…':'Küldés…')+'</small>'+(x.cls?'<span class="f4c">🏷️ Felismertem: '+es(CLN[x.cls]||x.cls)+'</span>':'')+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
+  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||(x.p>=60?'run':''))+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):x.p>=60?'🔎 Küldés és felismerés…':'Küldés…')+'</small>'+(x.cls||x.pdf?'<span class="f4c">'+(x.cls?'🏷️ Felismertem: '+es(CLN[x.cls]||x.cls):'')+(x.pdf?(x.cls?' · ':'')+'PDF':'')+'</span>':'')+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
   function cvOf(src,max){ var w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h)), c=D.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); var g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c; }
   /* ✨ feljavítás (Martin, 2026-12-14: „jó látható legyenek a képek”): szintek kifeszítése (a sötét/fakó kép kivilágosodik), enyhe világosítás, élesítés */
   function fix(c){ try{ var w=c.width, h=c.height, g=c.getContext('2d'), id=g.getImageData(0,0,w,h), p=id.data, N=w*h, hs=new Uint32Array(256), hr=new Uint32Array(256), hg=new Uint32Array(256), hb=new Uint32Array(256), i, j;
@@ -1092,7 +1092,7 @@ ${dutyHtml}${hero}${h4}${w4}
   function send(x, job){
     return job.then(function(b){ b.name=nm.value.trim(); x.p=60; draw();
       return fetch(BASE+'/photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'A szerver nem válaszolt.'}; }); }); })
-      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; x.cls=j.cls||''; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
+      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; x.cls=j.cls||''; x.pdf=j.kind==='pdf'; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
       .catch(function(e){ x.st='err'; x.err=(e&&e.message)||''; draw(); });
   }
   function go(inp){ var fs=Array.prototype.slice.call(inp.files||[]); inp.value=''; if(!fs.length) return; var p=Promise.resolve(); fs.forEach(function(f){ p=p.then(function(){ return one(f); }); }); p.then(function(){ nm.value=''; }); }
@@ -1105,8 +1105,8 @@ ${dutyHtml}${hero}${h4}${w4}
     return scLoad().then(function(){ return window.fpCalScan(f); }).then(function(r){ if(!r||!r.pages||!r.pages.length) return;
       var P=r.pages, x={ n:nm.value.trim()||(P.length>1?'Dokumentum ('+P.length+' oldal)':'Dokumentum'), p:20, th:thumb(P[0]) }; list.unshift(x); draw();
       var oc=P.slice(0,4).map(ocrOf), job;
-      if(P.length===1){ var big=jpeg(P[0],.88); if(big.url.length>11000000) big=jpeg(P[0],.72); job=Promise.resolve({ kind:'img', d:big.url.split(',')[1], th:x.th, w:big.w, h:big.h, ocr:oc }); }
-      else job=Promise.all(P.map(function(c){ return blobOf(c,.85).then(function(b){ return b.arrayBuffer().then(function(a){ return { u8:new Uint8Array(a), w:c.width, h:c.height }; }); }); }))
+      /* Martin (2026-12-17): ami dokumentum, az PDF — egy oldal is */
+      job=Promise.all(P.map(function(c){ return blobOf(c,.85).then(function(b){ return b.arrayBuffer().then(function(a){ return { u8:new Uint8Array(a), w:c.width, h:c.height }; }); }); }))
         .then(function(pg){ var pdf=window.fpCalScanPdf(pg); if(pdf.size>8*1024*1024) throw new Error('Túl nagy (legfeljebb 8 MB) — kevesebb oldallal próbáld.'); return b64(pdf).then(function(d){ return { kind:'pdf', d:d, th:x.th, w:0, h:0, ocr:oc }; }); });
       return send(x, job).then(function(){ P.forEach(function(c){ c.width=c.height=0; }); nm.value=''; });
     }).catch(function(e){ alert((e&&e.message)||'Nem sikerült a szkennelés.'); });
@@ -1115,6 +1115,27 @@ ${dutyHtml}${hero}${h4}${w4}
 })();
 </script>
 </body></html>`;
+}
+
+/* JPEG (base64) → egyoldalas PDF (base64), külső könyvtár nélkül — a Munkaasztal jpgsToPdf-jének szerveres párja (Martin, 2026-12-17: „ami dokumentum, az PDF”) */
+function jpgPdfB64(b64, w, h) {
+  const bin = atob(b64), img = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) img[i] = bin.charCodeAt(i);
+  const te = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = x => { const u = typeof x === "string" ? te.encode(x) : x; parts.push(u); len += u.length; };
+  const obj = (k, body) => { offs[k] = len; put(k + " 0 obj\n"); body(); put("\nendobj\n"); };
+  const W = 595.28, H = Math.round(W * h / w * 100) / 100, cs = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  put("%PDF-1.4\n");
+  obj(1, () => put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, () => { put(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); put(img); put("\nendstream"); });
+  obj(5, () => put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  const xref = len;
+  put("xref\n0 6\n0000000000 65535 f \n" + offs.slice(1, 6).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const all = new Uint8Array(len); let p = 0; for (const u of parts) { all.set(u, p); p += u.length; }
+  let s = ""; for (let i = 0; i < all.length; i += 0x8000) s += String.fromCharCode.apply(null, all.subarray(i, i + 0x8000));
+  return btoa(s);
 }
 
 export async function onRequest(context) {
@@ -1185,38 +1206,37 @@ export async function onRequest(context) {
     if (act === "photo") {
       /* 📷 fotó / dokumentum a dolgozói appból → a bolt „Fotók és dokumentumok” listájába (boltok/{uid}/scan), ugyanúgy, mint a Munkaasztal fotózója (Martin, 2026-12-14) */
       const b = await request.json().catch(() => ({}));
-      const kind = b.kind === "pdf" ? "pdf" : "img", data = String(b.d || "");
+      let kind = b.kind === "pdf" ? "pdf" : "img", data = String(b.d || "");
       if (!data || !/^[A-Za-z0-9+/=]+$/.test(data)) return json({ ok: false, error: "Hiányzik a kép." }, 400);
       if (data.length > 11500000) return json({ ok: false, error: "Túl nagy fájl (legfeljebb 8 MB)." }, 413);
       const th = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(b.th || "")) && String(b.th).length < 260000 ? String(b.th) : "";
-      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), CH = 700000, n = Math.ceil(data.length / CH), sp = `boltok/${uid}/scan/${id}`;
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), CH = 700000, sp = `boltok/${uid}/scan/${id}`;
       const pad = v => String(v).padStart(2, "0"), bt = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Budapest" }));
       const nm0 = String(b.name || "").replace(/[<>\n\r]/g, " ").trim().slice(0, 80);
-      /* Martin (2026-12-14): a mai dátum mindig a névben; a Munkaasztal a szövegből felismeri a fajtát (ÁTVÉTELI…, SZÁMLA…) és átnevezi */
+      /* Martin (2026-12-14): a mai dátum mindig a névben */
       const dd = `${bt.getFullYear()}.${pad(bt.getMonth() + 1)}.${pad(bt.getDate())}.`;
-      const nm = nm0 ? (nm0.includes(dd) ? nm0 : nm0.replace(/\s+/g, "_") + "_" + dd) : (kind === "pdf" ? "PDF_" : "FOTÓ_") + dd;
-      for (let i = 0; i < n; i++) await fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) });
+      let nm = nm0 ? (nm0.includes(dd) ? nm0 : nm0.replace(/\s+/g, "_") + "_" + dd) : (kind === "pdf" ? "PDF_" : "FOTÓ_") + dd;
       /* 🏷️ azonnali felismerés (Martin, 2026-12-17): az app kis képeket is küld (ocr, oldalanként ≤4) → Workers AI kiolvassa → docCls → név + fajta.
-         Amíg fut, ai:"run" (a bolti gép ne olvassa ki még egyszer); ha nem sikerül, ai:"" → a Munkaasztal később megpróbálja. */
+         „Ami dokumentum, az PDF” (Martin, 2026-12-17): ha egy sima fotóról kiderül, hogy dokumentum, a JPEG-et egyoldalas PDF-be csomagoljuk.
+         Ha a felismerés nem sikerül, ai:"" → a Munkaasztal később megpróbálja. */
       const OC = (Array.isArray(b.ocr) ? b.ocr : []).slice(0, 4).map(x => String(x || "")).filter(x => x.length > 200 && x.length < 2.6e6 && /^[A-Za-z0-9+/=]+$/.test(x));
-      const at0 = Date.now(), doAi = !!(env.AI && env.AI.run && OC.length);
-      await fsPatch(sa, sp, Object.assign({ name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: Math.max(0, Math.round(+b.w || 0)), h: Math.max(0, Math.round(+b.h || 0)), th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: at0 }, doAi ? { ai: "run", aiRunAt: at0 } : {}));
-      if (!doAi) return json({ ok: true, id, name: nm });
-      try {
-        const out = []; let title = "";
-        for (let i = 0; i < OC.length; i++) { const r = ocrSplit((await readImg(env.AI, "data:image/jpeg;base64," + OC[i])).raw); if (!title && r.title) title = r.title; out.push(OC.length > 1 ? `— ${i + 1}. oldal —\n${r.text || ""}` : (r.text || "")); }
-        const txt = out.join("\n\n").trim().slice(0, 60000), C = docCls(txt, at0);
-        const patch = { ai: "ok", txt, aiT: title.slice(0, 80), aiAt: Date.now() };
-        let nm2 = nm;
-        if (C) { patch.cls = C.cls; patch.lt = C.lt ? 1 : 0; if (!nm0) nm2 = C.name.slice(0, 90); }
-        else if (!nm0 && title) nm2 = (title.slice(0, 60) + "_" + dd).replace(/\s+/g, "_");
-        if (nm2 !== nm) patch.name = nm2;
-        await fsPatch(sa, sp, patch);
-        return json({ ok: true, id, name: nm2, cls: C ? C.cls : "", title });
-      } catch (e) {
-        await fsPatch(sa, sp, { ai: "" }).catch(() => {});
-        return json({ ok: true, id, name: nm, cls: "" });
+      const at0 = Date.now(), W0 = Math.max(0, Math.round(+b.w || 0)), H0 = Math.max(0, Math.round(+b.h || 0));
+      let ai = {}, C = null, title = "";
+      if (env.AI && env.AI.run && OC.length) {
+        try {
+          const out = [];
+          for (let i = 0; i < OC.length; i++) { const r = ocrSplit((await readImg(env.AI, "data:image/jpeg;base64," + OC[i])).raw); if (!title && r.title) title = r.title; out.push(OC.length > 1 ? `— ${i + 1}. oldal —\n${r.text || ""}` : (r.text || "")); }
+          const txt = out.join("\n\n").trim().slice(0, 60000); C = docCls(txt, at0);
+          ai = { ai: "ok", txt, aiT: title.slice(0, 80), aiAt: Date.now() };
+          if (C) { ai.cls = C.cls; ai.lt = C.lt ? 1 : 0; if (!nm0) nm = C.name.slice(0, 90); }
+          else if (!nm0 && title) nm = (title.slice(0, 60) + "_" + dd).replace(/\s+/g, "_");
+        } catch (e) { ai = { ai: "" }; C = null; }
       }
+      if (C && kind === "img" && W0 > 0 && H0 > 0) { try { const pd = jpgPdfB64(data, W0, H0); if (pd.length <= 11500000) { data = pd; kind = "pdf"; } } catch (e) {} }
+      const n = Math.ceil(data.length / CH);
+      for (let i = 0; i < n; i++) await fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) });
+      await fsPatch(sa, sp, Object.assign({ name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: kind === "img" ? W0 : 0, h: kind === "img" ? H0 : 0, th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: at0 }, ai));
+      return json({ ok: true, id, name: nm, cls: C ? C.cls : "", kind, title });
     }
     if (act === "req") {
       const b = await request.json().catch(() => ({}));
