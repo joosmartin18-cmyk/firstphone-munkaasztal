@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261217-103153";</script>
+<script>window.FP_BUILD="20261217-105742";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -55894,7 +55894,8 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           <button type="button" class="btn btn-ghost" id="ppPng" disabled>🖼️ Kép mentése</button>
           <button type="button" class="btn btn-ghost" id="ppClr">🗑 Törlés</button>
         </div>
-        <div class="pp-mm">75 × 75 mm · egy rendelés = egy post-it · a 📐 nyomtatás-igazítás erre is érvényes</div>
+        <div class="pp-slot"><span>A sablon melyik helyére?</span><div class="pp-sl" id="ppSlot"><button type="button" data-s="0" class="on">1</button><button type="button" data-s="1">2</button><button type="button" data-s="2">3</button><button type="button" data-s="3">4</button><button type="button" data-s="4">5</button><button type="button" data-s="5">6</button></div><button type="button" class="btn btn-ghost pp-tpl" id="ppTpl">📄 Sablon (A4)</button></div>
+        <div class="pp-mm">A4-es lapra nyomtat, a <b>ragasztási sablon</b> kiválasztott helyére (75 × 75 mm) · a 📐 nyomtatás-igazítás erre is érvényes</div>
       </div>
     </div>
   </div>
@@ -59909,6 +59910,11 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
 .pp-fn{margin-top:8px;font-size:13px;min-height:18px;word-break:break-all;color:#4ade80} .pp-fn.err{color:#ff8a7a}
 .pp-in{width:100%;box-sizing:border-box;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;letter-spacing:.04em}
 .pp-hint,.pp-mm{font-size:12px;opacity:.7;margin-top:6px}
+.pp-slot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:13px}
+.pp-sl{display:flex;gap:4px}
+.pp-sl button{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(240,199,102,.5);background:transparent;color:inherit;font-weight:800;cursor:pointer}
+.pp-sl button.on{background:#f0c766;color:#111;border-color:#f0c766}
+.pp-tpl{padding:6px 12px !important;font-size:12px !important}
 .pp-note{font-size:13px;line-height:1.45;border-left:3px solid #FBAC01}
 .pp-pv{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pp-paper{position:relative;width:min(100%,440px);aspect-ratio:1;background:#fff;border-radius:6px;box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.15)}
@@ -59989,7 +59995,8 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px';
     document.body.appendChild(f);
     const d = f.contentDocument;
-    d.open(); d.write('<!doctype html><html><head><title>' + (NAME || 'post-it') + '</title><style>@page{size:75mm 75mm;margin:0}html,body{margin:0;padding:0;background:#fff}img{width:75mm;height:75mm;display:block' + adj + '}</style></head><body><img src="' + url + '"></body></html>'); d.close();
+    const sl = (typeof PI_SLOTS !== 'undefined' && PI_SLOTS[SLOT]) || [20, 25];
+    d.open(); d.write('<!doctype html><html><head><title>' + (NAME || 'post-it') + '</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}.sh{position:relative;width:210mm;height:297mm;overflow:hidden}img{position:absolute;left:' + sl[0] + 'mm;top:' + sl[1] + 'mm;width:75mm;height:75mm;display:block' + adj + '}</style></head><body><div class="sh"><img src="' + url + '"></div></body></html>'); d.close();
     const im = d.querySelector('img');
     const go = ()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=> f.remove(), 3000); };
     if(im.complete) setTimeout(go, 60); else im.onload = go;
@@ -60002,6 +60009,11 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
   dr.addEventListener('drop', e=>{ const f = e.dataTransfer.files[0]; if(f) load(f); });
   $('ppAtjel').addEventListener('input', draw);
   $('ppPrint').onclick = print; $('ppClr').onclick = clear;
+  let SLOT = 0; try{ SLOT = Math.min(5, Math.max(0, +localStorage.getItem('firstphone_pp_slot') || 0)); }catch(e){}
+  const slSync = ()=> $('ppSlot').querySelectorAll('button').forEach(b=> b.classList.toggle('on', +b.dataset.s === SLOT));
+  $('ppSlot').addEventListener('click', e=>{ const b = e.target.closest('button[data-s]'); if(!b) return; SLOT = +b.dataset.s; try{ localStorage.setItem('firstphone_pp_slot', SLOT); }catch(e){} slSync(); });
+  slSync();
+  $('ppTpl').onclick = ()=>{ try{ piPrint(true); }catch(e){} };
   $('ppPng').onclick = ()=>{ if(!D) return; const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = 'postit_' + (NAME || 'rendeles').replace(/[^\w-]/g, '') + '.png'; document.body.appendChild(a); a.click(); a.remove(); };
   window.__ppLoad = load;
   draw();
