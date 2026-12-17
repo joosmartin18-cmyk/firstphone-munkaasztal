@@ -124,7 +124,7 @@ async function awayOf(sa, uid, name) {
 }
 const icsE = t => String(t == null ? "" : t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 function icsFold(l) { const out = []; let cur = "", n = 0; for (const ch of l) { const b = enc.encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; } out.push(cur); return out.join("\r\n"); }
-const PARTN = { full: "egész nap", am: "délelőtt", pm: "délután" };
+const PARTN = { full: "egész nap", am: "délelőtt", pm: "délután", ph: "egyéni idő" };
 function awayIcs(A, emp) {
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z"), L = [];
   const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || "")); return m ? m[1].padStart(2, "0") + m[2] + "00" : null; };
@@ -330,7 +330,7 @@ function calKind(ua) {
 }
 const HU_M = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
 const HU_D = ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"];
-const PART = { full: "egész nap", am: "délelőtt", pm: "délután" };
+const PART = { full: "egész nap", am: "délelőtt", pm: "délután", ph: "egyéni idő" };
 function budaToday() { const p = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); return p; }
 
 function page(o) {
@@ -353,7 +353,7 @@ function page(o) {
   /* v4 (Martin, 2026-12-14): Munkaasztal-stílusú fő kártya + „Ez a hét” sáv */
   const tmn = t => { const p = String(t || "").split(":"); return p.length > 1 ? +p[0] * 60 + +p[1] : NaN; };
   const monE = all.filter(x => x[0].slice(0, 7) === today.slice(0, 7));
-  const monD = monE.reduce((a, x) => a + (x[3] === "am" || x[3] === "pm" ? .5 : 1), 0);
+  const monD = monE.reduce((a, x) => a + (x[3] === "am" || x[3] === "pm" || x[3] === "ph" ? .5 : 1), 0);
   const monH = Math.round(monE.reduce((a, x) => { const h = (tmn(x[2]) - tmn(x[1])) / 60; return a + (isFinite(h) && h > 0 ? (h > 6 ? h - 1 : h) : 0); }, 0));
   const dDiff = k => { const [y, m, d] = k.split("-").map(Number), [a, b, c] = today.split("-").map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(a, b - 1, c)) / 864e5); };
   const h4 = (() => { if (!nx) return `<div class="h4 none"><small class="l">Következő műszak</small><div class="tm sm">Most nincs</div><div class="zr">Ha jön az új beosztás, itt látod — és szól a telefonod.</div></div>`;
@@ -366,7 +366,7 @@ function page(o) {
       ${nx[5] ? `<div class="bm">🔁 Helyettesítés: <span class="pc b">FirstPhone ${esc(nx[5])}</span></div>` : nx[4] ? `<div class="bm">Veled: <span class="pc">${esc(nx[4])}</span></div>` : ""}</div>`; })();
   const w4 = (() => { const [ty, tmo, td] = today.split("-").map(Number); let n = 0;
     const cells = Array.from({ length: 7 }, (_, i) => { const dt = new Date(Date.UTC(ty, tmo - 1, td + i)), k = dt.toISOString().slice(0, 10), L = all.filter(x => x[0] === k); if (L.length) n++;
-      const c = L.length ? (L.some(x => x[5]) ? "aw" : L.length === 1 && (L[0][3] === "am" || L[0][3] === "pm") ? "hf" : "on") : "";
+      const c = L.length ? (L.some(x => x[5]) ? "aw" : L.length === 1 && (L[0][3] === "am" || L[0][3] === "pm" || L[0][3] === "ph") ? "hf" : "on") : "";
       return `<div class="${c}${i === 0 ? " td" : ""}" style="--j:${i}"><small>${["V", "H", "K", "Sze", "Cs", "P", "Szo"][dt.getUTCDay()]}</small><b>${dt.getUTCDate()}</b></div>`; }).join("");
     return `<div class="card w4c"><div class="mh4"><b>Ez a hét</b><span>${n} munkanap</span></div><div class="wk4">${cells}</div></div>`; })();
   /* ⏰ mai határidő (beosztás / jelenléti ív / zárások elküldése) — ✓ Elküldtem */
@@ -754,7 +754,7 @@ html.ui-uj body li{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(
 html.ui-uj body li.td{border-color:rgba(52,195,143,.5) !important;background:linear-gradient(120deg,rgba(52,195,143,.16),rgba(255,255,255,.02) 70%) !important;}
 html.ui-uj body .dd{width:46px !important;height:48px !important;border-radius:14px !important;background:rgba(255,255,255,.05) !important;}
 html.ui-uj body .dd b{font-size:19px !important;font-weight:800 !important;} html.ui-uj body .dd small{font-size:10.5px !important;font-weight:800 !important;text-transform:uppercase;color:#FBAC01 !important;}
-html.ui-uj body .dd.p-am,html.ui-uj body .dd.p-pm{background:rgba(251,172,1,.14) !important;}
+html.ui-uj body .dd.p-am,html.ui-uj body .dd.p-pm,html.ui-uj body .dd.p-ph{background:rgba(251,172,1,.14) !important;}
 html.ui-uj body .dx b em{padding:3px 9px;border-radius:99px;background:rgba(251,172,1,.12);color:#f0c766 !important;font-weight:800 !important;}
 html.ui-uj body li.td .dx b em{background:#34C38F;color:#02160d !important;}
 html.ui-uj body .dx span,html.ui-uj body .dx small{color:#9a8f7c !important;}

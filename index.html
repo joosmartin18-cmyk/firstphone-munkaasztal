@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261217-113413";</script>
+<script>window.FP_BUILD="20261217-120424";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -28895,8 +28895,12 @@ service cloud.firestore {
       if(i > -1){ if(sb.part === "full" || P[i].part === sb.part) P.splice(i, 1); else if(P[i].part === "full") P[i] = { id:P[i].id, part:sb.part === "am" ? "pm" : "am" }; }
       const fc = sb.from ? (window.fpFromShort ? fpFromShort(sb.from) : String(sb.from.c || sb.from.l || "")) : "";
       P.push({ id:"sub:" + sb.name, part:sb.part || "full", sub:true, nm:sb.name + (fc ? ` (${fc})` : "") }); });
-    const people = P.map(x=>{ const e = emp(x.id), from = x.part === "pm" ? mid : open, to = x.part === "am" ? mid : close;
-      return { id:x.id, name:x.sub ? x.nm : (e ? e.name : "?"), hex:x.sub ? "#9aa3b5" : (e && e.hex) || "#7b8cff", part:x.part, from, to, sub:!!x.sub }; }).filter(x=> x.name !== "?");
+    const people = P.map(x=>{ const e = emp(x.id); let from = x.part === "pm" ? mid : open, to = x.part === "am" ? mid : close, own = 0;
+      /* egyéni munkaidő (a.pt): ha a nyitvatartás felénél rövidebb → fél nap (Martin, 2026-12-17) */
+      const pt = !x.sub && a && a.pt && typeof a.pt[x.id] === "string" ? a.pt[x.id].match(/^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/) : null;
+      if(pt){ const f = toM(pt[1]), t = toM(pt[2]); if(f != null && t != null && t > f){ from = f; to = t; own = 1; } }
+      const w = x.part !== "full" ? .5 : own && (to - from) * 2 < (close - open) ? .5 : 1;
+      return { id:x.id, name:x.sub ? x.nm : (e ? e.name : "?"), hex:x.sub ? "#9aa3b5" : (e && e.hex) || "#7b8cff", part:x.part, from, to, sub:!!x.sub, w, own }; }).filter(x=> x.name !== "?");
     return { closed:false, hol, adm, hn, open, mid, close, people, dow, nt:(a && !hol && a.nt) ? String(a.nt) : "" };
   }
   /* magyar munkaszüneti napok (húsvét és pünkösd számolva) */
@@ -30855,7 +30859,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             let mm = 0, mp = 0, days = 0;
             months.forEach(m=>{ const n = new Date(Y, m, 0).getDate();
               for(let d = 1; d <= n; d++){ const k = `${Y}-${p2(m)}-${p2(d)}`, sd = schDay(st, k); if(sd.closed || sd.hol) continue;
-                sd.people.filter(pp=> !pp.sub && pp.id === e.id).forEach(pp=>{ let mn = pp.to - pp.from; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(m === Mo){ mm += mn; days += pp.part === "full" ? 1 : .5; } }); } });
+                sd.people.filter(pp=> !pp.sub && pp.id === e.id).forEach(pp=>{ let mn = pp.to - pp.from; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(m === Mo){ mm += mn; days += pp.w || (pp.part === "full" ? 1 : .5); } }); } });
             const sub = { d:0, mn:0, shops:[] }; (SUBM.get(x.uid + "|" + fold(e.name)) || []).forEach(s=>{ if(!months.includes(s.m)) return; let mn = s.mn; if(P.brk && mn > 360) mn -= P.brk; mp += mn; if(s.m === Mo){ mm += mn; const dd = s.part === "full" ? 1 : .5; days += dd; sub.d += dd; sub.mn += mn; if(!sub.shops.includes(s.shop)) sub.shops.push(s.shop); } });
             const expOf = m=> P.fix || wtDays(Y, m) * P.d, exp = months.reduce((a, m)=> a + expOf(m), 0), diff = mp / 60 - exp;
             rows.push({ x, e, P, K, months, hM:mm / 60, hP:mp / 60, exp, expM:expOf(Mo), diff, days, sub }); }); });
@@ -30974,7 +30978,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
           sumRows.push({ k:"sh", c:[RPT.nm(x), "", "", "", "", "", "", "", "", "", "", "", ""] });
           rows.forEach(r=>{ let past = 0, att = 0, full = 0, half = 0, hol = 0;
             for(let d = 1; d <= n; d++){ const k = `${Y}-${p2(Mo)}-${p2(d)}`, sd = schDay(st, k); if(sd.closed || sd.hol) continue;
-              sd.people.filter(pp=> !pp.sub && pp.id === r.e.id).forEach(pp=>{ let mn = pp.to - pp.from; const br = r.P.brk && mn > 360 ? r.P.brk : 0; mn -= br; if(pp.part === "full") full++; else half++;
+              sd.people.filter(pp=> !pp.sub && pp.id === r.e.id).forEach(pp=>{ let mn = pp.to - pp.from; const br = r.P.brk && mn > 360 ? r.P.brk : 0; mn -= br; if(pp.part === "full" && pp.w !== .5) full++; else half++;
                 const a = isPresent(st, k, pp); if(k <= today){ past++; if(a) att++; }
                 if(detail) detRows.push({ c:[`${Mo}. ${d}.`, HU_D[(new Date(Y, Mo - 1, d).getDay() + 6) % 7], RPT.nm(x), r.e.name, RPT.part(pp.part), RPT.tm(pp.from), RPT.tm(pp.to), br ? br + " p" : "", fH(mn / 60), a ? "✓ " + (a.t || "") : k <= today ? "✗ nincs jelölve" : "tervezett", reqOf(st, k, r.e.id)], k:k <= today && !a ? "a" : "" }); }); }
             const st2 = r.P.off ? "nem figyelt" : r.diff > 0.01 ? `⚠ +${(Math.round(r.diff * 10) / 10).toString().replace(".", ",")} ó túllépés` : r.diff < -8 ? `${(Math.round(r.diff * 10) / 10).toString().replace(".", ",")} ó hiányzik` : "✓ rendben";
@@ -31120,7 +31124,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
             const cnt = {}, ppl = []; (se.employees || []).filter(e=> e.name).forEach(e=>{ cnt[e.id] = 0; ppl.push({ id:e.id, name:e.name, hex:e.hex || "#7b8cff" }); });
             const first = dw(1);
             const cells = Array.from({ length:first }, ()=> `<div class="cd x"></div>`).join("") + Array.from({ length:nD }, (_, i)=>{ const d = i + 1, kk = kOf(d), sd = schDay(st, kk), w = dw(d), em = !sd.closed && !sd.hol && !sd.people.length;
-              sd.people.forEach(pp=>{ if(cnt[pp.id] === undefined){ cnt[pp.id] = 0; ppl.push({ id:pp.id, name:pp.name, hex:pp.hex, sub:true }); } if(!sd.hol) cnt[pp.id] += pp.part === "full" ? 1 : .5; });
+              sd.people.forEach(pp=>{ if(cnt[pp.id] === undefined){ cnt[pp.id] = 0; ppl.push({ id:pp.id, name:pp.name, hex:pp.hex, sub:true }); } if(!sd.hol) cnt[pp.id] += pp.w || (pp.part === "full" ? 1 : .5); });
               const body = sd.hol ? `<span class="z">🎉 ${sd.hn ? esc(sd.hn) : "ünnep"}</span>` : sd.closed ? `<span class="z">zárva</span>` : sd.people.length ? sd.people.map(pp=> `<span class="pn ${pp.part}${pp.sub ? " sub" : ""}" style="--h:${pp.hex}" title="${esc(pp.name)} — ${PART_T[pp.part]} ${fromM(pp.from)}–${fromM(pp.to)}"><b>${esc(pp.name)}</b><u>${esc(avIni(pp.name))}</u><small>${pp.part !== "full" ? `<i>${pp.part === "am" ? "DE" : "DU"}</i>` : ""}${tShort(fromM(pp.from))}–${tShort(fromM(pp.to))}</small></span>`).join("") : `<span class="z bad">⚠ nincs beosztva</span>`;
               const RQ = admReqs(x, kk), rqH = RQ.length ? `<span class="rq2" title="${esc(RQ.map(rqTxt).join("\n"))}">${RQ.map(r=> `<em>${RQA[r.t][0]} ${esc(String(r.n).split(/\s+/).slice(-1)[0])}: ${esc(RQA[r.t][1])}${r.why ? " · " + esc(r.why) : ""}</em>`).join("")}</span>` : "", ntH = sd.nt ? `<span class="nt2" title="${esc(sd.nt)}">📝 ${esc(sd.nt)}</span>` : "";
               return `<div class="cd${w > 4 ? " we" : ""}${sd.closed && !sd.hol ? " c" : ""}${sd.hol ? " h" : ""}${em ? " e" : ""}${kk === today ? " td" : ""}${sd.adm ? " ad" : ""}${RQ.length ? " rq" : ""}"><span class="dn">${d}<small>${HU_D[w].slice(0, 2)}</small></span>${body}${ntH}${rqH}</div>`; }).join("");
@@ -31267,7 +31271,7 @@ html body #fcAdmin#fcAdmin#fcAdmin .ax-stbl th{ white-space:nowrap; }
         const tS = v=> String(v || "").replace(/^0(\d)/, "$1"), people = (se.employees || []).filter(e=> e.name).map(e=> ({ id:e.id, name:e.name, hex:e.hex || "#7b8cff" })), counts = {}, days = [];
         people.forEach(p=> counts[p.id] = 0); const AW = admAway(x);
         for(let d = 1; d <= nD; d++){ const sd = schDay(st, `${Y}-${p2(Mo)}-${p2(d)}`);
-          const L2 = sd.hol || sd.closed ? [] : sd.people.slice().sort((p1, p3)=> order[p1.part] - order[p3.part]).map(pp=>{ let P2 = people.find(e=> e.id === pp.id); if(!P2){ P2 = { id:pp.id, name:pp.name, hex:pp.hex, sub:!!pp.sub }; people.push(P2); counts[P2.id] = 0; } counts[P2.id] += pp.part === "full" ? 1 : .5; return { pp:P2, part:pp.part, tm:`${tS(fromM(pp.from))}–${tS(fromM(pp.to))}` }; });
+          const L2 = sd.hol || sd.closed ? [] : sd.people.slice().sort((p1, p3)=> order[p1.part] - order[p3.part]).map(pp=>{ let P2 = people.find(e=> e.id === pp.id); if(!P2){ P2 = { id:pp.id, name:pp.name, hex:pp.hex, sub:!!pp.sub }; people.push(P2); counts[P2.id] = 0; } counts[P2.id] += pp.w || (pp.part === "full" ? 1 : .5); return { pp:P2, part:pp.part, tm:`${tS(fromM(pp.from))}–${tS(fromM(pp.to))}` }; });
           people.forEach(p=>{ if(p.sub || L2.some(z=> z.pp.id === p.id)) return; const a = AW.get(`${Y}-${p2(Mo)}-${p2(d)}|${p.id}`); if(!a) return; const t0 = `${tS(fromM(a.from))}–${tS(fromM(a.to))}`;
             if(0) L2.push({ pp:p, part:a.part, tm:a.shop, tm0:t0, away:a.shop }); });
           days.push({ d, c:sd.dow, r:Math.floor((start + d - 1) / 7), hol:!!sd.hol, hn:sd.hn || "", closed:!!sd.closed, list:L2 }); }
@@ -60776,6 +60780,12 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
   /* egyéni munkaidő egy dolgozónak (a nyitvatartástól függetlenül): a.pt = { <id>: "09:00-14:00" } */
   function ptOf(a, pid){ const v = a && a.pt && a.pt[pid]; const m = typeof v === "string" && v.match(/^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$/); return m ? { s:m[1], e:m[2] } : null; }
   window.fpPtOf = ptOf;
+  /* egyéni idő a nyitvatartás felénél rövidebb → fél nap (0,5) — Martin, 2026-12-17 */
+  function ptShort(a, pid, k){ const o = ptOf(a, pid); if(!o || typeof k !== "string") return false; const dt = dayTimesK(k); if(!dt) return false;
+    const t = x=>{ const q = String(x || "").match(/(\d{1,2})[:.](\d{2})/); return q ? (+q[1]) * 60 + (+q[2]) : null; };
+    const d = t(o.e) - t(o.s), op = t(dt.close) - t(dt.open); return d > 0 && op > 0 && d * 2 < op; }
+  function dayW(it, a, k){ return it.part !== "full" ? .5 : ptShort(a, it.id, k) ? .5 : 1; }
+  window.fpPtShort = ptShort;
   function personPart(pid, a, dow){ const r = personPart0(pid, a, dow); if(r && !r.holiday){ const o = ptOf(a, pid); if(o) return Object.assign({}, r, { start:o.s, end:o.e, own:1 }); } return r; }
   function personPart0(pid, a, dow){
     const pa = parseAssign(a);
@@ -62617,7 +62627,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       const pa = parseAssign(state.schedule[k]);
       if(!pa) return;
       /* Martin (2026-12-08): a fél nap FÉL nap (0,5) — mindenhol (app, admin, PDF, jelenléti) */
-      dayPeople(pa).forEach(x=>{ if(x.id in counts) counts[x.id] += x.part === "full" ? 1 : 0.5; });
+      dayPeople(pa).forEach(x=>{ if(x.id in counts) counts[x.id] += dayW(x, state.schedule[k], k); });
     });
     return counts;
   }
@@ -62631,7 +62641,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       const dow = dowOfKey(k); if(!dayTimesK(k)) return;
       const a = state.schedule[k], pa = parseAssign(a); if(!pa) return;
       const me = dayPeople(pa).find(x=> x.id === id); if(!me) return;
-      if(me.part === "full") o.full++; else o.half++;
+      if(me.part === "full" && !ptShort(a, id, k)) o.full++; else o.half++;
       try{ const pt = personPart(id, a, k); if(pt && !pt.holiday){ const s0 = tm(pt.start), e0 = tm(pt.end); if(s0 !== null && e0 !== null && e0 > s0) o.min += e0 - s0; } }catch(e){}
     });
     return o;
@@ -63552,7 +63562,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
   const calHM = t=>{ const m = /(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? pad2(+m[1]) + m[2] + "00" : null; };
   const calE = t=> String(t == null ? "" : t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
   function calFold(l){ const out = []; let cur = "", n = 0; for(const ch of l){ const b = new TextEncoder().encode(ch).length; if(n + b > 73){ out.push(cur); cur = " "; n = 1; } cur += ch; n += b; } out.push(cur); return out.join("\r\n"); }
-  const CAL_PART = { full:"egész nap", am:"délelőtt", pm:"délután" };
+  const CAL_PART = { full:"egész nap", am:"délelőtt", pm:"délután", ph:"egyéni idő (fél nap)" };
   const CAL_MA = ["jan.","febr.","márc.","ápr.","máj.","jún.","júl.","aug.","szept.","okt.","nov.","dec."];
   /* ---- így szerepel a naptárban: szöveg + emoji (🎲 = véletlen, napról napra más, de mindig ugyanaz marad) ---- */
   const CAL_DEF_T = "Bolti dolgozó";
@@ -63571,7 +63581,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       if(!pp || pp.holiday || !pp.start || !pp.end) return;
       const s = calHM(pp.start), e = calHM(pp.end); if(!s || !e) return;
       const mates = dayPeople(parseAssign(a)).filter(x=> x.id !== pid).map(x=>{ const p = personById(x.id); return p ? callName(p) + (x.part !== "full" ? " (" + CAL_PART[x.part] + ")" : "") : ""; }).filter(Boolean);
-      ev.push({ k, part:pp.part, s, e, ts:pp.start, te:pp.end, mates });
+      ev.push({ k, part:pp.part === "full" && ptShort(a, pid, k) ? "ph" : pp.part, s, e, ts:pp.start, te:pp.end, mates });
     });
     /* a másik boltban végzett helyettesítéseket a szerver teszi a naptárba (/cal/… .ics) — akkor is, ha itt épp nincs megnyitva a Munkaasztal */
     return ev;
@@ -68745,7 +68755,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     const order = { full:0, am:1, pm:2 }, days = [];
     for(let d = 1; d <= total; d++){ const c = (start + d - 1) % 7, key = dateKey(state.year, state.month, d), a = effAssign(key), pa = parseAssign(a), dt = dayTimesK(key);
       let list = []; if(pa && pa.kind !== "unnep") list = dayPeople(pa).filter(x=> counts[x.id] !== undefined).sort((p1, p2)=> order[p1.part] - order[p2.part]);
-      list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += it.part === "full" ? 1 : .5; return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
+      list = list.map(it=>{ const pp = pById(it.id), part = personPart(it.id, a, key); counts[it.id] += dayW(it, a, key); return { pp, part:it.part, tm:part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : "" }; }).filter(x=> x.pp);
       /* más boltban helyettesít (Martin, 2026-12-11): a saját nyomtatványon is látszik és beleszámít */
       people.forEach(pp=>{ if(!pp || isSubId(pp.id) || list.some(z=> z.pp === pp)) return; let A = []; try{ A = window.fpAwayFor ? fpAwayFor(pp, key) : []; }catch(e){}
         A.slice(0, 1).forEach(x=>{ const t0 = x.ts && x.te ? `${tShort(x.ts)}–${tShort(x.te)}` : ""; if(0) list.push({ pp, part:x.p || "full", tm:x.at, tm0:t0, away:x.at }); /* Martin 2026-12-10: a saját bolt nyomtatványán nem jelenik meg */ }); });
@@ -69500,7 +69510,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       else if(!dt) body = `<div class="cls">zárva</div>`;
       else if(pa){
         const L = dayPeople(pa).sort((p1, p2)=> order[p1.part] - order[p2.part]).map(it=>{ const pp = personById(it.id); if(!pp) return ""; const part = personPart(it.id, a, key);
-          if(counts[it.id] !== undefined) counts[it.id] += it.part === "full" ? 1 : .5;
+          if(counts[it.id] !== undefined) counts[it.id] += dayW(it, a, key);
           const tag = it.part === "am" ? "DE" : it.part === "pm" ? "DU" : "";
           return `<div class="p${pp.sub ? " sub" : ""}"><b>${esc(pp.name)}</b><span>${tag ? `<i>${tag}</i>` : ""}${part && !part.holiday ? `${tShort(part.start)}–${tShort(part.end)}` : ""}</span></div>`; }).join("");
         body = L || `<div class="emp">—</div>`;
