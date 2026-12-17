@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261217-110755";</script>
+<script>window.FP_BUILD="20261217-113413";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -59944,6 +59944,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       let ord = ''; try{ const tc = await pg.getTextContent(); const s = tc.items.map(t=> t.str).join(' '); const mm = s.match(/Rendel[ée]ssz[áa]m\s+([A-Z0-9-]+)/i); if(mm) ord = mm[1]; }catch(e){}
       D = { c }; NAME = ord;
       try{ if(ord) D.bc = bcFind(c); }catch(e){}
+      try{ if(D.bc) D.lb = logoBottom(c, D.bc); }catch(e){}
       busyTxt('✓ ' + (file.name || 'PDF'));
       draw();
     }catch(e){ D = null; const f = $('ppFn'); f.className = 'pp-fn err'; f.textContent = 'Nem sikerült beolvasni: ' + (e && e.message || e); draw(); }
@@ -59977,6 +59978,25 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     let yb = y2, gap = 0;
     for(let y = y2 + 1; y < H * 0.35; y++){ let any = false; for(let x = x1; x <= x2 && !any; x++) any = dark(x, y); if(any){ yb = y; gap = 0; } else if(++gap > 14) break; }
     return { x:x1 - 4, y:y1 - 4, w:x2 - x1 + 8, h:yb - y1 + 10 };
+  }
+  /* a logó alja (a vonalkódtól balra eső sötét részek) */
+  function logoBottom(c, bc){
+    const W = c.width, d = c.getContext('2d').getImageData(0, 0, W, bc.y + bc.h).data; let lb = -1;
+    for(let y = 0; y < bc.y + bc.h; y++) for(let x = 0; x < bc.x - 20; x += 2){ const i = (y * W + x) * 4; if(d[i] < 200 || d[i + 1] < 200 || d[i + 2] < 200){ lb = y; break; } }
+    return lb;
+  }
+  /* átjel szám: fent, feltűnő fekete kapszula fehér számmal (üresen szaggatott keret) */
+  function atjelTop(x, y, w, h){
+    const a = $('ppAtjel').value.trim();
+    if(a){ cx.font = `800 ${Math.round(h * 0.3)}px "Segoe UI",Roboto,Arial,sans-serif`; const l1 = cx.measureText('ÁTJEL SZÁM').width; cx.font = `900 ${Math.round(h * 0.72)}px "Segoe UI",Roboto,Arial,sans-serif`; w = Math.min(w, Math.max(h * 5, h * 1.16 + l1 + cx.measureText(a).width + h * 0.1)); }
+    rr(x, y, w, h, h / 2.6);
+    if(a){ cx.fillStyle = '#000'; cx.fill(); }
+    else { cx.fillStyle = '#fff'; cx.fill(); cx.setLineDash([7, 6]); cx.lineWidth = 2.5; cx.strokeStyle = '#000'; cx.stroke(); cx.setLineDash([]); }
+    cx.fillStyle = a ? '#fff' : '#000'; cx.textBaseline = 'middle';
+    cx.font = `800 ${Math.round(h * 0.3)}px "Segoe UI",Roboto,Arial,sans-serif`;
+    const lab = 'ÁTJEL SZÁM', lx = x + h * 0.42; cx.fillText(lab, lx, y + h / 2 + 1);
+    const nx = lx + cx.measureText(lab).width + h * 0.32;
+    if(a){ const f = fit(a, x + w - nx - h * 0.4, Math.round(h * 0.72), 900); cx.font = `900 ${f}px "Segoe UI",Roboto,Arial,sans-serif`; cx.fillText(a, nx, y + h / 2 + 2); }
   }
   function bcDraw(X, Y, W, H, txt){
     const md = typeof FPBC !== 'undefined' && FPBC.modules(txt); if(!md) return;
@@ -60016,18 +60036,20 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     $('ppPrint').disabled = $('ppPng').disabled = !D;
     if(!D) return;
     const bb = bbox(D.c); if(!bb) return;
-    const barH = 92, ar = { x:12, y:12, w:S - 24, h:S - 24 - barH - 12 };
+    const ar = { x:12, y:12, w:S - 24, h:S - 24 }, AH = 54;
     cx.imageSmoothingQuality = 'high';
     const bc = D.bc && D.bc.y + D.bc.h < bb.y + bb.h * 0.4 ? D.bc : null;
     let big = null;
     if(!bc){
-      const k = Math.min(ar.w / bb.w, ar.h / bb.h), w = bb.w * k, h = bb.h * k;
-      cx.drawImage(D.c, bb.x, bb.y, bb.w, bb.h, ar.x + (ar.w - w) / 2, ar.y, w, h);
+      /* nincs felismert vonalkód: az átjel szám a lap tetejére, alatta a másolat */
+      atjelTop(ar.x + 6, ar.y, Math.min(440, ar.w - 12), AH);
+      const top = ar.y + AH + 10, k = Math.min(ar.w / bb.w, (S - 12 - top) / bb.h), w = bb.w * k, h = bb.h * k;
+      cx.drawImage(D.c, bb.x, bb.y, bb.w, bb.h, ar.x + (ar.w - w) / 2, top, w, h);
     } else {
-      /* fejléc (logó + vonalkód) külön, a vonalkód helye megnő → nagy, jól olvasható vonalkód */
-      const hs = bc.y + bc.h - bb.y, BH = 118;
-      let k = Math.min(ar.w / bb.w, ar.h / bb.h), E = 0;
-      for(let t = 0; t < 2; t++){ E = Math.max(0, BH - hs * k); k = Math.min(ar.w / bb.w, (ar.h - E) / bb.h); }
+      /* fejléc (logó + vonalkód) külön: a vonalkód nagy és éles, a logó alatt az átjel szám */
+      const hs = bc.y + bc.h - bb.y, lbS = D.lb > 0 ? Math.min(hs, D.lb - bb.y) : hs * 0.5;
+      let k = Math.min(ar.w / bb.w, ar.h / bb.h), E = 0, HH = 0;
+      for(let t = 0; t < 3; t++){ HH = Math.max(118, lbS * k + 10 + AH); E = Math.max(0, HH - hs * k); k = Math.min(ar.w / bb.w, (ar.h - E) / bb.h); }
       const w = bb.w * k, x0 = ar.x + (ar.w - w) / 2;
       cx.drawImage(D.c, bb.x, bb.y, bb.w, hs, x0, ar.y, w, hs * k);
       cx.drawImage(D.c, bb.x, bb.y + hs, bb.w, bb.h - hs, x0, ar.y + hs * k + E, w, (bb.h - hs) * k);
@@ -60035,8 +60057,8 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       cx.fillStyle = '#fff'; cx.fillRect(rx - 2, ar.y - 2, rw + 4, hs * k + E);
       const right = Math.min(S - 6, x0 + w + 14), bw = Math.min(400, right - (x0 + w * 0.46));
       big = { x:right - bw, y:ar.y, w:bw, h:hs * k + E - 6 };
+      atjelTop(x0, ar.y + hs * k + E - AH - 4, Math.max(200, big.x - x0 - 18), AH);
     }
-    atjel(S - 14 - barH, barH);
     cx.setTransform(1, 0, 0, 1, 0, 0); ink();
     if(big){ const q = cv.width / S; bcDraw(big.x * q, big.y * q, big.w * q, big.h * q, NAME); }
   }
