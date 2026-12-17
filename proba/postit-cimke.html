@@ -66,13 +66,13 @@ input.in:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(251,
     </div>
 
     <div class="card">
-      <h2><i>3</i>Melyik legyen?</h2>
-      <div class="vs" id="vs">
+      <h2><i>3</i>Post-it előnézet <small style="font-weight:500;color:var(--mu);font-size:12px">· pontos másolat, nyomtatóbarát (fekete-fehér)</small></h2>
+      <div class="vs" id="vs" hidden>
         <button data-v="b" class="on"><b>Ugyanez, nagyobb betűvel</b><small>ugyanazok az adatok, ugyanabban a sorrendben, olvasható méretben</small></button>
         <button data-v="a"><b>Pontos másolat</b><small>a PDF kicsinyítve, ahogy van — apró betű</small></button>
       </div>
       <div class="stage">
-        <div class="pi" id="pi"><canvas id="cv" width="900" height="900"></canvas><div class="empty" id="empty">Itt jelenik meg a post-it,<br>amint feltöltöd a PDF-et.</div></div>
+        <div class="pi" id="pi"><canvas id="cv" width="1800" height="1800"></canvas><div class="empty" id="empty">Itt jelenik meg a post-it,<br>amint feltöltöd a PDF-et.</div></div>
         <div class="side">
           <div class="row" style="margin-top:0">
             <button class="btn" id="print" disabled>🖨️ Nyomtatás (post-it)</button>
@@ -91,7 +91,7 @@ input.in:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(251,
 (function(){
   const $ = s => document.querySelector(s);
   const cv = $("#cv"), cx = cv.getContext("2d"), S = 900;   /* 12 px/mm */
-  let V = "b", D = null;   /* D = { page canvas, text model } */
+  let V = "a", D = null;   /* D = { page canvas, text model } */
   try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "../lib/pdfjs-3.11.174/pdf.worker.min.js"; }catch(e){}
 
   /* ---------- PDF beolvasás ---------- */
@@ -165,21 +165,33 @@ input.in:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(251,
 
   function atjelBar(y, h){
     const a = $("#atjel").value.trim();
-    rr(20, y, S - 40, h, 16); cx.fillStyle = "#000"; cx.fill();
-    cx.fillStyle = "#fff"; cx.font = '800 22px "Segoe UI",Roboto,Arial,sans-serif'; cx.textBaseline = "middle";
+    rr(22, y, S - 44, h, 14); cx.fillStyle = "#fff"; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = "#000"; cx.stroke();
+    cx.fillStyle = "#000"; cx.font = '800 22px "Segoe UI",Roboto,Arial,sans-serif'; cx.textBaseline = "middle";
     cx.fillText("ÁTJEL SZÁM", 44, y + h / 2);
     const lx = 44 + cx.measureText("ÁTJEL SZÁM").width + 26, mw = S - 64 - lx;
     if(a){ const f = fit(a, mw, Math.min(66, h - 22), 900); cx.font = `900 ${f}px "Segoe UI",Roboto,Arial,sans-serif`; cx.fillText(a, lx, y + h / 2 + 2); }
-    else { cx.strokeStyle = "rgba(255,255,255,.55)"; cx.setLineDash([8, 7]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(lx, y + h / 2 + 18); cx.lineTo(S - 54, y + h / 2 + 18); cx.stroke(); cx.setLineDash([]); }
+    else { cx.strokeStyle = "rgba(0,0,0,.45)"; cx.setLineDash([8, 7]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(lx, y + h / 2 + 18); cx.lineTo(S - 54, y + h / 2 + 18); cx.stroke(); cx.setLineDash([]); }
   }
 
   function drawA(){
     const c = D.c, bb = bbox(c); if(!bb) return;
-    const barH = 112, area = { x:20, y:20, w:S - 40, h:S - 40 - barH - 16 };
+    const barH = 92, area = { x:12, y:12, w:S - 24, h:S - 24 - barH - 12 };
     const k = Math.min(area.w / bb.w, area.h / bb.h), w = bb.w * k, h = bb.h * k;
     cx.imageSmoothingQuality = "high";
     cx.drawImage(c, bb.x, bb.y, bb.w, bb.h, area.x + (area.w - w) / 2, area.y, w, h);
-    atjelBar(S - 20 - barH, barH);
+    atjelBar(S - 14 - barH, barH);
+    ink();
+  }
+  /* nyomtatóbarát: fekete-fehér, éles, a sárga logó is fekete, a halvány szürke kifehéredik */
+  function ink(){
+    const W = cv.width, im = cx.getImageData(0, 0, W, W), d = im.data;
+    for(let i = 0; i < d.length; i += 4){
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      let v = Math.min(r, g, b) < 120 && Math.max(r, g, b) - Math.min(r, g, b) > 60 ? 0 : (0.299 * r + 0.587 * g + 0.114 * b);
+      v = v < 150 ? 0 : v > 232 ? 255 : (v - 150) / 82 * 255;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    cx.putImageData(im, 0, 0);
   }
 
   function drawB(){
@@ -234,7 +246,7 @@ input.in:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(251,
   }
 
   function draw(){
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#fff"; cx.fillRect(0, 0, S, S);
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.setTransform(cv.width / S, 0, 0, cv.width / S, 0, 0);
     $("#empty").style.display = D ? "none" : "";
     $("#print").disabled = $("#png").disabled = !D;
     if(!D) return;
