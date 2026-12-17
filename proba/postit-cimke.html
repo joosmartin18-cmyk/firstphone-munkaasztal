@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-it szállítási címke · PRÓBA</title>
+<style>
+:root{--y:#FBAC01;--bg:#0f0d0a;--card:#1a1612;--ln:rgba(255,255,255,.09);--tx:#f3ede2;--mu:#a99f8e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,rgba(251,172,1,.12),transparent 60%),var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+.tag{display:inline-block;background:var(--y);color:#1a1206;font-weight:800;font-size:11px;letter-spacing:.08em;padding:3px 9px;border-radius:99px}
+h1{margin:10px 0 4px;font-size:26px}
+h1 b{color:var(--y)}
+.sub{color:var(--mu);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px}
+.card h2 i{font-style:normal;width:26px;height:26px;border-radius:9px;background:rgba(251,172,1,.16);color:var(--y);display:grid;place-items:center;font-size:13px;font-weight:800}
+.drop{display:block;border:2px dashed rgba(251,172,1,.45);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.on{background:rgba(251,172,1,.08);border-color:var(--y)}
+.drop b{display:block;font-size:16px;color:var(--y)}
+.drop small{color:var(--mu)}
+.drop input{display:none}
+label.f{display:block;margin:14px 0 6px;font-weight:700;font-size:13px}
+input.in{width:100%;background:#0d0b08;border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:12px 14px;font-size:20px;font-weight:800;letter-spacing:.04em}
+input.in:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(251,172,1,.2)}
+.hint{color:var(--mu);font-size:12px;margin-top:6px}
+.fn{margin-top:10px;font-size:13px;color:#cfe9c9;min-height:18px;word-break:break-all}
+.err{color:#ff8a7a}
+.vs{display:flex;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.vs button{flex:1;min-width:140px;border:1px solid var(--ln);background:#0d0b08;color:var(--tx);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font:inherit}
+.vs button b{display:block;font-size:14px}
+.vs button small{color:var(--mu);font-size:12px}
+.vs button.on{border-color:var(--y);background:rgba(251,172,1,.1)}
+.vs button.on b{color:var(--y)}
+.stage{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.pi{position:relative;width:min(100%,420px);aspect-ratio:1;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.2);transform:rotate(-1deg);transition:transform .3s}
+.pi:hover{transform:rotate(0)}
+.pi canvas{width:100%;height:100%;display:block;border-radius:6px}
+.pi .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#888;font-size:14px;padding:30px}
+.side{flex:1;min-width:220px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:13px 22px;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(180deg,#ffc53d,var(--y));color:#1a1206;box-shadow:0 8px 24px rgba(251,172,1,.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.gh{background:#0d0b08;color:var(--tx);border:1px solid var(--ln);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.note{margin-top:14px;font-size:13px;color:var(--mu);border-left:3px solid var(--y);padding:6px 0 6px 10px}
+.mm{font-size:12px;color:var(--mu);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">PRÓBA</span>
+  <h1>Szállítási címke <b>post-itre</b></h1>
+  <p class="sub">Töltsd fel a webshopos rendelés PDF-jét, írd be az átjel számot — a program egy 75×75 mm-es post-itre teszi.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2><i>1</i>Rendelés PDF</h2>
+      <label class="drop" id="drop"><b>📄 PDF feltöltése</b><small>kattints, vagy húzd ide a fájlt</small><input type="file" id="file" accept="application/pdf,.pdf"></label>
+      <div class="fn" id="fn"></div>
+      <h2 style="margin-top:18px"><i>2</i>Átjel szám</h2>
+      <input class="in" id="atjel" placeholder="pl. 123456" autocomplete="off" inputmode="text">
+      <div class="hint">Külön, jól látható fekete sávba kerül.</div>
+    </div>
+
+    <div class="card">
+      <h2><i>3</i>Melyik legyen?</h2>
+      <div class="vs" id="vs">
+        <button data-v="b" class="on"><b>Ugyanez, nagyobb betűvel</b><small>ugyanazok az adatok, ugyanabban a sorrendben, olvasható méretben</small></button>
+        <button data-v="a"><b>Pontos másolat</b><small>a PDF kicsinyítve, ahogy van — apró betű</small></button>
+      </div>
+      <div class="stage">
+        <div class="pi" id="pi"><canvas id="cv" width="900" height="900"></canvas><div class="empty" id="empty">Itt jelenik meg a post-it,<br>amint feltöltöd a PDF-et.</div></div>
+        <div class="side">
+          <div class="row" style="margin-top:0">
+            <button class="btn" id="print" disabled>🖨️ Nyomtatás (post-it)</button>
+            <button class="btn gh" id="png" disabled>⬇ Kép mentése</button>
+          </div>
+          <div class="mm">Méret: 75 × 75 mm · egy rendelés = egy post-it</div>
+          <div class="note">A feltöltött PDF csak ezen a gépen, a böngészőben marad — nem megy fel sehova.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../lib/pdfjs-3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const cv = $("#cv"), cx = cv.getContext("2d"), S = 900;   /* 12 px/mm */
+  let V = "b", D = null;   /* D = { page canvas, text model } */
+  try{ pdfjsLib.GlobalWorkerOptions.workerSrc = "../lib/pdfjs-3.11.174/pdf.worker.min.js"; }catch(e){}
+
+  /* ---------- PDF beolvasás ---------- */
+  async function load(file){
+    $("#fn").className = "fn"; $("#fn").textContent = "Beolvasás…";
+    try{
+      const buf = await file.arrayBuffer();
+      const doc = await pdfjsLib.getDocument({ data:buf }).promise;
+      const pg = await doc.getPage(1);
+      const vp = pg.getViewport({ scale:4 });
+      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext:g, viewport:vp }).promise;
+      const tc = await pg.getTextContent();
+      const H = pg.getViewport({ scale:1 }).height;
+      const items = tc.items.filter(t=> t.str && t.str.trim()).map(t=> ({ s:t.str, x:t.transform[4], y:H - t.transform[5], w:t.width, h:Math.abs(t.transform[3]) || 10, b:/bold/i.test((tc.styles[t.fontName] || {}).fontFamily || "") || /bold|Bd/i.test(t.fontName) }));
+      D = { c, sc:4, H, items, m:parse(items) };
+      $("#fn").textContent = "✓ " + file.name;
+      draw();
+    }catch(e){ D = null; $("#fn").className = "fn err"; $("#fn").textContent = "Nem sikerült beolvasni: " + (e.message || e); draw(); }
+  }
+
+  /* sorokba rendezés (y szerint) */
+  function lines(items){
+    const L = [];
+    items.slice().sort((a, b)=> a.y - b.y || a.x - b.x).forEach(t=>{
+      let l = L.find(l=> Math.abs(l.y - t.y) < 3); if(!l){ l = { y:t.y, t:[] }; L.push(l); } l.t.push(t); });
+    L.forEach(l=> l.t.sort((a, b)=> a.x - b.x)); return L.sort((a, b)=> a.y - b.y);
+  }
+  const txt = arr => arr.map(t=> t.s).join(" ").replace(/\s+/g, " ").trim();
+
+  function parse(items){
+    const L = lines(items);
+    const hi = L.findIndex(l=> /Megnevez/i.test(txt(l.t)) && /Mennyis/i.test(txt(l.t)));
+    const ti = L.findIndex(l=> /Rendel[ée]s adatai/i.test(txt(l.t)));
+    const top = L.slice(ti >= 0 ? ti + 1 : 0, hi >= 0 ? hi : L.length);
+    /* kulcs–érték: a címkék bal oldalt, az érték a jobb hasábban */
+    const head = hi >= 0 ? L[hi].t : [];
+    const xq = (head.find(t=> /Mennyis/i.test(t.s)) || { x:380 }).x - 8;
+    const valX = (()=>{ const xs = top.flatMap(l=> l.t.map(t=> t.x)).filter(x=> x > 150).sort((a, b)=> a - b); return xs.length ? xs[0] - 4 : 300; })();
+    const labs = [], vals = [];
+    top.forEach(l=>{ const a = l.t.filter(t=> t.x < valX), b = l.t.filter(t=> t.x >= valX);
+      if(a.length) labs.push({ y:l.y, k:txt(a), v:[], big:a[0].h > 11 });
+      if(b.length) vals.push({ y:l.y, s:txt(b), b:b.some(t=> t.b), big:b[0].h > 11 }); });
+    vals.forEach(v=>{ let best = null, d = 1e9; labs.forEach(lb=>{ const dd = Math.abs(lb.y - v.y); if(dd < d){ d = dd; best = lb; } }); if(best) best.v.push(v); });
+    /* termék-táblázat */
+    const rows = [];
+    if(hi >= 0){
+      const body = L.slice(hi + 1);
+      const qRows = body.filter(l=> l.t.some(t=> t.x >= xq));
+      qRows.forEach(l=>{ const n = l.t.filter(t=> t.x < xq), r = l.t.filter(t=> t.x >= xq); rows.push({ y:l.y, n:n.length ? [{ y:l.y, s:txt(n) }] : [], c:r.map(t=> t.s.trim()) }); });
+      body.filter(l=> !l.t.some(t=> t.x >= xq)).forEach(l=>{ let best = null, d = 1e9; rows.forEach(r=>{ const dd = Math.abs(r.y - l.y); if(dd < d){ d = dd; best = r; } }); if(best && d < 20) best.n.push({ y:l.y, s:txt(l.t) }); });
+      rows.forEach(r=>{ r.n.sort((a, b)=> a.y - b.y); r.name = r.n.map(x=> x.s).join(" "); });
+    }
+    const order = (labs.find(l=> /Rendel[ée]ssz[áa]m/i.test(l.k)) || {}).v;
+    return { kv:labs, rows, order:order && order[0] ? order[0].s : "" };
+  }
+
+  /* fehér szél levágása a renderelt lapról */
+  function bbox(c, y0, y1){
+    const g = c.getContext("2d"), W = c.width, H = c.height, d = g.getImageData(0, y0 || 0, W, (y1 || H) - (y0 || 0)).data, w = W, h = (y1 || H) - (y0 || 0);
+    let x1 = w, x2 = -1, ya = h, yb = -1;
+    for(let y = 0; y < h; y += 2) for(let x = 0; x < w; x += 2){ const i = (y * w + x) * 4; if(d[i] < 235 || d[i + 1] < 235 || d[i + 2] < 235){ if(x < x1) x1 = x; if(x > x2) x2 = x; if(y < ya) ya = y; if(y > yb) yb = y; } }
+    if(x2 < 0) return null; return { x:x1, y:ya + (y0 || 0), w:x2 - x1 + 2, h:yb - ya + 2 };
+  }
+
+  /* ---------- rajz ---------- */
+  function rr(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function fit(s, max, px, wt){ let f = px; do{ cx.font = `${wt || 400} ${f}px "Segoe UI",Roboto,Arial,sans-serif`; if(cx.measureText(s).width <= max) break; f -= .5; }while(f > 9); return f; }
+  function wrap(s, max){ const w = s.split(" "), out = []; let cur = ""; w.forEach(x=>{ const t = cur ? cur + " " + x : x; if(cx.measureText(t).width > max && cur){ out.push(cur); cur = x; } else cur = t; }); if(cur) out.push(cur); return out; }
+
+  function atjelBar(y, h){
+    const a = $("#atjel").value.trim();
+    rr(20, y, S - 40, h, 16); cx.fillStyle = "#000"; cx.fill();
+    cx.fillStyle = "#fff"; cx.font = '800 22px "Segoe UI",Roboto,Arial,sans-serif'; cx.textBaseline = "middle";
+    cx.fillText("ÁTJEL SZÁM", 44, y + h / 2);
+    const lx = 44 + cx.measureText("ÁTJEL SZÁM").width + 26, mw = S - 64 - lx;
+    if(a){ const f = fit(a, mw, Math.min(66, h - 22), 900); cx.font = `900 ${f}px "Segoe UI",Roboto,Arial,sans-serif`; cx.fillText(a, lx, y + h / 2 + 2); }
+    else { cx.strokeStyle = "rgba(255,255,255,.55)"; cx.setLineDash([8, 7]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(lx, y + h / 2 + 18); cx.lineTo(S - 54, y + h / 2 + 18); cx.stroke(); cx.setLineDash([]); }
+  }
+
+  function drawA(){
+    const c = D.c, bb = bbox(c); if(!bb) return;
+    const barH = 112, area = { x:20, y:20, w:S - 40, h:S - 40 - barH - 16 };
+    const k = Math.min(area.w / bb.w, area.h / bb.h), w = bb.w * k, h = bb.h * k;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(c, bb.x, bb.y, bb.w, bb.h, area.x + (area.w - w) / 2, area.y, w, h);
+    atjelBar(S - 20 - barH, barH);
+  }
+
+  function drawB(){
+    const c = D.c, sc = D.sc, m = D.m;
+    /* fejléc: a PDF tetejéről (logó + vonalkód) képként, változatlanul */
+    const ty = (D.items.find(t=> /Rendel[ée]s adatai/i.test(t.s)) || { y:120 }).y;
+    const hy = Math.max.apply(null, D.items.filter(t=> t.y < ty - 30).map(t=> t.y).concat([40])) + 6;
+    const hb = bbox(c, 0, Math.round(hy * sc));
+    let y = 18;
+    if(hb){ const maxH = 118, k = Math.min((S - 40) / hb.w, maxH / hb.h), w = hb.w * k, h = hb.h * k; cx.drawImage(c, hb.x, hb.y, hb.w, hb.h, (S - w) / 2, y, w, h); y += h + 10; }
+    const barH = 104; atjelBar(y, barH); y += barH + 12;
+    /* adatok: ugyanazok a sorok, ugyanabban a sorrendben */
+    const kv = m.kv.filter(r=> r.v.length && !/Rendel[ée]s adatai/i.test(r.k));
+    const rows = m.rows;
+    const avail = S - 20 - y;
+    const nL = kv.reduce((n, r)=> n + r.v.length, 0) + rows.length * 1.6 + 1.2;
+    let fs = Math.max(15, Math.min(27, Math.floor(avail / nL / 1.42)));
+    const lh = Math.round(fs * 1.36), LX = 24, VX = 292, VW = S - VX - 24;
+    cx.textBaseline = "alphabetic";
+    rr(LX - 6, y - 4, S - 2 * LX + 12, kv.reduce((n, r)=> n + r.v.length, 0) * lh + 12, 12); cx.strokeStyle = "#000"; cx.lineWidth = 2; cx.stroke();
+    let yy = y + 4;
+    kv.forEach((r, i)=>{
+      const big = /Fizetend/i.test(r.k);
+      cx.fillStyle = "#333"; cx.font = `500 ${fs - 2}px "Segoe UI",Roboto,Arial,sans-serif`;
+      const ly = yy + (r.v.length - 1) * lh / 2 + fs;
+      cx.fillText(r.k, LX + 6, ly);
+      r.v.forEach((v, j)=>{ cx.fillStyle = "#000"; const wt = big ? 900 : 700; const f = fit(v.s, VW, big ? fs + 4 : fs, wt); cx.font = `${wt} ${f}px "Segoe UI",Roboto,Arial,sans-serif`; cx.fillText(v.s, VX, yy + j * lh + fs); });
+      yy += r.v.length * lh;
+      if(i < kv.length - 1){ cx.strokeStyle = "rgba(0,0,0,.25)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(LX, yy + 3); cx.lineTo(S - LX, yy + 3); cx.stroke(); }
+    });
+    cx.strokeStyle = "rgba(0,0,0,.25)"; cx.beginPath(); cx.moveTo(VX - 12, y - 4); cx.lineTo(VX - 12, yy + 8); cx.stroke();
+    yy += fs + 18;
+    /* termékek */
+    if(rows.length){
+      const cw = [S - 2 * LX - 336, 46, 140, 150]; const cxs = [LX, LX + cw[0], LX + cw[0] + cw[1], LX + cw[0] + cw[1] + cw[2]];
+      cx.fillStyle = "#000"; rr(LX - 6, yy - fs + 2, S - 2 * LX + 12, lh, 8); cx.fill();
+      cx.fillStyle = "#fff"; cx.font = `800 ${fs - 4}px "Segoe UI",Roboto,Arial,sans-serif`;
+      ["Megnevezés", "Db", "Egységár", "Összesen"].forEach((h, i)=>{ if(i){ cx.textAlign = "right"; cx.fillText(h, cxs[i] + cw[i] - 4, yy + 4); cx.textAlign = "left"; } else cx.fillText(h, cxs[0] + 4, yy + 4); });
+      yy += lh;
+      rows.forEach(r=>{
+        cx.fillStyle = "#000"; cx.font = `500 ${fs - 3}px "Segoe UI",Roboto,Arial,sans-serif`;
+        const nl = wrap(r.name, cw[0] - 8).slice(0, 3);
+        nl.forEach((s, j)=> cx.fillText(s, cxs[0] + 4, yy + j * (lh - 6) + 2));
+        cx.textAlign = "right"; const cc = r.c.join(" ").match(/^(\d+)\s+(.+?Ft)\s+(.+?Ft)$/);
+        const vals = cc ? [cc[1], cc[2], cc[3]] : r.c.slice(0, 3);
+        vals.forEach((v, i)=>{ const f = fit(v, cw[i + 1] - 6, fs - 3, i === 2 ? 800 : 400); cx.font = `${i === 2 ? 800 : 400} ${f}px "Segoe UI",Roboto,Arial,sans-serif`; cx.fillText(v, cxs[i + 1] + cw[i + 1] - 4, yy + 2); });
+        cx.textAlign = "left";
+        yy += Math.max(1, nl.length) * (lh - 6) + 6;
+        cx.strokeStyle = "rgba(0,0,0,.2)"; cx.beginPath(); cx.moveTo(LX, yy - lh + 14); cx.lineTo(S - LX, yy - lh + 14); cx.stroke();
+      });
+    }
+  }
+
+  function draw(){
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = "#fff"; cx.fillRect(0, 0, S, S);
+    $("#empty").style.display = D ? "none" : "";
+    $("#print").disabled = $("#png").disabled = !D;
+    if(!D) return;
+    try{ V === "a" ? drawA() : drawB(); }catch(e){ console.error(e); }
+  }
+
+  /* ---------- nyomtatás 75×75 mm ---------- */
+  function print(){
+    const url = cv.toDataURL("image/png");
+    const f = document.createElement("iframe"); f.style.cssText = "position:fixed;width:0;height:0;border:0;left:-9999px";
+    document.body.appendChild(f);
+    const d = f.contentDocument;
+    d.open(); d.write(`<!doctype html><html><head><style>@page{size:75mm 75mm;margin:0}html,body{margin:0;padding:0}img{width:75mm;height:75mm;display:block}</style></head><body><img src="${url}"></body></html>`); d.close();
+    const im = d.querySelector("img");
+    const go = ()=>{ f.contentWindow.focus(); f.contentWindow.print(); setTimeout(()=> f.remove(), 2000); };
+    im.complete ? setTimeout(go, 50) : im.onload = go;
+  }
+
+  $("#file").addEventListener("change", e=>{ const f = e.target.files[0]; if(f) load(f); });
+  const dr = $("#drop");
+  ["dragenter", "dragover"].forEach(ev=> dr.addEventListener(ev, e=>{ e.preventDefault(); dr.classList.add("on"); }));
+  ["dragleave", "drop"].forEach(ev=> dr.addEventListener(ev, e=>{ e.preventDefault(); dr.classList.remove("on"); }));
+  dr.addEventListener("drop", e=>{ const f = e.dataTransfer.files[0]; if(f) load(f); });
+  $("#atjel").addEventListener("input", draw);
+  $("#vs").addEventListener("click", e=>{ const b = e.target.closest("button[data-v]"); if(!b) return; V = b.dataset.v; document.querySelectorAll("#vs button").forEach(x=> x.classList.toggle("on", x === b)); draw(); });
+  $("#print").onclick = print;
+  $("#png").onclick = ()=>{ const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "postit_" + ((D && D.m.order) || "cimke").replace(/[^\w-]/g, "") + ".png"; a.click(); };
+  window.__piLoad = load; window.__piV = v=>{ V = v; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>
