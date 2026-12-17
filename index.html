@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261217-092627";</script>
+<script>window.FP_BUILD="20261217-093504";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -60337,7 +60337,8 @@ html.ui-uj body.cl-acc #app-cetli#app-cetli .cl-main .tab-panel.active .grid > d
     const out = {}; let any = false;
     await Promise.all(employees().map(async p=>{ try{ const d = await C.db.collection("boltok").doc(C.target).collection("cal").doc(p.id).get(); if(!d.exists) return;
       (d.data().req || []).forEach(x=>{ try{ const r = JSON.parse(x); if(r && r.d && REQ_T[r.t]){ r.p = p.id; r.src = "tel"; if(r.tm) r.why = "🕘 " + String(r.tm).replace("-", "–") + (r.why ? " · " + r.why : ""); (out[r.d] = out[r.d] || []).push(r); any = true; } }catch(e){} }); }catch(e){} }));
-    const changed = JSON.stringify(out) !== JSON.stringify(telReqs); telReqs = out; if(changed && activePage === "beosztas"){ renderCalendar(); try{ renderSummary(); }catch(e){} }
+    const srt = o=>{ const z = {}; Object.keys(o).sort().forEach(k=>{ z[k] = o[k].slice().sort((a, b)=> String(a.id || a.p + a.t).localeCompare(String(b.id || b.p + b.t))); }); return z; };
+    const so = srt(out), changed = JSON.stringify(so) !== JSON.stringify(srt(telReqs || {})); telReqs = so; if(changed && activePage === "beosztas"){ renderCalendar(); try{ renderSummary(); }catch(e){} }
   }
   /* telefonos kérések: betöltés, amint a felhő elérhető, utána percenként (és ha a lap újra előtérbe kerül) */
   setInterval(()=>{ try{ if(!document.hidden) reqLoadTel(); }catch(e){} }, 20000);
@@ -78062,12 +78063,16 @@ html.m-app #maPage .mt-row .mt-rt{ padding:4px 8px; } html.m-app #maPage .mt-rt-
     if(cur && g.classList.contains("fp-fit") && g.offsetHeight <= cur + 4){ var over = document.documentElement.scrollHeight - innerHeight; if(over > 0) h = Math.max(300, Math.min(h, cur - over)); else if(Math.abs(h - cur) < 60 && over > -40) h = cur; }
     /* a naptár a tartalma miatt nem tud a kért magasságra zsugorodni → ne nőjön vissza (különben két érték közt ugrált: villogás) */
     else if(cur && !fitRz && g.classList.contains("fp-fit") && g.offsetHeight > cur + 4) h = Math.min(h, cur);
+    /* ugrálás-védelem: ha egy korábbi magasság visszajönne (A→B→A), a kisebbiknél marad, amíg az ablak vagy a hónap nem változik */
+    var sig = innerWidth + "x" + innerHeight + ":" + g.children.length;
+    if(fitRz || sig !== fitSig){ fitSig = sig; fitHist = []; fitLock = 0; }
+    if(fitLock){ h = fitLock; } else if(cur && h !== cur){ if(fitHist.indexOf(h) >= 0){ fitLock = Math.min(h, cur); h = fitLock; } fitHist.push(cur); if(fitHist.length > 8) fitHist.shift(); }
     fitRz = 0;
     try{ var nRows = Math.max(4, Math.round(g.children.length / 7)); if(g.style.getPropertyValue("--calRows") !== String(nRows)) g.style.setProperty("--calRows", String(nRows)); }catch(e){}
     var v = h + "px"; if(g.style.getPropertyValue("--calH") !== v){ g.style.setProperty("--calH", v); var s = document.getElementById("uiSide"); if(s) s.style.setProperty("--calH", v); }
     if(!g.classList.contains("fp-fit")) g.classList.add("fp-fit");
   }
-  var fitRz = 1; addEventListener("resize", function(){ fitRz = 1; requestAnimationFrame(fit); });
+  var fitRz = 1, fitSig = "", fitHist = [], fitLock = 0; addEventListener("resize", function(){ fitRz = 1; requestAnimationFrame(fit); });
   setInterval(fit, 1200); setTimeout(fit, 300); setTimeout(fit, 700);
   window.fpCompactFit = fit;
   /* napszámláló keret: arány = ledolgozott nap / cél, szín = a dolgozó színe (a monogram háttere) */
@@ -80374,6 +80379,33 @@ html.fp-lite #m1H .m1hero::after,html.fp-lite #m1H .m1rg.m1bad::after{animation:
   new MutationObserver(function(){ if(!pend){ pend=1; requestAnimationFrame(tick); } }).observe(D.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   setInterval(tick,5000); addEventListener("resize",function(){ setTimeout(sync,50); });
   D.addEventListener("keydown",function(e){ if(e.key==="Escape") shut(); });
+})();
+</script>
+
+<script id="jumpDiagJs">
+/* ?ugras=1 — 30 mp-ig figyeli, mi mozdul el az oldalon (naptár-ugrálás keresése), és kiírja a képernyőre */
+(function(){
+  try{ if(!/[?&]ugras=1/.test(location.search)) return; }catch(e){ return; }
+  var T0 = 0, log = [], last = {}, muts = [], box = null;
+  var SEL = { naptar:"#calGrid", fejlec:".month-row", szamlalo:"#summary", gombsor:"#actionsWrap", also:"#prevBannerWrap", jel:"#legend", oldal:"html" };
+  function nm(n){ if(!n || n.nodeType !== 1) n = n && n.parentNode; if(!n) return "?"; return (n.id ? "#" + n.id : (n.tagName || "").toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/).slice(0, 2).join(".") : "")).slice(0, 40); }
+  function start(){
+    T0 = performance.now();
+    box = document.createElement("div"); box.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;max-width:min(560px,94vw);max-height:46vh;overflow:auto;background:#111;color:#ffd36a;border:2px solid #FBAC01;border-radius:12px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;box-shadow:0 10px 30px rgba(0,0,0,.6)";
+    box.textContent = "Mérés fut… (30 mp) — ne kattints semmire"; document.body.appendChild(box);
+    new MutationObserver(function(ms){ var t = ((performance.now() - T0) / 1000).toFixed(1); ms.forEach(function(x){ if(box && box.contains(x.target)) return; if(/maClock|fcChip/.test(nm(x.target))) return; muts.push(t + " " + nm(x.target) + (x.attributeName ? "@" + x.attributeName : "")); if(muts.length > 400) muts.shift(); }); })
+      .observe(document.body, { childList:true, subtree:true, attributes:true, attributeFilter:["class", "style"] });
+    (function f(){
+      var t = (performance.now() - T0) / 1000;
+      Object.keys(SEL).forEach(function(k){ var e = document.querySelector(SEL[k]); if(!e) return; var r = k === "oldal" ? { top:0, height:document.documentElement.scrollHeight } : e.getBoundingClientRect(); var s = Math.round(r.top) + "/" + Math.round(r.height);
+        if(last[k] !== undefined && last[k] !== s && log.length < 60){ var near = muts.filter(function(m){ return Math.abs(parseFloat(m) - t) < 0.15; }).slice(-3).map(function(m){ return m.split(" ").slice(1).join(" "); });
+          log.push(t.toFixed(1) + "s " + k + " " + last[k] + "→" + s + (near.length ? "  ← " + near.join(", ") : "")); }
+        last[k] = s; });
+      if(t < 30) requestAnimationFrame(f);
+      else box.textContent = "UGRÁS-MÉRÉS (" + innerWidth + "×" + innerHeight + ", " + (window.devicePixelRatio || 1) + "x, " + (window.FP_BUILD || "") + ")\n" + (log.length ? log.join("\n") : "Semmi nem mozdult 30 mp alatt.") + "\n\nKérlek, erről küldj képet!";
+    })();
+  }
+  setTimeout(function(){ try{ var b = document.querySelector('#pageSwitch [data-page="beosztas"]'); if(b) b.click(); }catch(e){} setTimeout(start, 3000); }, 9000);
 })();
 </script>
 </body>
