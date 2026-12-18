@@ -25496,7 +25496,7 @@
 <style>html:not(.ui-uj) #pageSwitch .ps-btn[data-page="ma"], html:not(.ui-uj) #pageSwitch .ui-nav-rend{display:none !important;}</style>
 </head>
 <body>
-<script>window.FP_BUILD="20261218-172747";</script>
+<script>window.FP_BUILD="20261218-201248";</script>
 <script>/* ☕ munkaközi szünet: 6 óránál hosszabb műszakban (alap: 60 perc, az admin munkaidő-beállítása szerint) — csak egyszer, összesítve jelenik meg */
 window.fpBrkMin=function(){try{var c=JSON.parse(localStorage.getItem("firstphone_admin_cfg")||"null"),w=c&&c.wt;if(!w||!w.brkV)return 60;var u=window.FP_CLOUD&&FP_CLOUD.user&&FP_CLOUD.user.uid,s=u&&w.st&&w.st[u];if(s&&s.brk!==""&&s.brk!=null)return +s.brk;return +w.brk||0;}catch(e){return 60;}};
 window.fpBrk=function(a,b){function m(x){if(typeof x==="number")return x;var r=/(\d{1,2})[:.](\d{2})/.exec(String(x||""));return r?+r[1]*60+ +r[2]:null;}var s=m(a),e=m(b);if(s==null||e==null||e-s<=360)return 0;return window.fpBrkMin();};
@@ -70898,6 +70898,23 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
     let done = false; const onF = ()=> setTimeout(()=>{ if(!i.files || !i.files.length) fin(null); }, 1500);
     const fin = f=>{ if(done) return; done = true; window.removeEventListener("focus", onF); setTimeout(()=> i.remove(), 200); r(f || null); };
     i.onchange = ()=> fin(i.files && i.files[0]); i.addEventListener("cancel", ()=> fin(null)); setTimeout(()=> window.addEventListener("focus", onF), 400); i.click(); }); }
+  /* 2026-12-18 (Martin: „Nem egyezik!!!”): a böngésző PDF-nézője a fejlécben a blob-azonosítót mutatta a fájl neve helyett —
+     a PDF végére egy kis kiegészítést fűzünk (növekményes frissítés), benne a /Title = a dokumentum neve; a néző ezt írja ki */
+  async function pdfTitled(bl, title){
+    if(!title) return bl;
+    const u8 = new Uint8Array(await bl.arrayBuffer()), s = new TextDecoder("latin1").decode(u8);
+    if(!/^%PDF-/.test(s) || /\/Encrypt\b/.test(s)) return bl;
+    const sx = s.match(/startxref\s+(\d+)\s*%%EOF\s*$/); if(!sx) return bl;
+    const rs = s.match(/\/Root\s+(\d+\s+\d+)\s+R/g), zs = s.match(/\/Size\s+(\d+)/g); if(!rs || !zs) return bl;
+    const root = rs[rs.length - 1].replace(/\/Root\s+/, "").replace(/\s+R$/, ""), size = Math.max.apply(null, zs.map(x=> +x.replace(/\D+/g, "")));
+    let hx = "FEFF"; for(const ch of String(title).slice(0, 200)){ const c = ch.charCodeAt(0); hx += (c > 0xFFFF ? 0x3F : c).toString(16).toUpperCase().padStart(4, "0"); }
+    const pre = s.endsWith("\n") ? "" : "\n", off = u8.length + pre.length, N = size;
+    const obj = `${N} 0 obj\n<< /Title <${hx}> /Producer (FirstPhone Munkaasztal) >>\nendobj\n`;
+    const xo = off + obj.length;
+    const tail = `xref\n0 1\n0000000000 65535 f \n${N} 1\n${String(off).padStart(10, "0")} 00000 n \ntrailer\n<< /Size ${N + 1} /Root ${root} R /Info ${N} 0 R /Prev ${sx[1]} >>\nstartxref\n${xo}\n%%EOF\n`;
+    return new Blob([u8, pre + obj + tail], { type:"application/pdf" });
+  }
+  window.__fpPdfTitled = pdfTitled;
   function saveBlob(bl, name){ const u = URL.createObjectURL(bl), a = document.createElement("a"); a.href = u; a.download = name.replace(/[\\/:*?"<>|]+/g, "_"); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=> URL.revokeObjectURL(u), 4000); }
   function rot90(cv){ const c = document.createElement("canvas"); c.width = cv.height; c.height = cv.width; const x = c.getContext("2d"); x.translate(c.width, 0); x.rotate(Math.PI / 2); x.drawImage(cv, 0, 0); return c; }
   /* szerkesztő: 1) sarkok igazítása  2) előnézet + szűrő + forgatás → kész vászon (vagy null, ha mégse) */
@@ -71122,6 +71139,7 @@ body[data-tab="pdfpi"] #slipActions, body[data-tab="pdfpi"] #sbBar, body[data-ta
       if(v === "del"){ if(b.dataset.arm !== "1"){ b.dataset.arm = "1"; b.textContent = "Törlöd?"; b.classList.add("arm"); setTimeout(()=>{ if(b.isConnected){ b.dataset.arm = ""; b.innerHTML = '🗑<span class="sc-ml">Törlés</span>'; b.classList.remove("arm"); } }, 3000); return; } close(); await del(it); }
     });
     try{ const PG = it.np > 1 ? await pagesOf(it) : null; PGv = PG; blob = PG ? PG[0] : await fileOf(it); url = URL.createObjectURL(blob); if(!m.isConnected){ URL.revokeObjectURL(url); return; }
+      if(!PG && it.kind === "pdf"){ try{ const tb = await pdfTitled(blob, it.name || ""); if(tb !== blob){ URL.revokeObjectURL(url); url = URL.createObjectURL(tb); } }catch(_){} }
       const vb = m.querySelector(".sc-vb"); vb.innerHTML = PG ? `<div class="sc-pgs">${PG.map((b, i)=> `<figure><img src="${i ? URL.createObjectURL(b) : url}" alt="${i + 1}. oldal"><figcaption>${i + 1} / ${PG.length}</figcaption></figure>`).join("")}</div>` : it.kind === "pdf" ? `<iframe class="sc-pdf" src="${url}" title="${E(it.name)}"></iframe><a class="sc-open" href="${url}" target="_blank" rel="noopener">↗ Megnyitás új lapon</a>` : `<img class="sc-img" src="${url}" alt="${E(it.name)}" title="Kattints a nagyításhoz">`;
     }catch(e){ const ld = m.querySelector(".sc-ld"); if(ld) ld.innerHTML = "⚠ " + E(e && e.message || e); }
   }
