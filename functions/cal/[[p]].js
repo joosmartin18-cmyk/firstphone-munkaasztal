@@ -1062,7 +1062,7 @@ ${dutyHtml}${hero}${h4}${w4}
   var BASE=${JSON.stringify(o.base)}, list=[];
   function es(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var CLN={'ÁTVÉTELI_ELISMERVÉNY':'Átvételi elismervény','SZÁMLA':'Számla','ZÁRÁS':'Zárás','TÉVES_BEVITEL':'Téves bevitel','SZTORNÓ':'Sztornó','PÉNZ_KI':'Pénz ki','PÉNZ_BE':'Pénz be','LELTÁR':'Leltár'};
-  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||(x.p>=60?'run':''))+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?'✓ Elküldve — a boltban a Fotók között látszik':x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):x.p>=60?'🔎 Küldés és felismerés…':'Küldés…')+'</small>'+(x.cls||x.pdf?'<span class="f4c">'+(x.cls?'🏷️ Felismertem: '+es(CLN[x.cls]||x.cls):'')+(x.pdf?(x.cls?' · ':'')+'PDF':'')+'</span>':'')+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
+  function draw(){ box.innerHTML=list.map(function(x){ return '<div class="f4r '+(x.st||(x.p>=60?'run':''))+'">'+(x.th?'<img src="'+x.th+'" alt="">':'<i class="f4p">PDF</i>')+'<span><b>'+es(x.n)+'</b><small>'+(x.st==='ok'?(x.pend?'✓ Elküldve · 🔎 felismerés folyamatban…':'✓ Elküldve — a boltban a Fotók között látszik'):x.st==='err'?'⚠ '+es(x.err||'Nem sikerült, próbáld újra'):x.p>=60?'⬆ Küldés…':'Előkészítés…')+'</small>'+(x.cls||x.pdf?'<span class="f4c">'+(x.cls?'🏷️ Felismertem: '+es(CLN[x.cls]||x.cls):'')+(x.pdf?(x.cls?' · ':'')+'PDF':'')+'</span>':'')+(x.st?'':'<div class="f4bar"><i style="width:'+(x.p||8)+'%"></i></div>')+'</span></div>'; }).join(''); }
   function cvOf(src,max){ var w=src.naturalWidth||src.width, h=src.naturalHeight||src.height, k=Math.min(1,max/Math.max(w,h)), c=D.createElement('canvas'); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); var g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(src,0,0,c.width,c.height); return c; }
   /* ✨ feljavítás (Martin, 2026-12-14: „jó látható legyenek a képek”): szintek kifeszítése (a sötét/fakó kép kivilágosodik), enyhe világosítás, élesítés */
   function fix(c){ try{ var w=c.width, h=c.height, g=c.getContext('2d'), id=g.getImageData(0,0,w,h), p=id.data, N=w*h, hs=new Uint32Array(256), hr=new Uint32Array(256), hg=new Uint32Array(256), hb=new Uint32Array(256), i, j;
@@ -1089,10 +1089,12 @@ ${dutyHtml}${hero}${h4}${w4}
       : loadImg(f).then(function(r){ var c=cvOf(r.im,2600); URL.revokeObjectURL(r.u); if(fx&&fx.checked) fix(c); var big=jpeg(c,.88), sm={ url:thumb(c) }, oc=ocrOf(c); if(big.url.length>11000000) big=jpeg(c,.7); c.width=c.height=0; x.th=sm.url; x.p=35; draw(); return { kind:'img', d:big.url.split(',')[1], th:sm.url, w:big.w, h:big.h, ocr:[oc] }; });
     return send(x, job);
   }
+  /* a felismerés a háttérben fut (2026-12-18): 3 mp-enként megnézzük, legfeljebb 15-ször */
+  function poll(x,id,k){ setTimeout(function(){ fetch(BASE+'/phst?id='+encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(j){ if(j&&j.ok&&j.done){ x.pend=false; x.n=j.name||x.n; x.cls=j.cls||''; x.pdf=j.kind==='pdf'; draw(); return; } if(k<14) poll(x,id,k+1); else { x.pend=false; draw(); } }).catch(function(){ if(k<14) poll(x,id,k+1); else { x.pend=false; draw(); } }); }, 3000); }
   function send(x, job){
     return job.then(function(b){ b.name=nm.value.trim(); x.p=60; draw();
       return fetch(BASE+'/photo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(function(r){ return r.json().catch(function(){ return {ok:false,error:'A szerver nem válaszolt.'}; }); }); })
-      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; x.cls=j.cls||''; x.pdf=j.kind==='pdf'; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} })
+      .then(function(j){ if(!j||!j.ok) throw new Error((j&&j.error)||'Nem sikerült elküldeni.'); x.st='ok'; x.n=j.name||x.n; x.cls=j.cls||''; x.pdf=j.kind==='pdf'; x.pend=!!j.pend; draw(); try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} if(j.pend&&j.id) poll(x,j.id,0); })
       .catch(function(e){ x.st='err'; x.err=(e&&e.message)||''; draw(); });
   }
   function go(inp){ var fs=Array.prototype.slice.call(inp.files||[]); inp.value=''; if(!fs.length) return; var p=Promise.resolve(); fs.forEach(function(f){ p=p.then(function(){ return one(f); }); }); p.then(function(){ nm.value=''; }); }
@@ -1162,7 +1164,7 @@ export async function onRequest(context) {
   }
   if (seg.length < 3 || seg.length > 4) return txt("Hiányos naptár link.", 404);
   let [uid, emp, tok, act] = seg; const isIcs = /\.ics$/i.test(tok); tok = tok.replace(/\.ics$/i, "");
-  if (!/^[A-Za-z0-9]{6,64}$/.test(uid) || !/^[A-Za-z0-9_-]{2,40}$/.test(emp) || !/^[A-Za-z0-9]{16,64}$/.test(tok) || (act && !/^(push|notify|manifest|done|req|photo)$/.test(act)) || (act && isIcs)) return txt("Hibás naptár link.", 404);
+  if (!/^[A-Za-z0-9]{6,64}$/.test(uid) || !/^[A-Za-z0-9_-]{2,40}$/.test(emp) || !/^[A-Za-z0-9]{16,64}$/.test(tok) || (act && !/^(push|notify|manifest|done|req|photo|phst)$/.test(act)) || (act && isIcs)) return txt("Hibás naptár link.", 404);
   const M = request.method;
   if (act === "push" || act === "notify" || act === "done" || act === "req" || act === "photo") { if (M !== "POST") return txt("POST kell", 405); }
   else if (M !== "GET" && M !== "HEAD") return txt("GET kell", 405);
@@ -1221,22 +1223,40 @@ export async function onRequest(context) {
          Ha a felismerés nem sikerül, ai:"" → a Munkaasztal később megpróbálja. */
       const OC = (Array.isArray(b.ocr) ? b.ocr : []).slice(0, 4).map(x => String(x || "")).filter(x => x.length > 200 && x.length < 2.6e6 && /^[A-Za-z0-9+/=]+$/.test(x));
       const at0 = Date.now(), W0 = Math.max(0, Math.round(+b.w || 0)), H0 = Math.max(0, Math.round(+b.h || 0));
-      let ai = {}, C = null, title = "";
-      if (env.AI && env.AI.run && OC.length) {
-        try {
-          const out = [];
-          for (let i = 0; i < OC.length; i++) { const r = ocrSplit((await readImg(env.AI, "data:image/jpeg;base64," + OC[i])).raw); if (!title && r.title) title = r.title; out.push(OC.length > 1 ? `— ${i + 1}. oldal —\n${r.text || ""}` : (r.text || "")); }
-          const txt = out.join("\n\n").trim().slice(0, 60000); C = docCls(txt, at0);
-          ai = { ai: "ok", txt, aiT: title.slice(0, 80), aiAt: Date.now() };
-          if (C) { ai.cls = C.cls; ai.lt = C.lt ? 1 : 0; if (!nm0) nm = C.name.slice(0, 90); }
-          else if (!nm0 && title) nm = (title.slice(0, 60) + "_" + dd).replace(/\s+/g, "_");
-        } catch (e) { ai = { ai: "" }; C = null; }
-      }
-      if (C && kind === "img" && W0 > 0 && H0 > 0) { try { const pd = jpgPdfB64(data, W0, H0); if (pd.length <= 11500000) { data = pd; kind = "pdf"; } } catch (e) {} }
+      /* 2026-12-18 (Martin: „NAGYON lassú a feltöltése”): régen előbb kiolvasta (AI, oldalanként egymás után), csak utána mentett és válaszolt.
+         Most azonnal ment és válaszol (ai:"run"), a felismerés + PDF-be csomagolás a háttérben fut (waitUntil, oldalak párhuzamosan);
+         az app a /phst?id= kéréssel nézi meg az eredményt. */
+      const aiGo = !!(env.AI && env.AI.run && OC.length);
       const n = Math.ceil(data.length / CH);
-      for (let i = 0; i < n; i++) await fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) });
+      await Promise.all(Array.from({ length: n }, (_, i) => fsPatch(sa, `${sp}/p/${i}`, { d: data.slice(i * CH, (i + 1) * CH) })));
+      const ai = aiGo ? { ai: "run", aiRunAt: Date.now() } : {};
       await fsPatch(sa, sp, Object.assign({ name: nm, kind, mime: kind === "pdf" ? "application/pdf" : "image/jpeg", size: Math.round(data.length * .75), w: kind === "img" ? W0 : 0, h: kind === "img" ? H0 : 0, th, parts: n, by: String(d.name || "").slice(0, 60) + " (app)", dev: "app-" + emp, at: at0 }, ai));
-      return json({ ok: true, id, name: nm, cls: C ? C.cls : "", kind, title });
+      if (aiGo) context.waitUntil((async () => {
+        try {
+          let title = "";
+          const R = await Promise.all(OC.map(x => readImg(env.AI, "data:image/jpeg;base64," + x).then(v => ocrSplit(v.raw))));
+          const out = R.map((r, i) => { if (!title && r.title) title = r.title; return OC.length > 1 ? `— ${i + 1}. oldal —\n${r.text || ""}` : (r.text || ""); });
+          const txt = out.join("\n\n").trim().slice(0, 60000), C = docCls(txt, at0);
+          const up = { ai: "ok", txt, aiT: title.slice(0, 80), aiAt: Date.now() };
+          if (C) { up.cls = C.cls; up.lt = C.lt ? 1 : 0; if (!nm0) up.name = C.name.slice(0, 90); }
+          else if (!nm0 && title) up.name = (title.slice(0, 60) + "_" + dd).replace(/\s+/g, "_");
+          if (C && kind === "img" && W0 > 0 && H0 > 0) {
+            try { const pd = jpgPdfB64(data, W0, H0); if (pd.length <= 11500000) { const n2 = Math.ceil(pd.length / CH);
+              await Promise.all(Array.from({ length: n2 }, (_, i) => fsPatch(sa, `${sp}/p/${i}`, { d: pd.slice(i * CH, (i + 1) * CH) })));
+              Object.assign(up, { kind: "pdf", mime: "application/pdf", size: Math.round(pd.length * .75), w: 0, h: 0, parts: n2 }); } } catch (e) {}
+          }
+          await fsPatch(sa, sp, up);
+        } catch (e) { try { await fsPatch(sa, sp, { ai: "" }); } catch (_) {} }
+      })());
+      return json({ ok: true, id, name: nm, kind, pend: aiGo ? 1 : 0 });
+    }
+    if (act === "phst") {
+      /* a háttérben futó felismerés eredménye (az app 3 mp-enként kérdezi, legfeljebb ~45 mp-ig) */
+      const id = String(url.searchParams.get("id") || "");
+      if (!/^[a-z0-9]{6,20}$/.test(id)) return json({ ok: false }, 400);
+      const x = await fsGet(sa, `boltok/${uid}/scan/${id}`, ["name", "cls", "kind", "ai", "dev"]).catch(() => null);
+      if (!x || x.dev !== "app-" + emp) return json({ ok: false }, 404);
+      return json({ ok: true, done: x.ai !== "run", name: x.name || "", cls: x.cls || "", kind: x.kind || "" });
     }
     if (act === "req") {
       const b = await request.json().catch(() => ({}));
